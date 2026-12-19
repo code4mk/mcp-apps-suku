@@ -1,0 +1,568 @@
+# Suku — Task List
+
+Implementation checklist for `mcp-apps-suku`, derived from `docs/suku-spec.md`.
+
+Section references in brackets point at the spec, e.g. `[§11.4]`.
+
+**Rules of engagement**
+
+- One phase at a time. Do not start the next phase until the current one's exit criteria pass.
+- The repo must build and test green at the end of every phase.
+- Write tests alongside implementation, not after.
+- Never use `@chp` or the `Soku` spelling. Packages are `@code4mk/mcp-suku-{name}`. `[§3]`
+
+**Status key:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
+
+---
+
+## Phase 0 — Repository Setup
+
+- [ ] Initialize git repository (`git init`) — the working tree is not yet a repo
+- [ ] `pnpm-workspace.yaml` covering `packages/**` and `examples/**`
+- [ ] Root `package.json` with workspace scripts: `build`, `test`, `lint`, `typecheck`
+- [ ] `tsconfig.base.json` with `strict: true`
+- [ ] `turbo.json` task graph
+- [ ] `vitest.config.ts` at root, workspace-aware
+- [ ] `eslint.config.js`
+- [ ] `.gitignore` — include `.env.local`, `dist`, `node_modules` `[§13.7]`
+- [ ] `.env.example` documenting every `SUKU_*` variable `[§13.7]`
+- [ ] `LICENSE`
+- [ ] `README.md` skeleton
+- [ ] CI workflow: install, typecheck, lint, test, build
+- [ ] Lint rule or dependency-cruiser check enforcing package boundaries `[§22]`
+
+**Exit:** `pnpm install && pnpm test` runs clean on an empty workspace.
+
+---
+
+## Phase 1 — Foundation (`@code4mk/mcp-suku-core`)
+
+### Investigation (do first, before writing code)
+
+- [x] Install `@modelcontextprotocol/ext-apps` — **v2.2.0**
+- [x] Read `spec.types.d.ts`; list the real result/context/capability types `[§23]`
+- [x] Review the official React integration — no tool-data hook exists; Suku's is additive
+- [x] **Architecture assessment written** → [`decisions/0001-sdk-assessment.md`](decisions/0001-sdk-assessment.md) `[§24]`
+- [x] Confirm the bridge fits behind `SukuTransport` — **yes**, no workarounds needed
+- [x] Resolve invocation delivery — **`hostContext.toolInfo` + four events; SDK does not buffer**
+- [ ] Read `src/server/index.ts`; confirm `registerAppTool`, `registerAppResource`, `RESOURCE_MIME_TYPE` signatures (defer to Phase 5)
+- [ ] Confirm `McpUiResourceCsp` / `McpUiResourcePermissions` shape (defer to Phase 4)
+
+### Package scaffold
+
+- [ ] Create `packages/ui/core` as `@code4mk/mcp-suku-core`
+- [ ] `package.json`: exports map, types, build script, no React dependency
+- [ ] Confirm the package does **not** depend on `@code4mk/mcp-suku-mock`
+
+### Contracts
+
+- [ ] `SukuRuntimeStatus` union `[§11.2]`
+- [ ] `SukuRuntime` interface, typed with real SDK types, no `unknown` where a concrete type exists `[§11.3]`
+- [ ] `SukuTransport` interface `[§11.4]`
+- [ ] `SukuInvocation` interface `[§10.4]`
+- [ ] **`SukuToolMap` empty interface, for consumer declaration merging** `[§13.3]`
+- [ ] `SukuToolResult`, `SukuHostContext`, `SukuHostCapabilities`, `SukuEventName`, `SukuEventHandler`
+- [ ] `SukuError` type, shared by bridge and mock paths `[§13.13]`
+- [ ] Deliberate public type exports from the package index
+
+### Invocation context `[§10.4]`
+
+- [x] **Confirmed how the SDK delivers it** → ADR 0001
+- [ ] **Register `toolinput` / `toolinputpartial` / `toolresult` / `toolcancelled` listeners BEFORE `app.connect()`** — the SDK does not buffer; late listeners lose data
+- [ ] Buffer the latest value of each in the runtime
+- [ ] Assemble identity from `getHostContext().toolInfo`, data from the events
+- [ ] `runtime.getInvocation()` as a **synchronous accessor over the buffer**
+- [ ] Absent `toolInfo` returns `null`, never throws (global/thread entrypoints)
+- [ ] Preserve unknown `McpUiHostContext` fields — it has an index signature
+- [ ] Event emitted when the host sends an updated result
+- [ ] Typed against `SukuToolMap` where declared
+- [ ] **Race test: dispatch `toolresult` before any component mounts, assert it renders**
+
+### Implementation
+
+- [ ] Bridge transport over the official SDK
+- [ ] `createSukuRuntime({ transport? })`, defaulting to the bridge `[§11.4]`
+- [ ] Lifecycle: `initialize`, state transitions, `dispose`
+- [ ] Guard against duplicate initialization `[§11.5]`
+- [ ] Tool invocation with `AbortSignal` support
+- [ ] Event subscription returning an unsubscribe function
+- [ ] Host context accessor
+- [ ] Capability accessor, with safe absence semantics `[§14]`
+- [ ] Error normalization preserving SDK error behavior
+- [ ] Result validation, shared by both transports
+
+### Tests `[§16.1]`
+
+- [ ] Runtime initialization
+- [ ] Runtime disposal and listener cleanup
+- [ ] Duplicate initialization rejected
+- [ ] Connection state transitions
+- [ ] Tool invocation
+- [ ] Error handling
+- [ ] Event subscription and unsubscribe
+- [ ] Context updates
+- [ ] Capability detection
+- [ ] Transport injection accepted
+- [ ] A scripted stub transport and the bridge produce identical runtime behavior
+
+**Exit:** framework-independent core, injectable transport, no React, tests green.
+
+---
+
+## Phase 2 — React (`@code4mk/mcp-suku-react`)
+
+### Package scaffold
+
+- [ ] Create `packages/ui/react` as `@code4mk/mcp-suku-react`
+- [ ] React and React DOM as peer dependencies `[§12.3]`
+- [ ] Confirm no dependency on the mock package
+
+### Implementation
+
+- [ ] `SukuProvider`, creating a runtime, or accepting one via the `runtime` prop `[§12.1]`
+- [ ] React context
+- [ ] Initialization in an effect, never during render `[§12.3]`
+- [ ] Cleanup on unmount
+- [ ] Duplicate-runtime prevention under Strict Mode double-invoke
+- [ ] `useSuku()`
+- [ ] `useMcpApp()`
+- [ ] **`useToolInvocation()` — initial data from the invoking tool call** `[§10.4]`
+- [ ] Returns `null` with no context; re-renders on result update
+- [ ] Narrowing on `toolName` typed via `SukuToolMap`
+- [ ] Optional `useToolInput()` / `useToolResult()` wrappers, not a second source of truth
+- [ ] `useMcpTool(name)` — `call`, `data`, `loading`, `error`, `reset` `[§12.2]`
+- [ ] Document that `useMcpTool` is for follow-up calls, not initial data
+- [ ] Concurrent invocation safety; stale responses discarded
+- [ ] Access to the original MCP result
+- [ ] `useHostContext()`
+- [ ] `useHostCapabilities()`
+- [ ] `useHostStyles()`
+- [ ] `useMcpEvents()`
+- [ ] `useMcpResource()`
+
+### Tests `[§16.2]`
+
+- [ ] Provider initialization
+- [ ] Provider cleanup
+- [ ] Each hook's behavior
+- [ ] Loading state
+- [ ] Result state
+- [ ] Error state
+- [ ] Concurrent requests
+- [ ] React Strict Mode
+- [ ] Unmount mid-request
+- [ ] Externally supplied runtime honored
+
+**Exit:** a React component tree drives tool calls through the runtime.
+
+---
+
+## Phase 3 — Mock Layer (`@code4mk/mcp-suku-mock`)
+
+> Deliberately ahead of the build pipeline: it unblocks UI work and is the cheapest way to test Phases 1–2. `[§20]`
+
+### Package scaffold
+
+- [ ] Create `packages/ui/mock` as `@code4mk/mcp-suku-mock`
+- [ ] Depends on core; React as an **optional** peer `[§4.1]`
+- [ ] Separate `./react` export so the core mock is React-free
+- [ ] Documented as a `devDependency` in all examples and docs
+
+### Fixtures
+
+- [ ] `defineMocks()` with fixture typing against `SukuToolMap` `[§13.3]`
+- [ ] **Invocation fixtures** — `invocation: { toolName, input, result? }` `[§13.3]`
+- [ ] `invocation.result` defaults to that tool's fixture
+- [ ] Explicit invocation `result` overrides the default
+- [ ] Scenario can override `invocation`, including to `null`
+- [ ] Omitted `invocation` yields `null`
+- [ ] Entry-scoped fixtures can set their own `invocation`
+- [ ] Static object fixtures
+- [ ] Fixtures as functions of tool arguments `[§13.4]`
+- [ ] Async fixture functions
+- [ ] Per-call varying fixtures, for retry paths
+- [ ] Fixture file template carrying the "no real credentials or customer data" warning `[§17]`
+
+### Transport
+
+- [ ] Mock transport implementing `SukuTransport`, no extra public surface `[§13.13]`
+- [ ] In-process resolution; no simulated `postMessage` or wire format `[§13.2]`
+- [ ] Latency, fixed and range forms
+- [ ] `latency: "never"` holding the loading state `[§13.5]`
+- [ ] `errorRate` random failures
+- [ ] Error fixtures producing the real error type
+- [ ] Results passing the same validation as real results
+- [ ] `strict` mode rejecting unfixtured tools; non-strict warns and returns empty
+
+### Scenarios
+
+- [ ] Named scenario override sets `[§13.5]`
+- [ ] `"*"` wildcard merging under tool-specific entries
+- [ ] Scenario precedence: URL → CLI → env → config → default
+- [ ] Runtime scenario switching emitting host-context events
+
+### Mock host
+
+- [ ] Theme, display mode, locale, styles, safe area `[§13.6]`
+- [ ] Capability list, with **minimal defaults** so degradation paths surface early
+- [ ] Absent capability behaving exactly as on a real host that lacks it
+- [ ] Runtime theme and display-mode switching
+
+### Environment toggle `[§13.7]`
+
+- [ ] Parse `SUKU_MOCK` truthy/falsy spellings (`1/true/on`, `0/false/off`)
+- [ ] Parse `SUKU_SCENARIO`, `SUKU_MOCK_LATENCY` (incl. `120-400`), `SUKU_MOCK_ERROR_RATE`, `SUKU_MOCK_INSPECTOR`, `SUKU_MOCK_STRICT`
+- [ ] Resolution precedence: CLI → env → config → default
+- [ ] Resolved-settings object reporting the **source** of each value
+- [ ] Off path: no fixture loading, no inspector, bridge transport
+
+### Fixture discovery `[§13.9]`
+
+- [ ] `src/tools/{entry}/mocks.ts`
+- [ ] `src/mocks/{entry}.ts`
+- [ ] `src/mocks/index.ts`
+- [ ] Entry-scoped fixtures merging over shared, per tool name
+
+### Programmatic API `[§13.10]`
+
+- [ ] `createMockRuntime({ mocks, scenario, latency })`
+- [ ] `MockSukuProvider` wrapping `SukuProvider`
+- [ ] `runtime.calls()` / `runtime.calls(name)`
+- [ ] `runtime.reset()`
+- [ ] `runtime.setScenario()`
+- [ ] `runtime.emitHostContext()`
+
+### Tests `[§16.3]`
+
+- [ ] Static, dynamic, and async fixtures resolve
+- [ ] Latency applied, including range form
+- [ ] `latency: "never"` holds loading
+- [ ] Error fixtures produce the real error type
+- [ ] Scenario precedence
+- [ ] `"*"` merge order
+- [ ] Strict and non-strict unfixtured behavior
+- [ ] Entry-scoped fixtures merge over shared
+- [ ] Mock capability absence matches real absence
+- [ ] Call recording and `reset()`
+- [ ] Scenario switching emits host events
+- [ ] `SUKU_MOCK` spelling variants parse
+- [ ] CLI beats env beats config beats default
+- [ ] `SUKU_MOCK=false` yields the bridge with no fixture loading
+- [ ] No `mock` config and no env var runs on the bridge
+- [ ] Project builds and runs with the mock package uninstalled
+
+### Browser verification `[§16.6]`
+
+- [ ] Playwright set up
+- [ ] One example running under **plain Vite** with a hand-written `index.html`
+- [ ] Entry renders from fixtures in a real browser
+- [ ] Scenario switching changes rendered output
+
+> **Scope boundary:** there is no `suku dev` until Phase 4. Verify Phase 3 with Vitest, Playwright, and the bare-Vite example. Do not build a dev server here — it belongs to Phase 4 and would be discarded.
+
+**Exit:** a React MCP App UI renders from fixtures in a browser under plain Vite, with no server and no host — and the same app runs on the bridge when `SUKU_MOCK=false`.
+
+---
+
+## Phase 4 — Multi-entry Build (`@code4mk/mcp-suku-vite`)
+
+### Package scaffold
+
+- [ ] Create `packages/vite` as `@code4mk/mcp-suku-vite`
+- [ ] Depends on Vite and core; **not** on any MCP server implementation
+
+### Configuration `[§7]`
+
+- [ ] `defineSukuConfig()`
+- [ ] App name, entries, entry identifiers
+- [ ] Build options: `outDir`, `format`, `sourcemap`
+- [ ] Resource URI prefix
+- [ ] Shared dependencies, asset handling
+- [ ] `mock` block, optional in full
+- [ ] Runtime validation of external configuration, with useful error messages
+- [ ] Automatic entry discovery, with explicit config always available
+
+### Build pipeline `[§8]`
+
+- [ ] HTML entry document generation — consumer writes no HTML
+- [ ] **One Vite build per entry, each with its own `outDir`** `[§8.3]`
+- [ ] Parallel per-entry builds
+- [ ] Per-entry failure reported per entry; fails the overall command
+- [ ] One output directory per tool, with its own `assets/` folder `[§8.2]`
+- [ ] Content-hashed asset filenames
+- [ ] Shared components compiled into each tool's own bundle
+- [ ] Verify no shared chunk can be emitted across tools
+- [ ] Entry identifier drives directory name, manifest, dev route, resource URI `[§7.2]`
+- [ ] Optional `format: "singlefile"` — one self-contained document per tool `[§8.6]`
+
+### Asset resolution `[§8.4]`
+
+- [ ] Strategy B (default): emit separate files, inline at serve time
+- [ ] Strategy A: `assetBaseUrl` rewriting asset references to absolute URLs
+- [ ] Emit the asset origin into the **resource CSP** and domain metadata
+- [ ] Build fails when `assetBaseUrl` is set and those declarations cannot be emitted
+- [ ] **Subresource Integrity hashes for remote assets, default on for Strategy A**
+- [ ] Record `integrity` per asset in the manifest
+- [ ] `--validate` reports the configured strategy and fails on incomplete config
+- [ ] Document the three controls — resource CSP, origin CORS, host allowlist — and that they are distinct
+- [ ] Document deployment ordering: publish assets before registering HTML; retain old assets while referenced
+- [ ] Document the inline-rendering constraint that motivates both strategies
+
+### Mock injection and exclusion `[§8.4]`
+
+- [ ] Dev: inject the mock transport when mocking resolves on
+- [ ] Build: resolve the mock package to an empty module, or fail if reachable
+- [ ] `define` `import.meta.env.SUKU_MOCK` and `SUKU_SCENARIO` as literals
+- [ ] Exclude fixture modules from the production module graph
+- [ ] **Build error**, not warning, on a fixture statically imported from a production entry
+- [ ] Inject only documented `SUKU_*` keys — never spread the environment
+- [ ] `loadEnv` with the `SUKU_` prefix across the `.env` cascade
+
+### Manifest `[§9]`
+
+- [ ] Versioned TypeScript manifest interface, **schema version 1**
+- [ ] Emit `suku-manifest.json`
+- [ ] App identity, every entry, resource URIs
+- [ ] Per-entry `dir` and `file`
+- [ ] **Per-entry `assets` list, in load order, with types**
+- [ ] `format` and `assetBaseUrl` recorded
+- [ ] Relative paths only — no machine-specific absolutes
+- [ ] Deterministic across identical builds, including asset ordering
+- [ ] Schema validation
+- [ ] A server can build a working document from the manifest alone
+- [ ] `"mock": true` flag for mock bundles `[§15.3]`
+
+### Build validation
+
+- [ ] Every UI independently loadable
+- [ ] Each tool's HTML references only its own directory
+- [ ] No shared chunks across tools
+- [ ] No missing CSS or asset references
+- [ ] No dependency on another entry's output
+- [ ] Unique resource URIs
+
+### Tests `[§16.4]`
+
+- [ ] Multiple entries discovered
+- [ ] Explicit entries accepted
+- [ ] Invalid entries rejected
+- [ ] One directory emitted per entry
+- [ ] Each entry's HTML references only its own directory
+- [ ] **No shared chunk emitted across entries**
+- [ ] **Deleting every other entry directory leaves an entry working**
+- [ ] Asset filenames content-hashed
+- [ ] A change in one tool leaves other tools' hashes unchanged
+- [ ] Shared components compile into each entry's bundle
+- [ ] Manifest generated and schema-valid at version 1
+- [ ] Manifest lists every asset, in load order, with correct types
+- [ ] A server can build a working document from the manifest alone
+- [ ] Unique resource URIs
+- [ ] No missing asset references
+- [ ] Strategy A rewrites asset URLs to the configured base
+- [ ] Strategy A without domain declarations fails the build
+- [ ] Strategy B inlining yields a document with no external references
+- [ ] `format: "singlefile"` yields one self-contained document per tool
+- [ ] Per-entry build failure reported per entry, fails the command
+- [ ] No mock code in production output
+- [ ] No fixture data string in any emitted file — HTML, JS, or CSS
+- [ ] Fixture imported from a production entry fails the build
+- [ ] No non-`SUKU_*` `.env` value in any emitted file
+- [ ] `SUKU_MOCK=true` build produces a manifest-flagged mock bundle
+
+### Browser tests `[§16.6]`
+
+- [ ] A built entry loads and renders in a real browser
+- [ ] Strategy B: inlined document renders with no network requests
+- [ ] Strategy A: assets load from the configured origin
+- [ ] Strategy A: unreachable origin fails **visibly**, not silently
+- [ ] A document rendered through `srcdoc` renders correctly
+- [ ] SRI mismatch is surfaced, not swallowed
+- [ ] A tool directory copied alone, siblings deleted, still renders
+- [ ] Dev server serves every entry route
+- [ ] Inspector mounts in dev, absent in production build
+
+**Exit:** four independent per-tool directories from one project, no shared chunks, no mock code.
+
+---
+
+## Phase 5 — Server Integration
+
+### TypeScript server example `[§18.1]`
+
+- [ ] Example server reading `suku-manifest.json`
+- [ ] `registerAppTool` for four tools
+- [ ] `registerAppResource` with `RESOURCE_MIME_TYPE`
+- [ ] `_meta.ui.resourceUri` wiring `[§10]`
+- [ ] **Asset inlining helper, as reusable code not an inline snippet** `[§18.3]`
+- [ ] Strategy A variant: serve assets over HTTP with CSP and domain declarations
+- [ ] Structured content results
+- [ ] Text-only fallback on every tool `[§10.3]`
+- [ ] Visibility examples: `model`, `app`, and both `[§10.2]`
+
+### Inlining helper, both languages `[§18.3]`
+
+- [ ] Takes a manifest and entry id, returns one self-contained HTML string
+- [ ] Uses manifest asset order, not a re-parse of the HTML
+- [ ] **Escapes `</script>` sequences inside bundled content**
+- [ ] Deterministic for identical inputs
+- [ ] Changes nothing beyond asset references
+- [ ] Fails loudly on a missing asset rather than emitting a partial document
+- [ ] Test: output has no external references
+- [ ] Test: a bundle containing a `</script>` literal still loads
+
+### Python FastMCP example `[§18.2]`
+
+- [ ] **Verify FastMCP APIs against the installed version before writing** — do not invent signatures
+- [ ] Read the Suku manifest
+- [ ] Read generated HTML
+- [ ] Register UI resources with the correct MIME type
+- [ ] Associate tools with resource URIs
+- [ ] Structured content and text fallback
+
+### Tests `[§16.5]`
+
+- [ ] Tool-to-resource mapping
+- [ ] Many-to-one shared resource
+- [ ] Text fallback present
+- [ ] **Parity test:** same component tree, same payload, same rendered output under fixtures and under the real server
+
+**Exit:** complete multi-tool MCP application, both server languages working.
+
+---
+
+## Phase 6 — Developer Experience
+
+### CLI `[§15.1]`
+
+- [ ] `suku dev`
+- [ ] `suku dev --mock` / `--no-mock`
+- [ ] `suku dev --scenario <name>`
+- [ ] `suku build`
+- [ ] `suku build --validate`
+- [ ] `suku preview`
+- [ ] `suku entries` — entries, URIs, fixture coverage
+- [ ] `suku mock check` — unused fixtures, unfixtured calls, shape mismatches
+- [ ] `suku mock status` — resolved settings and each value's source
+
+### Dev server `[§13.12]`
+
+- [ ] Per-entry preview routes under `/__suku/`
+- [ ] Startup banner: entries, scenarios, transport **and its source**
+- [ ] Watch source, fixture, and `.env` files
+- [ ] Re-resolve or restart on `.env` change — never keep stale values
+- [ ] Report build and fixture errors clearly
+
+### Inspector `[§13.11]`
+
+- [ ] Floating panel, rendered outside the application root
+- [ ] Connection status and active transport
+- [ ] Scenario switcher
+- [ ] Tool call log: name, args, result, duration, error
+- [ ] Replay a logged call
+- [ ] Host context editor: theme, display mode, capabilities, locale
+- [ ] Latency override slider
+- [ ] "Force next call to fail" toggle
+- [ ] Collapsible; does not steal keyboard focus
+- [ ] Never present in a production build
+
+### Static mock deploy `[§15.3]`
+
+- [ ] `SUKU_MOCK=true` build produces a fixture-driven bundle
+- [ ] Manifest flagged `"mock": true`
+- [ ] Prominent build warning
+- [ ] `--validate` refuses to run on a mock bundle
+
+**Exit:** a developer can work productively without reading this spec.
+
+---
+
+## Phase 7 — Production Readiness
+
+### Examples `[§19]`
+
+- [ ] `examples/basic` — one tool, one UI
+- [ ] `examples/multi-tool` — four tools, four entries
+- [ ] `examples/shared-ui` — three tools, one resource
+- [ ] `examples/dashboard` — metrics, table, search, filters, loading and error states
+- [ ] `examples/mock-only` — no server package at all; the reference for fixture style
+- [ ] Every example runs from a clean clone with documented commands
+
+### Security `[§17]`
+
+- [ ] Security review against all fourteen requirements
+- [ ] Confirm no secrets reachable in frontend builds
+- [ ] CSP metadata and declared connection/resource domains configurable
+- [ ] Generated resource metadata validated
+- [ ] Test: unrelated `.env` value never reaches build output
+- [ ] Test: mocking a capability grants no access the real host would deny
+- [ ] Fixture template carries the no-real-data warning
+
+### Host compatibility
+
+- [ ] Test against at least two real MCP hosts
+- [ ] Document per-host capability differences and gaps
+- [ ] Confirm graceful degradation when optional capabilities are missing
+
+### Release
+
+- [ ] Build optimization pass
+- [ ] Public API stabilization review
+- [ ] Root README
+- [ ] Per-package API docs
+- [ ] Architecture decision records
+- [ ] Documented limitations
+- [ ] Mock layer documented as a first-class workflow, not an appendix `[§22]`
+- [ ] Changesets or equivalent versioning
+- [ ] CI/CD publish pipeline
+- [ ] Publish all packages under `@code4mk`
+- [ ] Verify installed package names match `@code4mk/mcp-suku-*`
+
+**Exit:** Suku v1.0.
+
+---
+
+## Acceptance Criteria Tracking `[§21]`
+
+- [ ] 1. Developer can create an MCP App with React and TypeScript
+- [ ] 2. A project can contain multiple independent UI entry files
+- [ ] 3. Four or more UI applications build independently
+- [ ] 4. Each UI has its own independent output directory, with no shared chunks
+- [ ] 5. Each UI has a unique resource URI
+- [ ] 6. A manifest describes all generated resources
+- [ ] 7. Multiple tools can reference one UI resource
+- [ ] 8. Each UI has its own runtime instance
+- [ ] 9. React hooks can invoke MCP tools
+- [ ] 10. Tool loading, results, and errors are handled
+- [ ] 11. Host capabilities are detected safely
+- [ ] 12. Generated HTML registers as an MCP resource
+- [ ] 13. TypeScript server example works
+- [ ] 14. FastMCP integration example works
+- [ ] 15. Text-only fallback supported
+- [ ] 16. Build output validated
+- [ ] 17. Security requirements documented and tested
+- [ ] 18. Tests cover runtime, React, mock, and build behavior
+- [ ] 19. `suku dev` renders every entry with mock data, no server running
+- [ ] 20. No component code change between mock and real transport
+- [ ] 21. Loading, empty, and error states reachable via scenarios
+- [ ] 22. Production output free of mock code and fixture data, test-enforced
+- [ ] 23. `SUKU_MOCK` in `.env` toggles mocking with no code or config change
+- [ ] 24. A project with no mock config and no mock package builds and runs
+- [ ] 25. All packages use the `@code4mk/mcp-suku-*` pattern
+
+---
+
+## Open Questions
+
+Resolve these before or during the phase that depends on them.
+
+- [x] ~~**Single-file output**~~ — **resolved:** not single-file. Each tool builds independently into its own directory with its own assets, via one Vite build per entry. `[§8.3]`
+- [x] ~~**Asset strategy**~~ — **resolved:** the deployment origin will serve assets with the needed headers, so Strategy A is a supported first-class path. Strategy B remains the default for consumers without an origin. Note the correction in §8.4: the origin's obligation is **CORS**, while the iframe's permission comes from the **resource CSP** Suku emits. `[§8.4]`
+- [ ] **Confirm the host allowlist** — even with correct resource CSP and origin CORS, a host may refuse remote origins outright. Test Strategy A against a real target host before committing to it in production. `[§8.4]`
+- [ ] **Fixture typing** — resolved in principle via `SukuToolMap` declaration merging `[§13.3]`; confirm the ergonomics hold once a real project declares a dozen tools.
+- [ ] **Bundle size** — shared components duplicate into every tool. Measure it on the dashboard example; if a shared React runtime per tool proves painful, the answer is Strategy A with HTTP caching, not cross-tool chunk splitting. `[§8.3]`
+- [x] ~~**Tool name typing**~~ — **resolved:** `SukuToolMap` declaration merging types the name, input, and result for both `useMcpTool` and `useToolInvocation`. `[§13.3]`
+- [ ] **SDK surface** — does the installed SDK expose everything `SukuTransport` needs, or does the bridge need workarounds? Blocks Phase 1. `[§11.4]`
+- [ ] **Invocation delivery** — how does the SDK hand the UI the invoking tool's name, input, and result? Blocks the Phase 2 React API and Example 3. Highest-priority item in the Phase 1 investigation. `[§10.4]`
+- [ ] **Partial tool input and cancellation** — supported by the installed SDK version? Affects §10.3 scope.
+- [ ] **Entry discovery convention** — is `src/tools/*/index.tsx` the only discovered pattern? `[§6.1]`
+- [ ] **Package versioning** — fixed-version lockstep across packages, or independent? Affects Phase 7 release setup.
