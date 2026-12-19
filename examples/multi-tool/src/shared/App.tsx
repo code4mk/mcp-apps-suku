@@ -1,6 +1,24 @@
-import type { ReactNode } from "react";
+import { useHostContext } from "@code4mk/mcp-suku-react";
+import { useEffect, type ReactNode } from "react";
 
 import "./app.css";
+
+/**
+ * Follow the host's theme.
+ *
+ * The attribute goes on the document element, not on the frame, so the
+ * page background follows too; a UI that only themes its own card shows
+ * a white border around a dark host.
+ */
+export function useHostTheme(): void {
+  const host = useHostContext();
+  const theme = host?.theme ?? "light";
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    return () => document.documentElement.removeAttribute("data-theme");
+  }, [theme]);
+}
 
 /**
  * Shared chrome, imported by every tool.
@@ -18,6 +36,8 @@ export function Frame({
   subtitle?: string | undefined;
   children: ReactNode;
 }): ReactNode {
+  useHostTheme();
+
   return (
     <main className="frame">
       <header>

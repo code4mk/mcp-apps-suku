@@ -14,6 +14,10 @@
     },
     "./client": {
       "types": "./dist/client.d.ts"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
     }
   },
   "files": [
@@ -35,5 +39,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "bin": {
+    "suku": "./dist/cli.js"
   }
 }

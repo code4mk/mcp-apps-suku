@@ -1,4 +1,8 @@
-import type { SukuLatency } from "./types.js";
+/**
+ * Simulated delay for one call. Mirrors the mock package's own type;
+ * declared here so build tooling needs no runtime dependency on it.
+ */
+export type SukuLatency = number | readonly [number, number] | "never";
 
 export type SettingSource = "cli" | "env" | "config" | "default";
 

@@ -34,3 +34,7 @@ packages/vite/tests/.tmp/
 examples/*/server-python/.venv/
 __pycache__/
 .pytest_cache/
+
+# Playwright
+/test-results/
+/playwright-report/

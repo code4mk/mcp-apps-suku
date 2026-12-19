@@ -22,6 +22,8 @@ import "../types.js";
  * data or production records in one.
  */
 export default defineMocks({
+  // The default for any entry without its own mocks.ts; each tool
+  // directory overrides it with the tool that would have opened it.
   invocation: { toolName: "get_projects", input: { status: "active" } },
 
   host: { theme: "light", locale: "en-US" },

@@ -67,6 +67,8 @@ export class MockTransport implements SukuTransport {
   #errorRate: number;
   #strict: boolean;
 
+  readonly #watchers = new Set<(call: RecordedCall) => void>();
+  #failNext = false;
   #context: McpUiHostContext = {};
   #capabilities: McpUiHostCapabilities = {};
   #connected = false;
@@ -116,6 +118,13 @@ export class MockTransport implements SukuTransport {
     }
 
     const at = Date.now();
+    const record = (call: Omit<RecordedCall, "durationMs">): RecordedCall => {
+      const entry = { ...call, durationMs: Date.now() - at };
+      this.#recorded.push(entry);
+      for (const watcher of [...this.#watchers]) watcher(entry);
+      return entry;
+    };
+
     const fixture = await resolveFixture(this.#mocks, this.#scenario, name, args);
 
     if (!fixture) {
@@ -123,12 +132,12 @@ export class MockTransport implements SukuTransport {
         `No fixture for tool "${name}". Add one to your mocks, ` +
         `or set strict to false to return an empty result.`;
       if (this.#strict) {
-        this.#recorded.push({ name, args, at, error: message });
+        record({ name, args, at, error: message });
         throw new SukuError("tool_call_failed", message);
       }
       console.warn(`[suku] ${message}`);
       const empty: CallToolResult = { content: [] };
-      this.#recorded.push({ name, args, at, result: empty });
+      record({ name, args, at, result: empty });
       return empty;
     }
 
@@ -139,14 +148,23 @@ export class MockTransport implements SukuTransport {
       throw new SukuError("cancelled", `Call to "${name}" was aborted.`);
     }
 
+    // An armed one-shot failure fires first, so the inspector's toggle
+    // is predictable regardless of the configured rate.
+    if (this.#failNext) {
+      this.#failNext = false;
+      const message = `Forced failure for "${name}".`;
+      record({ name, args, at, error: message });
+      throw new SukuError("tool_call_failed", message);
+    }
+
     if (this.#errorRate > 0 && this.#random() < this.#errorRate) {
       const message = `Simulated failure for "${name}".`;
-      this.#recorded.push({ name, args, at, error: message });
+      record({ name, args, at, error: message });
       throw new SukuError("tool_call_failed", message);
     }
 
     const result = fixtureToResult(fixture);
-    this.#recorded.push({ name, args, at, result });
+    record({ name, args, at, result });
 
     if (fixture.isError) {
       // An error fixture produces the same error type a real failure
@@ -169,6 +187,7 @@ export class MockTransport implements SukuTransport {
     this.#closed = true;
     this.#connected = false;
     this.#abort.abort();
+    this.#watchers.clear();
     this.#emitter.clear();
   }
 
@@ -178,7 +197,28 @@ export class MockTransport implements SukuTransport {
     return name ? this.#recorded.filter((c) => c.name === name) : [...this.#recorded];
   }
 
+  /** Observe calls as they complete. Used by the dev inspector. */
+  onCall(listener: (call: RecordedCall) => void): () => void {
+    this.#watchers.add(listener);
+    return () => this.#watchers.delete(listener);
+  }
+
+  /** Arm a one-shot failure for whichever call comes next. */
+  failNextCall(armed = true): void {
+    this.#failNext = armed;
+  }
+
+  get failureArmed(): boolean {
+    return this.#failNext;
+  }
+
+  setHostCapabilities(capabilities: McpUiHostCapabilities): void {
+    this.#capabilities = capabilities;
+    this.#emitter.emit("hostcontextchange", this.#context);
+  }
+
   reset(): void {
+    this.#failNext = false;
     this.#recorded.length = 0;
     this.#tracker.reset();
     void this.#applyScenario();

@@ -29,6 +29,14 @@ export interface MockRuntime extends SukuRuntime {
   emitHostContext(partial: McpUiHostContext): void;
   setLatency(latency: SukuLatency): void;
   setErrorRate(rate: number): void;
+  /** Observe calls as they complete. Used by the dev inspector. */
+  onCall(listener: (call: RecordedCall) => void): () => void;
+  /** Arm a one-shot failure for whichever call comes next. */
+  failNextCall(armed?: boolean): void;
+  readonly failureArmed: boolean;
+  setHostCapabilities(capabilities: McpUiHostCapabilities): void;
+  /** Every scenario the fixtures declare, sorted. */
+  readonly scenarios: readonly string[];
 }
 
 export type CreateMockRuntimeOptions = MockTransportOptions;
@@ -53,6 +61,12 @@ export function createMockRuntime(
     get scenario(): string | undefined {
       return transport.scenario;
     },
+    get scenarios(): readonly string[] {
+      return Object.keys(options.mocks?.scenarios ?? {}).sort();
+    },
+    get failureArmed(): boolean {
+      return transport.failureArmed;
+    },
     initialize: () => runtime.initialize(),
     getInvocation: (): SukuInvocation | null => runtime.getInvocation(),
     getHostContext: (): McpUiHostContext | undefined => runtime.getHostContext(),
@@ -76,5 +90,9 @@ export function createMockRuntime(
       transport.emitHostContext(partial),
     setLatency: (latency: SukuLatency) => transport.setLatency(latency),
     setErrorRate: (rate: number) => transport.setErrorRate(rate),
+    onCall: (listener: (call: RecordedCall) => void) => transport.onCall(listener),
+    failNextCall: (armed?: boolean) => transport.failNextCall(armed),
+    setHostCapabilities: (capabilities: McpUiHostCapabilities) =>
+      transport.setHostCapabilities(capabilities),
   };
 }

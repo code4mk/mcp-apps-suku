@@ -29,3 +29,9 @@ jobs:
       - run: pnpm build
 
       - run: pnpm verify:exports
+
+      # Browser tests run last: they need the packages built, because
+      # they drive the real CLI and dev server rather than source.
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm test:browser

@@ -1,4 +1,5 @@
 export { defineMocks } from "./defineMocks.js";
+export { mountInspector, type InspectorHandle } from "./inspector.js";
 export {
   createMockRuntime,
   type CreateMockRuntimeOptions,
@@ -10,16 +11,6 @@ export {
   fixtureToResult,
   resolveFixture,
 } from "./resolve.js";
-export {
-  parseBoolean,
-  parseLatency,
-  resolveMockSettings,
-  type MockCliFlags,
-  type MockConfig,
-  type ResolvedMockSettings,
-  type ResolveMockSettingsInput,
-  type SettingSource,
-} from "./settings.js";
 export { MockTransport, type MockTransportOptions } from "./transport.js";
 export {
   WILDCARD,

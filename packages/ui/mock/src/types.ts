@@ -82,6 +82,8 @@ export interface RecordedCall {
   readonly name: string;
   readonly args: Record<string, unknown>;
   readonly at: number;
+  /** Wall-clock time the call took, simulated latency included. */
+  readonly durationMs: number;
   readonly result?: CallToolResult;
   readonly error?: string;
 }

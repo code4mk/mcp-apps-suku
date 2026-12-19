@@ -1,7 +1,9 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
 import type { InlineConfig } from "vite";
+
+import type { MockConfig } from "./settings.js";
 
 export type SukuFormat = "independent" | "singlefile";
 
@@ -16,18 +18,14 @@ export interface SukuBuildConfig {
   outDir?: string;
 }
 
-export interface SukuMockBuildConfig {
-  enabled?: boolean | "dev";
+export interface SukuMockBuildConfig extends MockConfig {
   /** A module path, or one per entry. Discovered when unset. */
   fixtures?: string | Record<string, string>;
-  scenario?: string;
-  latency?: number | readonly [number, number] | "never";
-  errorRate?: number;
-  inspector?: boolean;
-  strict?: boolean;
 }
 
 export interface SukuConfig {
+  /** Reported to the host. Defaults to the project's package.json version. */
+  version?: string;
   /** Application name. Used in resource URIs. */
   name: string;
   /** Entry id to source file. Discovered from `entriesDir` when unset. */
@@ -57,6 +55,7 @@ export interface ResolvedSukuConfig {
   readonly outDir: string;
   readonly entries: readonly ResolvedEntry[];
   readonly format: SukuFormat;
+  readonly version: string;
   readonly assetBaseUrl: string | null;
   readonly integrity: boolean;
   readonly sourcemap: boolean;
@@ -99,6 +98,23 @@ export function discoverEntries(root: string, entriesDir: string): Record<string
 
 function fail(message: string): never {
   throw new SukuConfigError(message);
+}
+
+/**
+ * The version reported to the host at the handshake.
+ *
+ * Read from the project's package.json so it tracks releases without a
+ * second place to remember to bump.
+ */
+function projectVersion(root: string): string {
+  try {
+    const raw = readFileSync(resolve(root, "package.json"), "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    const version = (parsed as { version?: unknown }).version;
+    return typeof version === "string" ? version : "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
 }
 
 export function resolveSukuConfig(
@@ -201,6 +217,7 @@ export function resolveSukuConfig(
 
   return {
     name: config.name,
+    version: config.version ?? projectVersion(root),
     root,
     outDir: resolve(root, build.outDir ?? "dist"),
     entries,

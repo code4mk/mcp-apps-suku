@@ -551,6 +551,7 @@ Requirements:
 - Importing `@code4mk/mcp-suku-mock` directly from a production entry is a **build error** naming this module as the fix. Silently stubbing it would turn a mistake into an undefined value at runtime, inside a host, where it is hardest to diagnose.
 - A statically imported fixture module is a build error for the same reason.
 - Both are permitted in a mock build (§15.3).
+- **`createRuntime()` must take the same arguments on both branches: none.** The plugin generates the app's identity (`appInfo`) into the module from `name` and the entry id, rather than requiring it from the caller. An earlier draft had the production branch take it as an argument, which meant the call that rendered against mocks threw against a real host — the one failure this seam exists to prevent, moved to the latest possible moment. A caller may still pass an options object to override it; both branches accept one.
 
 ### Which flag to branch on
 
@@ -691,7 +692,11 @@ Requirements:
 
 **Deployment ordering is part of the contract.** Assets are content-hashed, so a tool's HTML references exact filenames. Publish assets to the origin **before** registering the HTML that references them, and retain old asset files until no registered resource references them. Reversing that order means a live resource points at files that do not exist yet.
 
-If the asset origin is unreachable from the host, the UI fails with no error on the page. Document Strategy B as the fallback and make the switch a one-line config change.
+**A remote asset failure must be visible on the page.** If the origin is unreachable, the host's CSP blocks it, or an integrity hash no longer matches, the browser refuses the script and the frame stays blank with nothing to say why. Suku therefore injects a small inline guard into every Strategy A document, ahead of any asset reference, which listens for resource load errors and renders the failing URL in an alert over the page. Resource errors do not bubble, so the listener must be registered in the capture phase; it must be inline, because by definition nothing else has loaded. The guard is not emitted for Strategy B, which has nothing to fetch.
+
+Document Strategy B as the fallback and make the switch a one-line config change.
+
+**A multi-file build cannot be opened from a `file://` path.** A browser refuses a module script fetched from a `file://` origin, so a multi-file build opened directly from disk renders nothing. This is a property of browsers, not of the build: serve it over HTTP, or use an inlined document. It is the plainest demonstration of why serve-time inlining is the default.
 
 ### Strategy B — serve-time inlining (default)
 
@@ -1545,7 +1550,13 @@ If `mock.fixtures` is not set, resolve in this order:
 2. `src/mocks/{entry}.ts`.
 3. `src/mocks/index.ts` — shared across all entries.
 
-Entry-scoped fixtures merge over shared fixtures, per tool name.
+Entry-scoped fixtures merge over shared fixtures, per tool name. Setting `mock.fixtures` disables discovery entirely, so a project that wants both must leave it unset. A configured path that does not exist is a configuration error naming the path, not a silently empty fixture set.
+
+### In development
+
+A build runs one bundle per entry, so each gets its own fixtures at build time. The dev server runs **one** module graph for every entry, so the generated module carries every entry's fixtures and selects by preview route.
+
+This matters because the invocation is part of the fixture set. Without per-route selection, every preview but one opens with another tool's invocation and renders an empty state — the UI looks broken when only the preview is wrong. Each entry should therefore declare the invocation that would have opened it, in `src/tools/{entry}/mocks.ts`.
 
 ## 13.10 Programmatic API
 
@@ -1595,7 +1606,11 @@ It must show:
 - Latency override slider.
 - A "force next call to fail" toggle.
 
-The inspector must not capture keyboard focus by default and must be collapsible, because it sits over the UI being designed.
+The inspector must not capture keyboard focus by default and must be collapsible, because it sits over the UI being designed. Label it rather than giving it a `dialog` role: a dialog is announced as taking over, and this does not.
+
+Render it into a **shadow root**, so the application's CSS cannot restyle it and its own CSS cannot leak into the UI under design.
+
+**Mounting must be idempotent per document.** React's Strict Mode runs effects twice in development, and the dev runtime is created per mount, so a plain append leaves two panels stacked — the second watching a runtime the UI is no longer using, showing calls that are not being made. A second mount replaces the first.
 
 ## 13.12 Dev Output
 
@@ -1701,6 +1716,21 @@ suku mock status              # print the resolved mock settings and where each 
 - Show available UI entries and scenarios.
 
 A change to a `.env` file must restart the dev server or re-resolve settings, not silently keep stale values.
+
+### `suku mock check`
+
+The check loads the fixture modules and reads them, rather than parsing their source. An earlier version matched tool names with regular expressions and reported nested `structuredContent` keys as tools, which is worse than no report: it is a list of problems that do not exist.
+
+It reports:
+
+- **Fixtures** — tool names the fixtures declare, base and scenario overrides together.
+- **Scenarios** — every scenario name.
+- **Invoked** — tools a UI is opened with, from each `invocation` fixture.
+- **Called** — tool names found at call sites in source.
+
+A called tool with no fixture is an error and exits non-zero: strict mode rejects that call at runtime. An unused fixture is reported but does not fail, and a fixture reached through an invocation counts as used — it supplies the UI's first render, even though no call site names it.
+
+Call-site detection is textual, so a dynamically computed tool name is invisible to it. The report is advisory and says so; fixture **shapes** are checked by TypeScript against `SukuToolMap`, not here.
 
 With mocking off, `suku dev` skips fixture loading and the inspector entirely, and runs against whatever host or server the developer has configured.
 

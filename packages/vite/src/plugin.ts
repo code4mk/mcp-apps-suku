@@ -30,6 +30,11 @@ export interface SukuPluginOptions {
   readonly latency?: number | readonly [number, number] | "never" | undefined;
   readonly errorRate?: number | undefined;
   readonly strict?: boolean | undefined;
+  /** Mount the dev inspector. Never true in a build. */
+  readonly inspector?: boolean | undefined;
+  /** Dev only: fixtures per entry, selected by the preview route. */
+  readonly entryFixtures?: Readonly<Record<string, readonly string[]>> | undefined;
+  readonly devPrefix?: string | undefined;
 }
 
 export function sukuPlugin(options: SukuPluginOptions): Plugin {
@@ -78,6 +83,14 @@ export function sukuPlugin(options: SukuPluginOptions): Plugin {
         latency: options.latency,
         errorRate: options.errorRate,
         strict: options.strict,
+        inspector: options.inspector ?? false,
+        appInfo: {
+          // Entry-qualified, so a host log names the tool, not just the app.
+          name: `${options.config.name}/${options.entry.id}`,
+          version: options.config.version,
+        },
+        ...(options.entryFixtures ? { entryFixtures: options.entryFixtures } : {}),
+        ...(options.devPrefix ? { devPrefix: options.devPrefix } : {}),
       });
     },
 

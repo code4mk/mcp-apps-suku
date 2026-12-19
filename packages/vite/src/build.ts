@@ -3,7 +3,13 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 
 import { build as viteBuild, loadEnv, mergeConfig, type InlineConfig } from "vite";
 
-import { applyIntegrity, collectAssets, inlineAssets, type AssetRef } from "./assets.js";
+import {
+  addLoadGuard,
+  applyIntegrity,
+  collectAssets,
+  inlineAssets,
+  type AssetRef,
+} from "./assets.js";
 import { resolveSukuConfig, type ResolvedSukuConfig, type SukuConfig } from "./config.js";
 import {
   MANIFEST_VERSION,
@@ -180,8 +186,10 @@ export async function buildSuku(options: BuildOptions): Promise<BuildResult> {
       integrity: config.integrity,
     });
 
-    if (config.integrity && config.assetBaseUrl) {
-      html = applyIntegrity(html, assets);
+    if (config.assetBaseUrl) {
+      // Remote assets can fail in ways the page cannot otherwise show.
+      if (config.integrity) html = applyIntegrity(html, assets);
+      html = addLoadGuard(html);
       writeFileSync(htmlPath, html);
     }
 

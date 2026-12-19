@@ -177,6 +177,64 @@ export function inlineAssets(html: string, entryDir: string, outDir: string): st
   return result + html.slice(cursor);
 }
 
+/**
+ * A guard that makes a remote asset failure visible.
+ *
+ * Under Strategy A the app loads executable code from another origin. If
+ * that origin is unreachable, blocked by the host's CSP, or serves a file
+ * whose integrity hash no longer matches, the browser refuses the script
+ * and the frame stays blank with nothing on the page to say why — the
+ * exact failure 8.4 warns about.
+ *
+ * Resource errors do not bubble, so the listener is registered in the
+ * capture phase. It is inline and tiny so it runs even when nothing else
+ * loads, which is the only moment it matters.
+ */
+export function assetLoadGuard(): string {
+  const script = `
+(function () {
+  function report(url) {
+    var box = document.getElementById("suku-asset-error");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "suku-asset-error";
+      box.setAttribute("role", "alert");
+      box.style.cssText =
+        "position:fixed;inset:0;z-index:2147483647;padding:16px;overflow:auto;" +
+        "font:13px/1.5 ui-monospace,Menlo,monospace;background:#2b1416;color:#ffd7d7";
+      box.textContent = "This UI could not load an asset it needs:";
+      (document.body || document.documentElement).appendChild(box);
+    }
+    var line = document.createElement("div");
+    line.style.cssText = "margin-top:8px;word-break:break-all";
+    line.textContent = url;
+    box.appendChild(line);
+  }
+  window.addEventListener("error", function (event) {
+    var target = event.target;
+    if (!target || target === window) return;
+    var tag = target.tagName;
+    if (tag !== "SCRIPT" && tag !== "LINK") return;
+    report(target.src || target.href || "unknown asset");
+  }, true);
+})();`.trim();
+
+  return `<script>${escapeScript(script)}</script>`;
+}
+
+/**
+ * Insert the guard as the first thing in the document head, so it is
+ * listening before any asset has had a chance to fail.
+ */
+export function addLoadGuard(html: string): string {
+  if (html.includes("suku-asset-error")) return html;
+  const head = /<head\b[^>]*>/i.exec(html);
+  if (!head) return html;
+
+  const at = head.index + head[0].length;
+  return `${html.slice(0, at)}\n    ${assetLoadGuard()}${html.slice(at)}`;
+}
+
 export function escapeScript(code: string): string {
   return code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
 }

@@ -1,3 +1,23 @@
+/* Light by default; the host's theme switches it. */
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1e;
+  --muted: #6a6a73;
+  --line: #e4e4e8;
+}
+
+:root[data-theme="dark"] {
+  --bg: #16161a;
+  --fg: #ececf0;
+  --muted: #8a8a93;
+  --line: #2c2c33;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
 :root {
   color-scheme: light dark;
   font-family: ui-sans-serif, system-ui, sans-serif;

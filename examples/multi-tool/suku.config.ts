@@ -8,7 +8,9 @@ export default defineSukuConfig({
   // explicitly instead when a directory is not one-to-one with a tool.
   mock: {
     enabled: "dev",
-    fixtures: "./src/mocks/index.ts",
+    // `fixtures` is left unset so discovery runs: src/mocks/index.ts is
+    // shared, and src/tools/<entry>/mocks.ts overrides it per entry.
+    // Setting it here would pin one module for every entry.
     latency: [120, 400],
   },
 

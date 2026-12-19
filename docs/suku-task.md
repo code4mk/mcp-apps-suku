@@ -13,6 +13,8 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 **Status key:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
+**Progress:** 278 done, 132 remaining. Phases 0–6 complete; Phase 7 (production readiness) remains.
+
 ---
 
 ## Phase 0 — Repository Setup
@@ -395,7 +397,7 @@ this phase.
 - [ ] A document rendered through `srcdoc` renders correctly
 - [ ] SRI mismatch is surfaced, not swallowed
 - [ ] A tool directory copied alone, siblings deleted, still renders
-- [ ] Dev server serves every entry route `[Phase 6]`
+- [x] Dev server serves every entry route `[Phase 6]` — done
 - [ ] Inspector mounts in dev, absent in production build `[Phase 6]`
 
 **Exit:** four independent per-tool directories from one project, no shared chunks, no mock code.
@@ -465,43 +467,79 @@ component from fixtures and from the real server.
 
 ### CLI `[§15.1]`
 
-- [ ] `suku dev`
-- [ ] `suku dev --mock` / `--no-mock`
-- [ ] `suku dev --scenario <name>`
-- [ ] `suku build`
-- [ ] `suku build --validate`
-- [ ] `suku preview`
-- [ ] `suku entries` — entries, URIs, fixture coverage
-- [ ] `suku mock check` — unused fixtures, unfixtured calls, shape mismatches
-- [ ] `suku mock status` — resolved settings and each value's source
+- [x] `suku dev`
+- [x] `suku dev --mock` / `--no-mock`
+- [x] `suku dev --scenario <name>`
+- [x] `suku build`
+- [x] `suku build --validate`
+- [x] `suku preview`
+- [x] `suku entries` — entries, URIs, fixture coverage
+- [x] `suku mock check` — unused fixtures, unfixtured calls, shape mismatches
+- [x] `suku mock status` — resolved settings and each value's source
 
 ### Dev server `[§13.12]`
 
-- [ ] Per-entry preview routes under `/__suku/`
-- [ ] Startup banner: entries, scenarios, transport **and its source**
-- [ ] Watch source, fixture, and `.env` files
-- [ ] Re-resolve or restart on `.env` change — never keep stale values
-- [ ] Report build and fixture errors clearly
+- [x] Per-entry preview routes under `/__suku/`
+- [x] Startup banner: entries, scenarios, transport **and its source**
+- [x] Watch source, fixture, and `.env` files
+- [x] Re-resolve or restart on `.env` change — never keep stale values
+- [x] Report build and fixture errors clearly
 
 ### Inspector `[§13.11]`
 
-- [ ] Floating panel, rendered outside the application root
-- [ ] Connection status and active transport
-- [ ] Scenario switcher
-- [ ] Tool call log: name, args, result, duration, error
-- [ ] Replay a logged call
-- [ ] Host context editor: theme, display mode, capabilities, locale
-- [ ] Latency override slider
-- [ ] "Force next call to fail" toggle
-- [ ] Collapsible; does not steal keyboard focus
-- [ ] Never present in a production build
+- [x] Floating panel, rendered outside the application root
+- [x] Connection status and active transport
+- [x] Scenario switcher
+- [x] Tool call log: name, args, result, duration, error
+- [x] Replay a logged call
+- [x] Host context editor: theme, display mode, capabilities, locale
+- [x] Latency override slider
+- [x] "Force next call to fail" toggle
+- [x] Collapsible; does not steal keyboard focus
+- [x] Never present in a production build
 
 ### Static mock deploy `[§15.3]`
 
-- [ ] `SUKU_MOCK=true` build produces a fixture-driven bundle
-- [ ] Manifest flagged `"mock": true`
-- [ ] Prominent build warning
-- [ ] `--validate` refuses to run on a mock bundle
+- [x] `SUKU_MOCK=true` build produces a fixture-driven bundle
+- [x] Manifest flagged `"mock": true`
+- [x] Prominent build warning
+- [x] `--validate` refuses to run on a mock bundle
+
+### Added during Phase 6
+
+- [x] Fixture settings resolution moved from the mock package to the Vite package — it is build tooling, and the Vite package must not depend on the mock runtime
+- [x] `mock check` loads fixture modules instead of parsing them; the regex version reported nested `structuredContent` keys as tool names
+- [x] `mock check` counts a fixture reached through the invocation as used
+- [x] A configured `mock.fixtures` path that does not exist is a named configuration error, not a bundler resolve failure
+- [x] Dev selects fixtures per preview route, so each tool opens with its own invocation `[§13.9]`
+- [x] `createRuntime()` takes the same arguments on both branches; the plugin generates `appInfo` `[§7.3]`
+- [x] `version` resolved from the project's package.json for the host handshake
+- [x] Visible on-page guard for a failed remote asset: unreachable origin, blocked by CSP, or integrity mismatch `[§8.4]`
+- [x] Generated-module parse tests — a lost backslash in a template literal emitted `//$/`
+
+### Browser tests `[§16.6]`
+
+- [x] A built entry renders in a real browser
+- [x] The emitted stylesheet applies
+- [x] Every entry renders
+- [x] A tool directory copied alone, siblings deleted, still renders
+- [x] A single-file document renders with no network requests at all
+- [x] A single-file document renders through `srcdoc`
+- [x] A multi-file build fails from `file://` where an inlined one works `[§8.4]`
+- [x] Strategy A loads assets from the configured origin
+- [x] Strategy A integrity attribute accepted for untouched bytes
+- [x] Strategy A unreachable origin fails visibly
+- [x] Strategy A integrity mismatch surfaced
+- [x] Dev server renders every entry route
+- [x] Each entry opens with its own invocation
+- [x] A scenario applies from the query string
+- [x] The root page lists and links every entry
+- [x] Inspector mounts in dev, outside the application root
+- [x] Inspector starts collapsed and expands
+- [x] Inspector logs a call the UI makes
+- [x] Inspector switches scenario without a reload
+- [x] Inspector switches the host theme
+- [x] Inspector absent from a production build, in the browser and in the bytes
 
 **Exit:** a developer can work productively without reading this spec.
 
