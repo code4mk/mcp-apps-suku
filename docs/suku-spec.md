@@ -1292,29 +1292,39 @@ A fixture function may be `async`. It may also return a different result on each
 
 A scenario is a named override set. It lets a developer flip the whole app into a state without editing fixtures.
 
+A scenario mirrors the top-level shape: tool fixtures under `tools`, plus optional `invocation` and `host`. Tool names must not sit at the top level of a scenario alongside those keys. A project is free to have a tool named `host` or `invocation`, and a shorthand that mixes tool names with reserved keys would silently misread it — the collision is unresolvable at runtime and untypeable when `SukuToolMap` is undeclared, since the tool map then widens to a string index signature.
+
 ```typescript
 export default defineMocks({
   tools: { /* default happy path */ },
 
   scenarios: {
     empty: {
-      get_projects: { structuredContent: { projects: [] } },
+      tools: { get_projects: { structuredContent: { projects: [] } } },
     },
 
     slow: {
-      "*": { latency: 3000 },
+      tools: { "*": { latency: 3000 } },
     },
 
     failing: {
-      "*": { isError: true, content: [{ type: "text", text: "Upstream error." }] },
+      tools: {
+        "*": { isError: true, content: [{ type: "text", text: "Upstream error." }] },
+      },
     },
 
     loading: {
-      "*": { latency: "never" },
+      tools: { "*": { latency: "never" } },
     },
+
+    // A scenario may also replace the invocation and the host.
+    standalone: { invocation: null },
+    light: { host: { theme: "light" } },
   },
 });
 ```
+
+`"*"` applies to every tool and is merged **underneath** a tool-specific entry, so a broad `{ latency: 3000 }` slows everything without erasing any tool's own data. An entry that sets `invocation: null` is distinct from one that omits `invocation`: the first clears the invocation, exercising the standalone path, and the second inherits the default.
 
 Scenario selection, in order of precedence:
 

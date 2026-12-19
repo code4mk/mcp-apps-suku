@@ -1,0 +1,48 @@
+{
+  "name": "@code4mk/mcp-suku-mock",
+  "version": "0.0.0",
+  "description": "Development-only mock transport and fixtures for Suku",
+  "license": "MIT",
+  "author": "code4mk",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@code4mk/mcp-suku-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@code4mk/mcp-suku-react": "workspace:*",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@code4mk/mcp-suku-react": { "optional": true },
+    "react": { "optional": true }
+  },
+  "devDependencies": {
+    "@code4mk/mcp-suku-react": "workspace:*",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.0.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -163,15 +163,15 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Package scaffold
 
-- [ ] Create `packages/ui/mock` as `@code4mk/mcp-suku-mock`
+- [x] Create `packages/ui/mock` as `@code4mk/mcp-suku-mock`
 - [ ] Depends on core; React as an **optional** peer `[§4.1]`
 - [ ] Separate `./react` export so the core mock is React-free
 - [ ] Documented as a `devDependency` in all examples and docs
 
 ### Fixtures
 
-- [ ] `defineMocks()` with fixture typing against `SukuToolMap` `[§13.3]`
-- [ ] **Invocation fixtures** — `invocation: { toolName, input, result? }` `[§13.3]`
+- [x] `defineMocks()` with fixture typing against `SukuToolMap` `[§13.3]`
+- [x] **Invocation fixtures** — `invocation: { toolName, input, result? }` `[§13.3]`
 - [ ] `invocation.result` defaults to that tool's fixture
 - [ ] Explicit invocation `result` overrides the default
 - [ ] Scenario can override `invocation`, including to `null`
@@ -210,8 +210,8 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Environment toggle `[§13.7]`
 
-- [ ] Parse `SUKU_MOCK` truthy/falsy spellings (`1/true/on`, `0/false/off`)
-- [ ] Parse `SUKU_SCENARIO`, `SUKU_MOCK_LATENCY` (incl. `120-400`), `SUKU_MOCK_ERROR_RATE`, `SUKU_MOCK_INSPECTOR`, `SUKU_MOCK_STRICT`
+- [x] Parse `SUKU_MOCK` truthy/falsy spellings (`1/true/on`, `0/false/off`)
+- [x] Parse `SUKU_SCENARIO`, `SUKU_MOCK_LATENCY` (incl. `120-400`), `SUKU_MOCK_ERROR_RATE`, `SUKU_MOCK_INSPECTOR`, `SUKU_MOCK_STRICT`
 - [ ] Resolution precedence: CLI → env → config → default
 - [ ] Resolved-settings object reporting the **source** of each value
 - [ ] Off path: no fixture loading, no inspector, bridge transport
@@ -225,8 +225,8 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Programmatic API `[§13.10]`
 
-- [ ] `createMockRuntime({ mocks, scenario, latency })`
-- [ ] `MockSukuProvider` wrapping `SukuProvider`
+- [x] `createMockRuntime({ mocks, scenario, latency })`
+- [x] `MockSukuProvider` wrapping `SukuProvider`
 - [ ] `runtime.calls()` / `runtime.calls(name)`
 - [ ] `runtime.reset()`
 - [ ] `runtime.setScenario()`
@@ -243,7 +243,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [ ] Strict and non-strict unfixtured behavior
 - [ ] Entry-scoped fixtures merge over shared
 - [ ] Mock capability absence matches real absence
-- [ ] Call recording and `reset()`
+- [x] Call recording and `reset()`
 - [ ] Scenario switching emits host events
 - [ ] `SUKU_MOCK` spelling variants parse
 - [ ] CLI beats env beats config beats default
