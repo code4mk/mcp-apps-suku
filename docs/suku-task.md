@@ -268,108 +268,125 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Package scaffold
 
-- [ ] Create `packages/vite` as `@code4mk/mcp-suku-vite`
-- [ ] Depends on Vite and core; **not** on any MCP server implementation
+- [x] Create `packages/vite` as `@code4mk/mcp-suku-vite`
+- [x] Depends on Vite and core; **not** on any MCP server implementation
 
 ### Configuration `[§7]`
 
-- [ ] `defineSukuConfig()`
-- [ ] App name, entries, entry identifiers
-- [ ] Build options: `outDir`, `format`, `sourcemap`
-- [ ] Resource URI prefix
-- [ ] Shared dependencies, asset handling
-- [ ] `mock` block, optional in full
-- [ ] Runtime validation of external configuration, with useful error messages
-- [ ] Automatic entry discovery, with explicit config always available
+- [x] `defineSukuConfig()`
+- [x] App name, entries, entry identifiers
+- [x] Build options: `outDir`, `format`, `sourcemap`
+- [x] Resource URI prefix
+- [x] Shared dependencies, asset handling
+- [x] `mock` block, optional in full
+- [x] Runtime validation of external configuration, with useful error messages
+- [x] Automatic entry discovery, with explicit config always available
+
+### Transport selection `[§7.3]`
+
+- [x] `virtual:suku/runtime`, resolved from the mock settings
+- [x] Production branch names neither the mock package nor any fixture
+- [x] `client.d.ts` so the module resolves by type
+- [x] Direct mock-package import from a production entry is a build error
+- [x] The error names `virtual:suku/runtime` as the fix
 
 ### Build pipeline `[§8]`
 
-- [ ] HTML entry document generation — consumer writes no HTML
-- [ ] **One Vite build per entry, each with its own `outDir`** `[§8.3]`
-- [ ] Parallel per-entry builds
-- [ ] Per-entry failure reported per entry; fails the overall command
-- [ ] One output directory per tool, with its own `assets/` folder `[§8.2]`
-- [ ] Content-hashed asset filenames
-- [ ] Shared components compiled into each tool's own bundle
-- [ ] Verify no shared chunk can be emitted across tools
-- [ ] Entry identifier drives directory name, manifest, dev route, resource URI `[§7.2]`
-- [ ] Optional `format: "singlefile"` — one self-contained document per tool `[§8.6]`
+- [x] HTML entry document generation — consumer writes no HTML
+- [x] **One Vite build per entry, each with its own `outDir`** `[§8.3]`
+- [x] Parallel per-entry builds
+- [x] Per-entry failure reported per entry; fails the overall command
+- [x] One output directory per tool, with its own `assets/` folder `[§8.2]`
+- [x] Content-hashed asset filenames
+- [x] Shared components compiled into each tool's own bundle
+- [x] Verify no shared chunk can be emitted across tools
+- [x] Entry identifier drives directory name, manifest, dev route, resource URI `[§7.2]`
+- [x] Optional `format: "singlefile"` — one self-contained document per tool `[§8.6]`
 
 ### Asset resolution `[§8.4]`
 
-- [ ] Strategy B (default): emit separate files, inline at serve time
-- [ ] Strategy A: `assetBaseUrl` rewriting asset references to absolute URLs
-- [ ] Emit the asset origin into the **resource CSP** and domain metadata
-- [ ] Build fails when `assetBaseUrl` is set and those declarations cannot be emitted
-- [ ] **Subresource Integrity hashes for remote assets, default on for Strategy A**
-- [ ] Record `integrity` per asset in the manifest
-- [ ] `--validate` reports the configured strategy and fails on incomplete config
-- [ ] Document the three controls — resource CSP, origin CORS, host allowlist — and that they are distinct
-- [ ] Document deployment ordering: publish assets before registering HTML; retain old assets while referenced
-- [ ] Document the inline-rendering constraint that motivates both strategies
+- [x] Strategy B (default): emit separate files, inline at serve time
+- [x] Strategy A: `assetBaseUrl` rewriting asset references to absolute URLs
+- [x] Emit the asset origin into the **resource CSP** and domain metadata
+- [x] Build fails when `assetBaseUrl` is set and those declarations cannot be emitted
+- [x] **Subresource Integrity hashes for remote assets, default on for Strategy A**
+- [x] Record `integrity` per asset in the manifest
+- [x] `--validate` reports the configured strategy and fails on incomplete config
+- [x] Document the three controls — resource CSP, origin CORS, host allowlist — and that they are distinct
+- [x] Document deployment ordering: publish assets before registering HTML; retain old assets while referenced
+- [x] Document the inline-rendering constraint that motivates both strategies
 
 ### Mock injection and exclusion `[§8.4]`
 
-- [ ] Dev: inject the mock transport when mocking resolves on
-- [ ] Build: resolve the mock package to an empty module, or fail if reachable
-- [ ] `define` `import.meta.env.SUKU_MOCK` and `SUKU_SCENARIO` as literals
-- [ ] Exclude fixture modules from the production module graph
-- [ ] **Build error**, not warning, on a fixture statically imported from a production entry
-- [ ] Inject only documented `SUKU_*` keys — never spread the environment
-- [ ] `loadEnv` with the `SUKU_` prefix across the `.env` cascade
+- [x] Dev: inject the mock transport when mocking resolves on
+- [x] Build: resolve the mock package to an empty module, or fail if reachable
+- [x] `define` `import.meta.env.SUKU_MOCK` and `SUKU_SCENARIO` as literals
+- [x] Exclude fixture modules from the production module graph
+- [x] **Build error**, not warning, on a fixture statically imported from a production entry
+- [x] Inject only documented `SUKU_*` keys — never spread the environment
+- [x] `loadEnv` with the `SUKU_` prefix across the `.env` cascade
 
 ### Manifest `[§9]`
 
-- [ ] Versioned TypeScript manifest interface, **schema version 1**
-- [ ] Emit `suku-manifest.json`
-- [ ] App identity, every entry, resource URIs
-- [ ] Per-entry `dir` and `file`
-- [ ] **Per-entry `assets` list, in load order, with types**
-- [ ] `format` and `assetBaseUrl` recorded
-- [ ] Relative paths only — no machine-specific absolutes
-- [ ] Deterministic across identical builds, including asset ordering
-- [ ] Schema validation
-- [ ] A server can build a working document from the manifest alone
-- [ ] `"mock": true` flag for mock bundles `[§15.3]`
+- [x] Versioned TypeScript manifest interface, **schema version 1**
+- [x] Emit `suku-manifest.json`
+- [x] App identity, every entry, resource URIs
+- [x] Per-entry `dir` and `file`
+- [x] **Per-entry `assets` list, in load order, with types**
+- [x] `format` and `assetBaseUrl` recorded
+- [x] Relative paths only — no machine-specific absolutes
+- [x] Deterministic across identical builds, including asset ordering
+- [x] Schema validation
+- [x] A server can build a working document from the manifest alone
+- [x] `"mock": true` flag for mock bundles `[§15.3]`
 
 ### Build validation
 
-- [ ] Every UI independently loadable
-- [ ] Each tool's HTML references only its own directory
-- [ ] No shared chunks across tools
-- [ ] No missing CSS or asset references
-- [ ] No dependency on another entry's output
-- [ ] Unique resource URIs
+- [x] Every UI independently loadable
+- [x] Each tool's HTML references only its own directory
+- [x] No shared chunks across tools
+- [x] No missing CSS or asset references
+- [x] No dependency on another entry's output
+- [x] Unique resource URIs
 
 ### Tests `[§16.4]`
 
-- [ ] Multiple entries discovered
-- [ ] Explicit entries accepted
-- [ ] Invalid entries rejected
-- [ ] One directory emitted per entry
-- [ ] Each entry's HTML references only its own directory
-- [ ] **No shared chunk emitted across entries**
-- [ ] **Deleting every other entry directory leaves an entry working**
-- [ ] Asset filenames content-hashed
-- [ ] A change in one tool leaves other tools' hashes unchanged
-- [ ] Shared components compile into each entry's bundle
-- [ ] Manifest generated and schema-valid at version 1
-- [ ] Manifest lists every asset, in load order, with correct types
-- [ ] A server can build a working document from the manifest alone
-- [ ] Unique resource URIs
-- [ ] No missing asset references
-- [ ] Strategy A rewrites asset URLs to the configured base
-- [ ] Strategy A without domain declarations fails the build
-- [ ] Strategy B inlining yields a document with no external references
-- [ ] `format: "singlefile"` yields one self-contained document per tool
-- [ ] Per-entry build failure reported per entry, fails the command
-- [ ] No mock code in production output
-- [ ] No fixture data string in any emitted file — HTML, JS, or CSS
-- [ ] Fixture imported from a production entry fails the build
-- [ ] No non-`SUKU_*` `.env` value in any emitted file
-- [ ] `SUKU_MOCK=true` build produces a manifest-flagged mock bundle
+- [x] Multiple entries discovered
+- [x] Explicit entries accepted
+- [x] Invalid entries rejected
+- [x] One directory emitted per entry
+- [x] Each entry's HTML references only its own directory
+- [x] **No shared chunk emitted across entries**
+- [x] **Deleting every other entry directory leaves an entry working**
+- [x] Asset filenames content-hashed
+- [x] A change in one tool leaves other tools' hashes unchanged
+- [x] Shared components compile into each entry's bundle
+- [x] Manifest generated and schema-valid at version 1
+- [x] Manifest lists every asset, in load order, with correct types
+- [x] A server can build a working document from the manifest alone
+- [x] Unique resource URIs
+- [x] No missing asset references
+- [x] Strategy A rewrites asset URLs to the configured base
+- [x] Strategy A without domain declarations fails the build
+- [x] Strategy B inlining yields a document with no external references
+- [x] `format: "singlefile"` yields one self-contained document per tool
+- [x] Per-entry build failure reported per entry, fails the command
+- [x] No mock code in production output
+- [x] No fixture data string in any emitted file — HTML, JS, or CSS
+- [x] Fixture imported from a production entry fails the build
+- [x] No non-`SUKU_*` `.env` value in any emitted file
+- [x] `SUKU_MOCK=true` build produces a manifest-flagged mock bundle
 
-### Browser tests `[§16.6]`
+### Browser tests `[§16.6]` — **moved to Phase 6**
+
+Deferred, with the reason recorded rather than silently skipped: three of
+these need a dev server and an inspector, both of which are Phase 6, and
+Playwright should be set up once for the whole set rather than twice.
+The build-level guarantees they would cover are asserted structurally in
+Phase 4 (asset references resolve, no cross-entry references, a tool
+directory survives its siblings being deleted); the browser tests add
+*rendering* evidence on top, which is worth having but is not what gates
+this phase.
 
 - [ ] A built entry loads and renders in a real browser
 - [ ] Strategy B: inlined document renders with no network requests
@@ -378,8 +395,8 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [ ] A document rendered through `srcdoc` renders correctly
 - [ ] SRI mismatch is surfaced, not swallowed
 - [ ] A tool directory copied alone, siblings deleted, still renders
-- [ ] Dev server serves every entry route
-- [ ] Inspector mounts in dev, absent in production build
+- [ ] Dev server serves every entry route `[Phase 6]`
+- [ ] Inspector mounts in dev, absent in production build `[Phase 6]`
 
 **Exit:** four independent per-tool directories from one project, no shared chunks, no mock code.
 

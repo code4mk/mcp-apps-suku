@@ -26,3 +26,6 @@ pnpm-debug.log*
 
 test-results/
 playwright-report/
+
+# Per-test fixture copies
+packages/vite/tests/.tmp/

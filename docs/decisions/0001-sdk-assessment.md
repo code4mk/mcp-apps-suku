@@ -202,3 +202,29 @@ consumer would have hit it.
 `types` and `exports` path exists after a build, and CI runs it. The
 lesson generalises: a test suite that imports from `src` says nothing
 about what gets published.
+
+---
+
+## Addendum 3 — the transport seam moved to a virtual module
+
+Phase 4 needed a way for `SUKU_MOCK` to be a build-time decision without
+the application naming a transport. Choosing one in application code
+would have made turning mocks off a code change, and would have put an
+import of the mock package in a production entry's graph.
+
+`virtual:suku/runtime` resolves that: the plugin generates the module
+from the resolved settings, and the production branch never mentions the
+mock package, so it cannot reach the bundle even as dead code. Direct
+imports of the mock package or of a fixture from a production entry are
+build errors that name this module as the fix.
+
+Stubbing them to an empty module was the alternative the spec allowed.
+Rejected: it converts a mistake into an undefined value at runtime,
+inside a host, which is the worst place to debug one.
+
+**`isMock` does not constant-fold.** It is an ordinary exported binding,
+and the bundle keeps it as a variable reference; only
+`import.meta.env.SUKU_MOCK`, a define, becomes a literal. A branch that
+must not ship has to be guarded by the define. Found by a test that
+asserted the wrong thing and was rewritten to assert elimination
+directly.

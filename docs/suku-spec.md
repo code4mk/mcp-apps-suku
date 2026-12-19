@@ -514,6 +514,45 @@ Each entry should have a stable identifier, used for:
 
 Do not automatically derive resource identity from arbitrary file paths when an explicit identifier is provided.
 
+## 7.3 Transport Selection
+
+An application must not choose its own transport. Choosing one in application code would make `SUKU_MOCK=false` a code change, and would put an import of the mock package in a production entry's module graph, where it must never appear.
+
+Suku therefore provides a virtual module, resolved at build time:
+
+```typescript
+import { createRuntime, isMock } from "virtual:suku/runtime";
+
+<SukuProvider createRuntime={createRuntime}>
+```
+
+The plugin generates its contents from the resolved mock settings:
+
+- Mocking off — it imports `createBridgeRuntime` only. **The production branch does not mention the mock package or any fixture**, so neither can reach the bundle, even as dead code.
+- Mocking on — it imports `createMockRuntime` and the discovered fixtures, and honours a `?scenario=` query parameter so a preview link can carry a state.
+
+Requirements:
+
+- The module must be resolvable by type. Ship a `client.d.ts` consumers reference from `tsconfig.json`.
+- Importing `@code4mk/mcp-suku-mock` directly from a production entry is a **build error** naming this module as the fix. Silently stubbing it would turn a mistake into an undefined value at runtime, inside a host, where it is hardest to diagnose.
+- A statically imported fixture module is a build error for the same reason.
+- Both are permitted in a mock build (§15.3).
+
+### Which flag to branch on
+
+Two values report the same decision, and they are not interchangeable:
+
+| Value | Use it for |
+| --- | --- |
+| `import.meta.env.SUKU_MOCK` | **Dead-code elimination.** A define, replaced by a literal, so the whole branch is removed |
+| `isMock` from `virtual:suku/runtime` | Displaying state at runtime, such as a dev badge |
+
+`isMock` is an ordinary binding and is **not** guaranteed to fold, so a branch guarded by it keeps both sides. Code that must not ship has to be guarded by the define.
+
+### Public directory
+
+Per-entry builds disable Vite's `publicDir`. A file in `public/` is referenced by an absolute root path, which has no base to resolve against inside an inlined document — the same failure §8.4 exists to prevent. Assets must be imported so they are hashed and emitted into the tool's own directory.
+
 ---
 
 # 8. Build Pipeline

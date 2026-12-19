@@ -22,6 +22,10 @@ export default tseslint.config(
   // Package boundaries: core must not depend on React or on the mock package.
   // See docs/suku-spec.md section 22.
   // Build and maintenance scripts run in Node, not the browser.
+  // Invalid on purpose: fixtures that must fail to build.
+  {
+    ignores: ["packages/vite/tests/fixture/src/bad/**", "packages/vite/tests/fixture/src/bad2/**"],
+  },
   {
     files: ["scripts/**/*.mjs"],
     languageOptions: {

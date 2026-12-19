@@ -1,0 +1,39 @@
+{
+  "name": "@code4mk/mcp-suku-vite",
+  "version": "0.0.0",
+  "description": "Independent per-tool build pipeline for Suku MCP Apps",
+  "license": "MIT",
+  "author": "code4mk",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/client.d.ts dist/client.d.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "vite": "^5.0.0 || ^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0",
+    "@code4mk/mcp-suku-core": "workspace:*",
+    "@code4mk/mcp-suku-mock": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
