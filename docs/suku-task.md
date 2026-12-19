@@ -113,45 +113,45 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Package scaffold
 
-- [ ] Create `packages/ui/react` as `@code4mk/mcp-suku-react`
-- [ ] React and React DOM as peer dependencies `[§12.3]`
-- [ ] Confirm no dependency on the mock package
+- [x] Create `packages/ui/react` as `@code4mk/mcp-suku-react`
+- [x] React and React DOM as peer dependencies `[§12.3]`
+- [x] Confirm no dependency on the mock package
 
 ### Implementation
 
-- [ ] `SukuProvider`, creating a runtime, or accepting one via the `runtime` prop `[§12.1]`
-- [ ] React context
-- [ ] Initialization in an effect, never during render `[§12.3]`
-- [ ] Cleanup on unmount
-- [ ] Duplicate-runtime prevention under Strict Mode double-invoke
-- [ ] `useSuku()`
-- [ ] `useMcpApp()`
-- [ ] **`useToolInvocation()` — initial data from the invoking tool call** `[§10.4]`
-- [ ] Returns `null` with no context; re-renders on result update
-- [ ] Narrowing on `toolName` typed via `SukuToolMap`
-- [ ] Optional `useToolInput()` / `useToolResult()` wrappers, not a second source of truth
-- [ ] `useMcpTool(name)` — `call`, `data`, `loading`, `error`, `reset` `[§12.2]`
-- [ ] Document that `useMcpTool` is for follow-up calls, not initial data
-- [ ] Concurrent invocation safety; stale responses discarded
-- [ ] Access to the original MCP result
-- [ ] `useHostContext()`
-- [ ] `useHostCapabilities()`
-- [ ] `useHostStyles()`
-- [ ] `useMcpEvents()`
-- [ ] `useMcpResource()`
+- [x] `SukuProvider`, creating a runtime, or accepting one via the `runtime` prop `[§12.1]`
+- [x] React context
+- [x] Initialization in an effect, never during render `[§12.3]`
+- [x] Cleanup on unmount
+- [x] Duplicate-runtime prevention under Strict Mode double-invoke
+- [x] `useSuku()`
+- [x] `useMcpApp()`
+- [x] **`useToolInvocation()` — initial data from the invoking tool call** `[§10.4]`
+- [x] Returns `null` with no context; re-renders on result update
+- [x] Narrowing on `toolName` typed via `SukuToolMap`
+- [x] Optional `useToolInput()` / `useToolResult()` wrappers, not a second source of truth
+- [x] `useMcpTool(name)` — `call`, `data`, `loading`, `error`, `reset` `[§12.2]`
+- [x] Document that `useMcpTool` is for follow-up calls, not initial data
+- [x] Concurrent invocation safety; stale responses discarded
+- [x] Access to the original MCP result
+- [x] `useHostContext()`
+- [x] `useHostCapabilities()`
+- [x] `useHostStyles()`
+- [x] `useMcpEvents()`
+- [x] `useMcpResource()`
 
 ### Tests `[§16.2]`
 
-- [ ] Provider initialization
-- [ ] Provider cleanup
-- [ ] Each hook's behavior
-- [ ] Loading state
-- [ ] Result state
-- [ ] Error state
-- [ ] Concurrent requests
-- [ ] React Strict Mode
-- [ ] Unmount mid-request
-- [ ] Externally supplied runtime honored
+- [x] Provider initialization
+- [x] Provider cleanup
+- [x] Each hook's behavior
+- [x] Loading state
+- [x] Result state
+- [x] Error state
+- [x] Concurrent requests
+- [x] React Strict Mode
+- [x] Unmount mid-request
+- [x] Externally supplied runtime honored
 
 **Exit:** a React component tree drives tool calls through the runtime.
 

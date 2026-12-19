@@ -181,6 +181,49 @@ describe("BridgeTransport", () => {
     expect(app.closeCalls).toBe(1);
   });
 
+  /**
+   * React Strict Mode unmounts before connect() settles. Closing without
+   * waiting would leave the App connected with nothing left to close it.
+   */
+  it("closes an App whose connect was still in flight", async () => {
+    const app = new FakeApp();
+    let release = (): void => {};
+    const transport = new BridgeTransport({
+      app,
+      connect: () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    });
+
+    const connecting = transport.connect();
+    const closing = transport.close();
+    release();
+    await Promise.all([connecting, closing]);
+
+    expect(app.closeCalls).toBe(1);
+  });
+
+  it("does not leave a failed in-flight connect hanging close", async () => {
+    const app = new FakeApp();
+    let fail = (): void => {};
+    const transport = new BridgeTransport({
+      app,
+      connect: () =>
+        new Promise<void>((_resolve, reject) => {
+          fail = () => reject(new Error("no host"));
+        }),
+    });
+
+    const connecting = transport.connect().catch(() => undefined);
+    const closing = transport.close();
+    fail();
+    await Promise.all([connecting, closing]);
+
+    // Never connected, so there is nothing to close.
+    expect(app.closeCalls).toBe(0);
+  });
+
   it("connects only once", async () => {
     const app = new FakeApp();
     const transport = new BridgeTransport({ app });

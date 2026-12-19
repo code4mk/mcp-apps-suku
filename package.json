@@ -2,7 +2,7 @@
   "name": "mcp-apps-suku",
   "version": "0.0.0",
   "private": true,
-  "description": "Suku — a React and TypeScript framework for building MCP Apps",
+  "description": "Suku \u2014 a React and TypeScript framework for building MCP Apps",
   "license": "MIT",
   "author": "code4mk",
   "type": "module",
@@ -18,7 +18,8 @@
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "verify:exports": "node scripts/check-exports.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

@@ -175,3 +175,30 @@ instead of a fragment. Covered by a test.
 after `await connect()` — the realistic regression, and what a React effect
 would do — fails three tests across the transport and runtime layers. The
 guard has teeth.
+
+---
+
+## Addendum 2 — found while building the React layer
+
+**Disposing during an in-flight connect left the host connected.**
+`BridgeTransport.close()` only called `app.close()` when it believed it
+was connected, but React Strict Mode unmounts before `connect()`
+settles, so the flag was still false and the connection leaked with
+nothing left to close it. `close()` now waits for the in-flight
+handshake before tearing down, and a connection opened after close was
+requested is not announced to subscribers.
+
+Found by the Strict Mode test, which is exactly what it is for. Guarded
+now at the core level too, so it does not depend on a React test.
+
+**A `rootDir` change silently broke the package entry points.** Moving
+tests into the typecheck program changed `rootDir` from `./src` to `.`,
+so output moved to `dist/src/` while `package.json` still pointed at
+`dist/index.js`. Nothing caught it: the tests import from `src`, and
+stale files from an earlier build kept the old paths resolving. Only a
+consumer would have hit it.
+
+`scripts/check-exports.mjs` now verifies that every declared `main`,
+`types` and `exports` path exists after a build, and CI runs it. The
+lesson generalises: a test suite that imports from `src` says nothing
+about what gets published.

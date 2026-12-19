@@ -64,6 +64,7 @@ export class BridgeTransport implements SukuTransport {
 
   #connected = false;
   #closed = false;
+  #connecting: Promise<void> | null = null;
 
   constructor(options: BridgeTransportOptions) {
     this.#app = options.app;
@@ -108,21 +109,14 @@ export class BridgeTransport implements SukuTransport {
       throw new SukuError("disposed", "Transport is closed.");
     }
     if (this.#connected) return;
+    if (this.#connecting) return this.#connecting;
 
+    this.#connecting = this.#openConnection();
     try {
-      await this.#connect();
-    } catch (error) {
-      throw new SukuError("transport_failed", "Failed to connect to the host.", {
-        cause: error,
-      });
+      await this.#connecting;
+    } finally {
+      this.#connecting = null;
     }
-
-    this.#connected = true;
-
-    // Identity arrives with the initialize handshake rather than as an
-    // event, so pull it once the connection is up.
-    this.#tracker.setHostContext(this.#app.getHostContext());
-    this.#publishInvocation();
   }
 
   getInvocation(): SukuInvocation | null {
@@ -183,10 +177,39 @@ export class BridgeTransport implements SukuTransport {
     for (const detach of this.#detach.splice(0)) detach();
     this.#emitter.clear();
 
+    // A connect may still be in flight — React Strict Mode unmounts
+    // before it settles. Closing now would leave the App connected with
+    // nothing left to close it, so wait for the handshake to finish
+    // first. Its failure is irrelevant here; we are tearing down.
+    if (this.#connecting) {
+      await this.#connecting.catch(() => undefined);
+    }
+
     if (this.#connected) {
       this.#connected = false;
       await this.#app.close();
     }
+  }
+
+  async #openConnection(): Promise<void> {
+    try {
+      await this.#connect();
+    } catch (error) {
+      throw new SukuError("transport_failed", "Failed to connect to the host.", {
+        cause: error,
+      });
+    }
+
+    this.#connected = true;
+
+    // Identity arrives with the initialize handshake rather than as an
+    // event, so pull it once the connection is up.
+    this.#tracker.setHostContext(this.#app.getHostContext());
+
+    // Closed mid-handshake: close() is waiting on this and will tear the
+    // connection down, so do not announce state nobody should act on.
+    if (this.#closed) return;
+    this.#publishInvocation();
   }
 
   #listen<K extends keyof AppEventMap>(

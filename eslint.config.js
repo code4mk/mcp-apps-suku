@@ -21,6 +21,13 @@ export default tseslint.config(
   },
   // Package boundaries: core must not depend on React or on the mock package.
   // See docs/suku-spec.md section 22.
+  // Build and maintenance scripts run in Node, not the browser.
+  {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: { console: "readonly", process: "readonly" },
+    },
+  },
   {
     files: ["packages/ui/core/src/**"],
     rules: {
