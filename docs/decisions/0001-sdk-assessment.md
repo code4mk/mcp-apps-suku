@@ -138,3 +138,40 @@ There is **no hook for tool input or tool result**. `useToolInvocation()` is add
 | Partial input and cancellation unconditionally supported | §10.3 |
 
 **Still open, now the top risk:** whether a target host refuses remote asset origins under §8.4 Strategy A. Unanswerable from the SDK; needs a real host.
+
+---
+
+## Addendum — confirmed during implementation
+
+Two things found while building the bridge, both strengthening section 3.
+
+**The SDK agrees, in its own source.** `App` keeps a set it calls
+`ONE_SHOT_EVENTS` — `toolinput`, `toolinputpartial`, `toolresult`,
+`toolcancelled` — and `_assertHandlerTiming` warns, or throws under
+`strict`, when one is registered after the handshake:
+
+> `"<event>" handler registered after connect() completed the ui/initialize
+> handshake. The host may have already sent this notification. Register
+> handlers before calling app.connect().`
+
+So "register before connect" is not an inference from the dispatcher's
+shape; it is the SDK's own documented requirement. `createBridgeRuntime`
+therefore defaults `strict: true`: Suku always registers early, so a
+warning there means real misuse and should be loud.
+
+**Host context is merged, not replaced.** `McpUiHostContextChangedNotification`
+carries only changed fields, but `App` merges them into its stored context
+*before* dispatching:
+
+```js
+if (event === "hostcontextchanged") this._hostContext = { ...this._hostContext, ...params };
+```
+
+The bridge therefore reads `app.getHostContext()` inside the handler rather
+than using the notification payload, so consumers always see a whole context
+instead of a fragment. Covered by a test.
+
+**Mutation-checked.** Moving listener registration from the constructor to
+after `await connect()` — the realistic regression, and what a React effect
+would do — fails three tests across the transport and runtime layers. The
+guard has teeth.

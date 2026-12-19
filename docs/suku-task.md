@@ -17,19 +17,19 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ## Phase 0 — Repository Setup
 
-- [ ] Initialize git repository (`git init`) — the working tree is not yet a repo
-- [ ] `pnpm-workspace.yaml` covering `packages/**` and `examples/**`
-- [ ] Root `package.json` with workspace scripts: `build`, `test`, `lint`, `typecheck`
+- [x] Initialize git repository (`git init`) — the working tree is not yet a repo
+- [x] `pnpm-workspace.yaml` covering `packages/**` and `examples/**`
+- [x] Root `package.json` with workspace scripts: `build`, `test`, `lint`, `typecheck`
 - [ ] `tsconfig.base.json` with `strict: true`
-- [ ] `turbo.json` task graph
-- [ ] `vitest.config.ts` at root, workspace-aware
-- [ ] `eslint.config.js`
-- [ ] `.gitignore` — include `.env.local`, `dist`, `node_modules` `[§13.7]`
-- [ ] `.env.example` documenting every `SUKU_*` variable `[§13.7]`
-- [ ] `LICENSE`
-- [ ] `README.md` skeleton
-- [ ] CI workflow: install, typecheck, lint, test, build
-- [ ] Lint rule or dependency-cruiser check enforcing package boundaries `[§22]`
+- [x] `turbo.json` task graph
+- [x] `vitest.config.ts` at root, workspace-aware
+- [x] `eslint.config.js`
+- [x] `.gitignore` — include `.env.local`, `dist`, `node_modules` `[§13.7]`
+- [x] `.env.example` documenting every `SUKU_*` variable `[§13.7]`
+- [x] `LICENSE`
+- [x] `README.md` skeleton
+- [x] CI workflow: install, typecheck, lint, test, build
+- [x] Lint rule or dependency-cruiser check enforcing package boundaries `[§22]`
 
 **Exit:** `pnpm install && pnpm test` runs clean on an empty workspace.
 
@@ -50,59 +50,59 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Package scaffold
 
-- [ ] Create `packages/ui/core` as `@code4mk/mcp-suku-core`
-- [ ] `package.json`: exports map, types, build script, no React dependency
-- [ ] Confirm the package does **not** depend on `@code4mk/mcp-suku-mock`
+- [x] Create `packages/ui/core` as `@code4mk/mcp-suku-core`
+- [x] `package.json`: exports map, types, build script, no React dependency
+- [x] Confirm the package does **not** depend on `@code4mk/mcp-suku-mock`
 
 ### Contracts
 
-- [ ] `SukuRuntimeStatus` union `[§11.2]`
-- [ ] `SukuRuntime` interface, typed with real SDK types, no `unknown` where a concrete type exists `[§11.3]`
-- [ ] `SukuTransport` interface `[§11.4]`
-- [ ] `SukuInvocation` interface `[§10.4]`
-- [ ] **`SukuToolMap` empty interface, for consumer declaration merging** `[§13.3]`
-- [ ] `SukuToolResult`, `SukuHostContext`, `SukuHostCapabilities`, `SukuEventName`, `SukuEventHandler`
-- [ ] `SukuError` type, shared by bridge and mock paths `[§13.13]`
-- [ ] Deliberate public type exports from the package index
+- [x] `SukuRuntimeStatus` union `[§11.2]`
+- [x] `SukuRuntime` interface, typed with real SDK types, no `unknown` where a concrete type exists `[§11.3]`
+- [x] `SukuTransport` interface `[§11.4]`
+- [x] `SukuInvocation` interface `[§10.4]`
+- [x] **`SukuToolMap` empty interface, for consumer declaration merging** `[§13.3]`
+- [x] `SukuToolResult`, `SukuHostContext`, `SukuHostCapabilities`, `SukuEventName`, `SukuEventHandler`
+- [x] `SukuError` type, shared by bridge and mock paths `[§13.13]`
+- [x] Deliberate public type exports from the package index
 
 ### Invocation context `[§10.4]`
 
 - [x] **Confirmed how the SDK delivers it** → ADR 0001
-- [ ] **Register `toolinput` / `toolinputpartial` / `toolresult` / `toolcancelled` listeners BEFORE `app.connect()`** — the SDK does not buffer; late listeners lose data
-- [ ] Buffer the latest value of each in the runtime
-- [ ] Assemble identity from `getHostContext().toolInfo`, data from the events
-- [ ] `runtime.getInvocation()` as a **synchronous accessor over the buffer**
-- [ ] Absent `toolInfo` returns `null`, never throws (global/thread entrypoints)
+- [x] **Register `toolinput` / `toolinputpartial` / `toolresult` / `toolcancelled` listeners BEFORE `app.connect()`** — the SDK does not buffer; late listeners lose data
+- [x] Buffer the latest value of each in the runtime
+- [x] Assemble identity from `getHostContext().toolInfo`, data from the events
+- [x] `runtime.getInvocation()` as a **synchronous accessor over the buffer**
+- [x] Absent `toolInfo` returns `null`, never throws (global/thread entrypoints)
 - [ ] Preserve unknown `McpUiHostContext` fields — it has an index signature
-- [ ] Event emitted when the host sends an updated result
-- [ ] Typed against `SukuToolMap` where declared
-- [ ] **Race test: dispatch `toolresult` before any component mounts, assert it renders**
+- [x] Event emitted when the host sends an updated result
+- [x] Typed against `SukuToolMap` where declared
+- [x] **Race test: dispatch `toolresult` before any component mounts, assert it renders**
 
 ### Implementation
 
-- [ ] Bridge transport over the official SDK
-- [ ] `createSukuRuntime({ transport? })`, defaulting to the bridge `[§11.4]`
-- [ ] Lifecycle: `initialize`, state transitions, `dispose`
-- [ ] Guard against duplicate initialization `[§11.5]`
-- [ ] Tool invocation with `AbortSignal` support
-- [ ] Event subscription returning an unsubscribe function
-- [ ] Host context accessor
-- [ ] Capability accessor, with safe absence semantics `[§14]`
-- [ ] Error normalization preserving SDK error behavior
+- [x] Bridge transport over the official SDK
+- [x] `createSukuRuntime({ transport? })`, defaulting to the bridge `[§11.4]`
+- [x] Lifecycle: `initialize`, state transitions, `dispose`
+- [x] Guard against duplicate initialization `[§11.5]`
+- [x] Tool invocation with `AbortSignal` support
+- [x] Event subscription returning an unsubscribe function
+- [x] Host context accessor
+- [x] Capability accessor, with safe absence semantics `[§14]`
+- [x] Error normalization preserving SDK error behavior
 - [ ] Result validation, shared by both transports
 
 ### Tests `[§16.1]`
 
-- [ ] Runtime initialization
-- [ ] Runtime disposal and listener cleanup
-- [ ] Duplicate initialization rejected
-- [ ] Connection state transitions
-- [ ] Tool invocation
-- [ ] Error handling
-- [ ] Event subscription and unsubscribe
-- [ ] Context updates
-- [ ] Capability detection
-- [ ] Transport injection accepted
+- [x] Runtime initialization
+- [x] Runtime disposal and listener cleanup
+- [x] Duplicate initialization rejected
+- [x] Connection state transitions
+- [x] Tool invocation
+- [x] Error handling
+- [x] Event subscription and unsubscribe
+- [x] Context updates
+- [x] Capability detection
+- [x] Transport injection accepted
 - [ ] A scripted stub transport and the bridge produce identical runtime behavior
 
 **Exit:** framework-independent core, injectable transport, no React, tests green.
@@ -561,8 +561,10 @@ Resolve these before or during the phase that depends on them.
 - [ ] **Fixture typing** — resolved in principle via `SukuToolMap` declaration merging `[§13.3]`; confirm the ergonomics hold once a real project declares a dozen tools.
 - [ ] **Bundle size** — shared components duplicate into every tool. Measure it on the dashboard example; if a shared React runtime per tool proves painful, the answer is Strategy A with HTTP caching, not cross-tool chunk splitting. `[§8.3]`
 - [x] ~~**Tool name typing**~~ — **resolved:** `SukuToolMap` declaration merging types the name, input, and result for both `useMcpTool` and `useToolInvocation`. `[§13.3]`
-- [ ] **SDK surface** — does the installed SDK expose everything `SukuTransport` needs, or does the bridge need workarounds? Blocks Phase 1. `[§11.4]`
-- [ ] **Invocation delivery** — how does the SDK hand the UI the invoking tool's name, input, and result? Blocks the Phase 2 React API and Example 3. Highest-priority item in the Phase 1 investigation. `[§10.4]`
-- [ ] **Partial tool input and cancellation** — supported by the installed SDK version? Affects §10.3 scope.
+- [x] ~~**SDK surface**~~ — **resolved:** `App` covers every `SukuTransport` method; no workarounds. Note `callServerTool`, not `callTool`. `[§11.4]`
+- [x] ~~**Invocation delivery**~~ — **resolved:** identity from `hostContext.toolInfo`, data from four events, and the SDK does not buffer. See ADR 0001. `[§10.4]`
+- [ ] **Strict tool names** — declaring a `SukuToolMap` makes `SukuToolName` exhaustive, so a project that declares some tools cannot call undeclared ones. Deliberate (typo safety), but confirm it is not painful once a real project has a partial map. `[§13.3]`
+- [ ] **Default tool-map coverage** — module augmentation is program-global, so the core suite runs with a map declared and cannot also test the undeclared default in the same program. Add an isolated typecheck project for that case. `[§13.3]`
+- [x] ~~**Partial tool input and cancellation**~~ — **resolved:** both supported in 2.2.0 (`toolinputpartial`, `toolcancelled`). §10.3's "where supported" hedge can drop.
 - [ ] **Entry discovery convention** — is `src/tools/*/index.tsx` the only discovered pattern? `[§6.1]`
 - [ ] **Package versioning** — fixed-version lockstep across packages, or independent? Affects Phase 7 release setup.
