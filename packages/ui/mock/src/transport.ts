@@ -20,11 +20,19 @@ import {
   resolveFixture,
   sleep,
 } from "./resolve.js";
-import type { SukuLatency } from "./types.js";
+import type { SukuInvocationFixture, SukuLatency } from "./types.js";
 import type { RecordedCall, SukuMocks } from "./types.js";
 
 export interface MockTransportOptions {
   readonly mocks?: SukuMocks;
+  /**
+   * Override the invocation for this runtime.
+   *
+   * Rendering one tool's UI with a given input is the common case in a
+   * test or a story, and editing the whole fixtures object to do it is
+   * needless friction. `null` exercises the standalone path.
+   */
+  readonly invocation?: SukuInvocationFixture | null;
   readonly scenario?: string;
   readonly latency?: SukuLatency;
   readonly errorRate?: number;
@@ -52,6 +60,8 @@ export class MockTransport implements SukuTransport {
   readonly #random: () => number;
 
   #mocks: SukuMocks;
+  readonly #hasInvocationOverride: boolean;
+  readonly #invocationOverride: SukuInvocationFixture | null;
   #scenario: string | undefined;
   #latency: SukuLatency;
   #errorRate: number;
@@ -65,6 +75,10 @@ export class MockTransport implements SukuTransport {
 
   constructor(options: MockTransportOptions = {}) {
     this.#mocks = options.mocks ?? {};
+    // `in`, not a truthiness check: an explicit null means "no
+    // invocation", which is different from not specifying one.
+    this.#hasInvocationOverride = "invocation" in options;
+    this.#invocationOverride = options.invocation ?? null;
     this.#scenario = options.scenario;
     this.#latency = options.latency ?? 0;
     this.#errorRate = options.errorRate ?? 0;
@@ -210,10 +224,13 @@ export class MockTransport implements SukuTransport {
     this.#capabilities =
       scenario?.host?.capabilities ?? this.#mocks.host?.capabilities ?? {};
 
-    // `invocation: null` in a scenario is meaningful — it exercises the
-    // no-invocation path — so distinguish it from "not specified".
-    const fixture =
-      scenario && "invocation" in scenario ? scenario.invocation : this.#mocks.invocation;
+    // `invocation: null` is meaningful — it exercises the no-invocation
+    // path — so distinguish it from "not specified" at every level.
+    const fixture = this.#hasInvocationOverride
+      ? this.#invocationOverride
+      : scenario && "invocation" in scenario
+        ? scenario.invocation
+        : this.#mocks.invocation;
 
     if (fixture) {
       this.#tracker.setHostContext({

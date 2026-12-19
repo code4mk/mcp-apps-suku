@@ -29,3 +29,8 @@ playwright-report/
 
 # Per-test fixture copies
 packages/vite/tests/.tmp/
+
+# Python virtual environment for the FastMCP example
+examples/*/server-python/.venv/
+__pycache__/
+.pytest_cache/

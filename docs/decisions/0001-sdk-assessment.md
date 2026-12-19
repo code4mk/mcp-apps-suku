@@ -228,3 +228,44 @@ and the bundle keeps it as a variable reference; only
 must not ship has to be guarded by the define. Found by a test that
 asserted the wrong thing and was rewritten to assert elimination
 directly.
+
+---
+
+## Addendum 4 — server integration, and what the SDKs actually say
+
+**Verified before writing, not after.** `registerAppResource` supplies
+the MCP Apps MIME type itself, so setting `mimeType` in its config is a
+second source of truth for the same value and the type rejects it. Tool
+visibility lives at `_meta.ui.visibility`, not beside `ui` — a first
+draft put it at the top level of `_meta`, which **typechecked**, because
+`_meta` is an open record. Nothing would have caught it until a host
+silently ignored the field. The structural types in `resource.ts` are
+now checked against the SDK's own in `mcp.ts`, so the next such drift
+fails to compile.
+
+`SukuToolMeta` is a type alias rather than an interface for the same
+reason `SukuEventMap` is: the SDK's `_meta` requires an index signature,
+and an interface has no implicit one.
+
+**FastMCP 4.2.10 has native MCP Apps support**, so the Python example
+uses `AppConfig`, `ResourceCSP` and `UI_MIME_TYPE` instead of
+hand-assembling metadata. Two things only the installed version could
+have told us: a resource function with a parameter is read as a URI
+*template* and is rejected without a placeholder, so the entry id must
+be captured by closure; and returning a plain dict serialises the whole
+thing as the text block, which is not a summary a model or a text-only
+client can use. `ToolResult` carries structured content and text
+independently.
+
+**The two inlining helpers produce byte-identical documents** for the
+same build, asserted by hashing both over the example's real output.
+That is the only check that would catch the escaping rules diverging,
+which would otherwise show up as a blank page in one ecosystem and not
+the other.
+
+**A gap found by using the API.** `MockSukuProvider` had no way to set
+the invocation without rewriting the whole fixtures object, which the
+parity test needed in order to render one tool's UI with a given input.
+`invocation` is now a transport option, with `null` meaning the
+standalone path — distinguished from "not specified" by an `in` check
+rather than truthiness.

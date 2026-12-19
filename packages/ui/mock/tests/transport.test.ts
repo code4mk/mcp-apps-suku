@@ -263,6 +263,31 @@ describe("invocation fixtures", () => {
     expect(runtime.getInvocation()).toBeNull();
   });
 
+  /** Rendering one tool's UI with a given input is the common case. */
+  it("takes an invocation override, without editing the fixtures", async () => {
+    const runtime = await ready({
+      invocation: { toolName: "get_analytics", input: { range: "7d" } },
+    });
+
+    expect(runtime.getInvocation()?.toolName).toBe("get_analytics");
+    expect(runtime.getInvocation()?.input).toEqual({ range: "7d" });
+    // The result still defaults to that tool's own fixture.
+    expect(runtime.getInvocation()?.result?.structuredContent).toEqual({ visitors: 10 });
+  });
+
+  it("treats an explicit null override as the standalone path", async () => {
+    const runtime = await ready({ invocation: null });
+    expect(runtime.getInvocation()).toBeNull();
+  });
+
+  it("lets the override win over a scenario's invocation", async () => {
+    const runtime = await ready({
+      scenario: "none",
+      invocation: { toolName: "get_projects" },
+    });
+    expect(runtime.getInvocation()?.toolName).toBe("get_projects");
+  });
+
   it("reports null when no invocation is declared", async () => {
     const runtime = createMockRuntime({ mocks: { tools: {} } });
     await runtime.initialize();

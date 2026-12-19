@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light dark;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.frame {
+  padding: 16px;
+}
+
+.frame h1 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.subtitle,
+.empty,
+.loading {
+  color: color-mix(in srgb, currentColor 60%, transparent);
+  font-size: 13px;
+}
+
+.failed {
+  color: #b3261e;
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}

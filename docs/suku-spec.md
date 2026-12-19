@@ -126,7 +126,21 @@ Unlike the previous spec, the namespace is **not** provisional. `@code4mk` is fi
 | `@code4mk/mcp-suku-react` | React provider, context, hooks |
 | `@code4mk/mcp-suku-vite` | Build system, config, CLI, dev server |
 | `@code4mk/mcp-suku-mock` | Mock transport, mock host, fixtures |
+| `@code4mk/mcp-suku-server` | Manifest reading, asset inlining, resource registration |
 | `@code4mk/mcp-suku-testing` | Test utilities (Phase 5, optional) |
+
+`@code4mk/mcp-suku-server` is a package rather than a snippet in an
+example. Section 18.3 notes that every TypeScript consumer needs the
+inlining helper, and its `</script>` escaping is security-relevant:
+copying half of it from an example is exactly how that escaping gets
+dropped, and the resulting failure is a blank page with an empty
+console. Its base entry point imports no MCP SDK, so reading a manifest
+and building a document needs no server dependency; the registration
+helpers live on the `./mcp` subpath.
+
+The Python equivalent stays a single dependency-free module in the
+example, as 18.2 describes. A cross-language test asserts both produce
+byte-identical documents for the same build.
 
 `@code4mk/mcp-suku-mock` is a separate package so it can be a `devDependency` and never reach a production bundle.
 
@@ -1883,7 +1897,7 @@ Demonstrate:
 - Associating tools with resource URIs.
 - Structured content and text fallback.
 
-Ship the inlining helper as reusable code in the example, not as an inline snippet, since every TypeScript consumer needs it.
+Ship the inlining helper as a package, `@code4mk/mcp-suku-server`, not as a snippet to copy. The example then demonstrates the package rather than restating it.
 
 ## 18.2 Python FastMCP
 
@@ -1911,6 +1925,11 @@ Both implementations must:
 - Change nothing in the application code beyond substituting asset references.
 - Fail loudly on a missing asset file rather than emitting a partial document.
 - Be covered by a test asserting the result has no external references.
+- Read every asset **before** emitting anything, so a missing file fails before a partial document exists.
+- Fail when the manifest lists an asset the document does not reference: the two disagreeing means the build directory is stale.
+- Refuse to inline a Strategy A build, and say what to use instead. Its references are absolute by design.
+- Escape `</style>` in inlined CSS as well. A style element ends the same way a script element does, and CSS has no escape character, so the sequence is encoded (`\3c /style`).
+- Refuse a manifest path that escapes the build directory.
 
 The `</script>` escaping is not optional. A bundled string literal containing that sequence will otherwise truncate the inlined script and produce a blank, silently broken UI.
 

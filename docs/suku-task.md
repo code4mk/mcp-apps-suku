@@ -404,46 +404,60 @@ this phase.
 
 ## Phase 5 — Server Integration
 
+### Server package `[§18.3]`
+
+- [x] `@code4mk/mcp-suku-server`, so the helper is not copy-pasted
+- [x] Base entry point imports no MCP SDK; registration on `./mcp`
+- [x] Structural types checked against the SDK's own at compile time
+
 ### TypeScript server example `[§18.1]`
 
-- [ ] Example server reading `suku-manifest.json`
-- [ ] `registerAppTool` for four tools
-- [ ] `registerAppResource` with `RESOURCE_MIME_TYPE`
-- [ ] `_meta.ui.resourceUri` wiring `[§10]`
-- [ ] **Asset inlining helper, as reusable code not an inline snippet** `[§18.3]`
-- [ ] Strategy A variant: serve assets over HTTP with CSP and domain declarations
-- [ ] Structured content results
-- [ ] Text-only fallback on every tool `[§10.3]`
-- [ ] Visibility examples: `model`, `app`, and both `[§10.2]`
+- [x] Example server reading `suku-manifest.json`
+- [x] `registerAppTool` for four tools
+- [x] `registerAppResource` with `RESOURCE_MIME_TYPE`
+- [x] `_meta.ui.resourceUri` wiring `[§10]`
+- [x] **Asset inlining helper, as reusable code not an inline snippet** `[§18.3]`
+- [x] Strategy A variant: serve assets over HTTP with CSP and domain declarations
+- [x] Structured content results
+- [x] Text-only fallback on every tool `[§10.3]`
+- [x] Visibility examples: `model`, `app`, and both `[§10.2]`
 
 ### Inlining helper, both languages `[§18.3]`
 
-- [ ] Takes a manifest and entry id, returns one self-contained HTML string
-- [ ] Uses manifest asset order, not a re-parse of the HTML
-- [ ] **Escapes `</script>` sequences inside bundled content**
-- [ ] Deterministic for identical inputs
-- [ ] Changes nothing beyond asset references
-- [ ] Fails loudly on a missing asset rather than emitting a partial document
-- [ ] Test: output has no external references
-- [ ] Test: a bundle containing a `</script>` literal still loads
+- [x] Takes a manifest and entry id, returns one self-contained HTML string
+- [x] Uses manifest asset order, not a re-parse of the HTML
+- [x] **Escapes `</script>` sequences inside bundled content**
+- [x] Deterministic for identical inputs
+- [x] Changes nothing beyond asset references
+- [x] Fails loudly on a missing asset rather than emitting a partial document
+- [x] Test: output has no external references
+- [x] Test: a bundle containing a `</script>` literal still loads
 
 ### Python FastMCP example `[§18.2]`
 
-- [ ] **Verify FastMCP APIs against the installed version before writing** — do not invent signatures
-- [ ] Read the Suku manifest
-- [ ] Read generated HTML
-- [ ] Register UI resources with the correct MIME type
-- [ ] Associate tools with resource URIs
-- [ ] Structured content and text fallback
+- [x] **Verify FastMCP APIs against the installed version before writing** — do not invent signatures
+- [x] Read the Suku manifest
+- [x] Read generated HTML
+- [x] Register UI resources with the correct MIME type
+- [x] Associate tools with resource URIs
+- [x] Structured content and text fallback
 
 ### Tests `[§16.5]`
 
-- [ ] Tool-to-resource mapping
-- [ ] Many-to-one shared resource
-- [ ] Text fallback present
-- [ ] **Parity test:** same component tree, same payload, same rendered output under fixtures and under the real server
+- [x] Tool-to-resource mapping
+- [x] Many-to-one shared resource
+- [x] Text fallback present
+- [x] **Parity test:** same component tree, same payload, same rendered output under fixtures and under the real server
 
-**Exit:** complete multi-tool MCP application, both server languages working.
+### Cross-language parity
+
+- [x] Both helpers produce byte-identical documents for the same build
+
+**Exit:** complete multi-tool MCP application, both server languages working. Done.
+
+Verified end to end: the example builds four tools, both servers serve
+them over stdio, and the fixture-drift parity test renders the same
+component from fixtures and from the real server.
 
 ---
 
