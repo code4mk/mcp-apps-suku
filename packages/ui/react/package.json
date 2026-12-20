@@ -1,6 +1,6 @@
 {
   "name": "@code4mk/mcp-suku-react",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "React provider, context and hooks for MCP Apps.",
   "keywords": [
     "mcp",
