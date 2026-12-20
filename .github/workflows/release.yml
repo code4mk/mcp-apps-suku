@@ -62,8 +62,12 @@ jobs:
       # so they are repeated here rather than assumed from another run.
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      # Build first: the CLI tests drive the real `suku` binary, which
+      # runs dist/cli.js. Turbo's `^build` only builds a package's
+      # *upstream* dependencies, and nothing depends on packages/cli —
+      # so before this, its dist never existed when the tests ran.
       - run: pnpm build
+      - run: pnpm test
       - run: pnpm verify:exports
 
       # Opens a "Version Packages" pull request when changesets are

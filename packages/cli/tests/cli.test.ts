@@ -43,6 +43,23 @@ function invoke(
   }
 }
 
+const BUILT = existsSync(resolve(ROOT, "packages/cli/dist/cli.js"));
+
+/**
+ * These tests spawn the real `suku` binary, which runs dist/cli.js.
+ *
+ * Turbo's `^build` builds a package's *upstream* dependencies only, and
+ * nothing depends on packages/cli — so `pnpm test` before `pnpm build`
+ * left this package unbuilt while every other one was fine. The whole
+ * file then failed with "this package has not been built", ten times
+ * over, saying nothing about the cause. This says it once.
+ */
+describe.runIf(process.env["CI"])("prerequisites", () => {
+  it("has the cli package built", () => {
+    expect(BUILT, "packages/cli/dist/cli.js — run pnpm build before the tests").toBe(true);
+  });
+});
+
 describe("parseArgs", () => {
   it("reads a command and a sub-command", () => {
     expect(parseArgs(["mock", "check"])).toMatchObject({ command: "mock", sub: "check" });
@@ -66,7 +83,7 @@ describe("parseArgs", () => {
   });
 });
 
-describe("the command surface", () => {
+describe.skipIf(!BUILT)("the command surface", () => {
   it("prints usage and exits 0 for help", () => {
     const result = invoke(["help"], ROOT);
 
@@ -111,7 +128,7 @@ describe("the command surface", () => {
  * which is how CI, a pipe, and this suite all see it. A prompt here
  * would not fail; it would hang until the timeout, which is far worse.
  */
-describe("prompting", () => {
+describe.skipIf(!BUILT)("prompting", () => {
   it("fails fast instead of asking when there is no terminal", () => {
     const result = invoke(["create"], ROOT);
 
@@ -172,7 +189,7 @@ describe("prompting", () => {
   });
 });
 
-describe("delegation", () => {
+describe.skipIf(!BUILT)("delegation", () => {
   /**
    * Project commands must run the build system the *project* installed.
    *
