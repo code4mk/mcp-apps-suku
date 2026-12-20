@@ -21,7 +21,7 @@ pnpm --filter @code4mk-dev/suku-example-basic build
 # Serve the build as a host would see it.
 pnpm --filter @code4mk-dev/suku-example-basic preview
 
-# Run the MCP server over stdio.
+# Run the MCP server.
 pnpm --filter @code4mk-dev/suku-example-basic server
 ```
 

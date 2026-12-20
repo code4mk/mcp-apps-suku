@@ -23,7 +23,7 @@ point, and it costs duplicated bytes for the shared components.
 ## Run a server
 
 ```bash
-pnpm server          # TypeScript, over stdio
+pnpm server          # TypeScript
 ```
 
 It reads `dist/suku-manifest.json` and nothing else: the manifest says

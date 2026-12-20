@@ -10,7 +10,7 @@ const ROOT = `${resolve(process.cwd(), "examples/multi-tool")}/`;
 const BUILT = existsSync(`${ROOT}dist/suku-manifest.json`);
 
 /**
- * Drives the real server over stdio.
+ * Drives the real server.
  *
  * These SDK versions ship no in-memory transport, and a test that
  * reached into the server object would not exercise registration at

@@ -5,7 +5,7 @@ React and TypeScript — write components, ship typed UI resources any
 MCP server can register.
 
 > **Compatibility.** Suku is verified against the MCP Apps SDK, a real
-> browser, and a real MCP server over stdio. Host-specific rendering has
+> browser, and a real MCP server. Host-specific rendering has
 > not yet been confirmed against a shipping client, so test your target
 > host before you depend on it.
 

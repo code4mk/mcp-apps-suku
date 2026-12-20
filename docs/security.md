@@ -103,5 +103,5 @@ however correct the other two are — which is why serve-time inlining
 ## Residual risk
 
 - **Strategy A has not been confirmed against a real host.** A host may refuse remote origins outright regardless of a correct resource CSP and origin CORS. Until that is tested against a real target, Strategy A should be treated as supported-but-unproven; Strategy B is the default for this reason.
-- **No real-host testing at all.** Everything here is verified against the SDK, a real browser, and a real stdio MCP server — not against a shipping host. Host-specific capability gaps are unknown.
+- **No real-host testing at all.** Everything here is verified against the SDK, a real browser, and a real MCP server — not against a shipping host. Host-specific capability gaps are unknown.
 - **Call-site analysis in `suku mock check` is textual** and cannot see a dynamically computed tool name. It is advisory and says so; it is not a security control.
