@@ -39,6 +39,33 @@ not import `core` from their entry file; the *build* writes that import.
 If `vite@1.3` emits code that `core@1.1` cannot run, the error appears
 in a generated module the consumer never wrote.
 
+## It forces the first release to be 1.0.0
+
+This was not the intent, and it is worth writing down because the
+reasoning is not obvious from the config.
+
+Changesets' `fixed` groups bump a group whose packages are below 1.0.0
+straight to **1.0.0**, whatever the changeset says. A `minor` changeset
+against 0.0.0 produces 1.0.0; so does one against 0.1.0. `linked`
+behaves the same way. Both were measured, not assumed.
+
+Dropping the group to keep a 0.x number does not work either.
+`@code4mk/mcp-suku-mock` declares `@code4mk/mcp-suku-react` as a peer
+dependency, and changesets treats a peer bump as breaking for the
+dependent — so with no group, a `minor` listing all five produced 0.2.0
+for four of them and 1.0.0 for `mock`. Versions diverge, which is the
+one thing this decision exists to prevent.
+`onlyUpdatePeerDependentsWhenOutOfRange` did not change it.
+
+So lockstep and a 0.x version number are mutually exclusive here, and
+lockstep is the decision with the stronger reason behind it.
+
+**1.0.0 therefore means "first complete release", not "proven in
+production".** Nothing here has run inside a shipping MCP host, and
+`docs/limitations.md` leads with that. If the version number would
+mislead someone more than divergent versions would confuse them, this is
+the decision to revisit — not the config, which is behaving as designed.
+
 ## What it costs
 
 A package that did not change still gets a version bump, so its

@@ -14,10 +14,33 @@ permissions:
   id-token: write
 
 jobs:
+  # Whether to run at all. This is a separate job because the `secrets`
+  # context is not available in a job-level `if`, only in a step, so the
+  # answer has to be computed somewhere and handed on.
+  #
+  # Without this gate the release job runs on every push, finds versions
+  # that are not on npm, tries to publish them and fails for want of a
+  # token — a red X on every commit that says nothing except "not set up
+  # yet". Add NPM_TOKEN and releasing starts with no further change.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ] && [ "$GITHUB_REPOSITORY" = "code4mk/mcp-apps-suku" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::NPM_TOKEN is not set, or this is a fork. Skipping release."
+          fi
+
   release:
-    # Publishing runs only from the canonical repository, so a fork
-    # pushing to its own main cannot publish under this scope.
-    if: github.repository == 'code4mk/mcp-apps-suku'
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -43,12 +66,19 @@ jobs:
       - run: pnpm build
       - run: pnpm verify:exports
 
-      # Opens a "Version Packages" pull request, or publishes when one
-      # is merged. All five packages move together — see .changeset.
+      # Opens a "Version Packages" pull request when changesets are
+      # pending, and publishes when that PR is merged. All five packages
+      # move together — see .changeset/README.md.
+      #
+      # These scripts are NOT named `version` and `release`: `pnpm
+      # version` is a built-in command, so a script of that name never
+      # runs. It printed Node's version table, changed nothing, and the
+      # action then pushed an empty branch and failed on "No commits
+      # between main and changeset-release/main".
       - uses: changesets/action@v1
         with:
-          version: pnpm version
-          publish: pnpm release
+          version: pnpm changeset:version
+          publish: pnpm changeset:release
           commit: "chore: version packages"
           title: "chore: version packages"
         env:

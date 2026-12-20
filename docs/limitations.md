@@ -125,7 +125,14 @@ argv[1] is the launcher.
 The repo targets Node 20.19+. `@changesets/cli@3` calls a Node 22 API,
 so it is pinned to 2.x. If the floor moves to Node 22, that pin can go.
 
-## Nothing is published
+## Nothing is published, and 1.0.0 will not mean what it usually means
 
 No package is on npm yet. The release pipeline exists and runs the full
-test suite, but it has never published.
+test suite, but it has never published. It stays skipped until an
+`NPM_TOKEN` secret exists, so it does not fail on every push.
+
+When it does publish, the first version will be **1.0.0** — because
+changesets bumps a `fixed` group below 1.0.0 straight there, and the
+alternative made `mock` diverge from the rest. It means "first complete
+release", not "proven in production". Read this page, not the version
+number. `docs/decisions/0002-versioning.md` has the measurements.

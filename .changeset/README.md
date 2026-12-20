@@ -14,6 +14,11 @@ report would be which combination the reporter has.
 Lockstep costs an empty version bump for a package that did not change.
 That is cheaper than the matrix.
 
+It also costs the 0.x version range: a `fixed` group below 1.0.0 is
+bumped straight to 1.0.0 whatever the changeset says, and removing the
+group makes `mock` diverge because of its peer dependency on `react`.
+Both measured. See `docs/decisions/0002-versioning.md`.
+
 ## Adding a changeset
 
 ```bash
@@ -22,3 +27,6 @@ pnpm changeset
 
 Describe the change as the person affected by it would read it, not as
 a commit message. The examples are ignored — they are not published.
+
+Releasing is gated on the `NPM_TOKEN` secret. Until it is set, the
+Release workflow skips rather than failing on every push.

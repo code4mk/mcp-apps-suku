@@ -24,3 +24,7 @@ inspector for scenarios, host context and call replay, and
 `@code4mk/mcp-suku-server` for serving the output from any TypeScript MCP
 server. A dependency-free Python equivalent ships with the multi-tool
 example and produces byte-identical documents.
+
+The version number means "first complete release", not "proven in
+production": this has not yet run inside a shipping MCP host. See
+docs/limitations.md before building on it.
