@@ -169,3 +169,43 @@ describe("defineSukuConfig", () => {
     expect(defineSukuConfig(config)).toBe(config);
   });
 });
+
+describe("the vite passthrough type", () => {
+  /**
+   * A plugin from a *different* copy of Vite must still be accepted.
+   *
+   * `PluginOption` is deeply recursive, so TypeScript compares two Vite
+   * installs nominally. pnpm routinely gives a consumer's
+   * `@vitejs/plugin-react` a different peer-hash variant of the same
+   * Vite version than this package resolved, and the result was twenty
+   * lines about `HotUpdatePluginContext` being "two different types
+   * with this name" — for a config that is correct and runs fine.
+   *
+   * This is a compile-time assertion: if `plugins` is narrowed back to
+   * `PluginOption[]`, this file stops typechecking.
+   */
+  it("accepts a plugin whose type comes from elsewhere", () => {
+    interface ForeignPlugin {
+      name: string;
+      hotUpdate?: (options: { foreign: true }) => void;
+    }
+    const foreign: ForeignPlugin = { name: "from-another-vite" };
+
+    const config = defineSukuConfig({
+      name: "app",
+      vite: { plugins: [foreign, [foreign], false, null, undefined] },
+    });
+
+    expect(config.vite?.plugins).toHaveLength(5);
+  });
+
+  /** Everything that is not `plugins` is still checked. */
+  it("still types the rest of the config", () => {
+    const config = defineSukuConfig({
+      name: "app",
+      vite: { base: "/somewhere/", logLevel: "silent" },
+    });
+
+    expect(config.vite?.base).toBe("/somewhere/");
+  });
+});

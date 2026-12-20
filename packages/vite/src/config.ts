@@ -23,6 +23,25 @@ export interface SukuMockBuildConfig extends MockConfig {
   fixtures?: string | Record<string, string>;
 }
 
+/**
+ * A Vite config whose plugins are not nominally type-checked.
+ *
+ * `PluginOption` is a deeply recursive type, so TypeScript compares two
+ * copies of Vite nominally. A consumer whose `@vitejs/plugin-react`
+ * resolves a different peer-hash variant of the same Vite version than
+ * this package did gets twenty lines about `HotUpdatePluginContext`
+ * being "two different types with this name" — for a config that is
+ * entirely correct and works at runtime. pnpm produces exactly that
+ * split routinely, and nothing a consumer can do in their own project
+ * fixes it.
+ *
+ * Everything else in the config is still checked. Plugins are passed
+ * straight to Vite, which validates them itself.
+ */
+export type SukuViteConfig = Omit<InlineConfig, "plugins"> & {
+  plugins?: unknown[];
+};
+
 export interface SukuConfig {
   /** Reported to the host. Defaults to the project's package.json version. */
   version?: string;
@@ -37,7 +56,7 @@ export interface SukuConfig {
   build?: SukuBuildConfig;
   mock?: SukuMockBuildConfig;
   /** Merged into every per-entry Vite build. Put framework plugins here. */
-  vite?: InlineConfig;
+  vite?: SukuViteConfig;
 }
 
 export interface ResolvedEntry {
@@ -61,7 +80,7 @@ export interface ResolvedSukuConfig {
   readonly sourcemap: boolean;
   readonly resourceUriPrefix: string;
   readonly mock: SukuMockBuildConfig;
-  readonly vite: InlineConfig;
+  readonly vite: SukuViteConfig;
 }
 
 export class SukuConfigError extends Error {

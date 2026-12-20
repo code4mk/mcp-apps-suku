@@ -121,8 +121,9 @@ Python 3.12 and `examples/multi-tool/server-python/requirements.txt`.
 
 - [Technical specification](docs/suku-spec.md) — the contract
 - [Security review](docs/security-review.md) — the eighteen requirements, audited
-- [Implementation task list](docs/suku-task.md) — progress
+- [Known limitations](docs/limitations.md) — what it does not do, and what is unproven
 - [Decision records](docs/decisions/) — why things are the way they are
+- [Implementation task list](docs/suku-task.md) — progress
 
 ## Known limitations
 
@@ -133,7 +134,10 @@ Python 3.12 and `examples/multi-tool/server-python/requirements.txt`.
   refuse remote origins regardless of a correct resource CSP and origin
   CORS. Serve-time inlining is the default for this reason.
 - **Shared components are duplicated into every tool's bundle**, by
-  design. See [§8.3](docs/suku-spec.md).
+  design: 137 KB gzipped per entry, measured on the dashboard example.
+
+[The full list](docs/limitations.md) is worth reading before you build
+on this.
 
 ## License
 

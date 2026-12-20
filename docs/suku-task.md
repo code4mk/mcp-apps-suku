@@ -13,7 +13,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 **Status key:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Progress:** 302 done, 116 remaining. Phases 0–6 complete; Phase 7 in progress.
+**Progress:** 309 done, 110 remaining. Phases 0–6 complete; Phase 7 in progress.
 
 ---
 
@@ -572,6 +572,7 @@ component from fixtures and from the real server.
 - [x] Fixed: `defineMocks` documented a scenario shape that no longer exists
 - [x] Fixed: the tool map's `result` side was silently inert — `SukuToolOutput` reads `result:`, examples declared `output:` `[§13.3]`
 - [x] Added `AssertToolsTyped`, a compile-time guard every example uses
+- [x] Fixed: Vite plugin types are not nominally checkable across duplicate installs; `plugins` is now a passthrough
 - [x] Fixed: the CLI deadlocked as a real process (ESM re-entry during top-level await; exit 13, no output)
 - [x] Subprocess CLI tests — in-process tests cannot see that failure
 - [x] Python installed and run in CI; the cross-language test now fails loudly there instead of skipping
@@ -588,14 +589,14 @@ component from fixtures and from the real server.
 - [ ] Build optimization pass
 - [ ] Public API stabilization review
 - [x] Root README
-- [ ] Per-package API docs
-- [ ] Architecture decision records
-- [ ] Documented limitations
-- [ ] Mock layer documented as a first-class workflow, not an appendix `[§22]`
-- [ ] Changesets or equivalent versioning
-- [ ] CI/CD publish pipeline
-- [ ] Publish all packages under `@code4mk`
-- [ ] Verify installed package names match `@code4mk/mcp-suku-*`
+- [x] Per-package API docs — a README per package, shipped in the tarball
+- [x] Architecture decision records — `docs/decisions/`
+- [x] Documented limitations — `docs/limitations.md`
+- [x] Mock layer documented as a first-class workflow — README, mock-only example, package README
+- [x] Changesets, versions locked across all five packages — ADR 0002
+- [x] CI/CD publish pipeline — `.github/workflows/release.yml` (never run)
+- [ ] Publish all packages under `@code4mk` — **needs an npm token and the user's go-ahead**
+- [ ] Verify installed package names match `@code4mk/mcp-suku-*` — after the first publish
 
 **Exit:** Suku v1.0.
 
