@@ -52,7 +52,12 @@ jobs:
 
       # Re-run the cross-language test now that Python and the build are
       # both present, so the byte-for-byte equality is actually asserted.
+      # SUKU_CROSSLANG turns on the prerequisite guard, so a missing
+      # build or a Python without fastmcp fails here rather than
+      # skipping silently. Only this step has those prerequisites.
       - run: pnpm vitest run packages/server/tests/crosslanguage.test.ts
+        env:
+          SUKU_CROSSLANG: "1"
 
       # Browser tests run last: they need the packages built, because
       # they drive the real CLI and dev server rather than source.

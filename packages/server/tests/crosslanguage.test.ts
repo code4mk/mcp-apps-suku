@@ -39,10 +39,17 @@ const HAVE_PYTHON = PYTHON !== null;
 /**
  * In CI a skip is indistinguishable from a pass, and this is the only
  * test that holds the two helpers to byte equality. If the environment
- * CI is supposed to provide is missing, that is a CI failure, not a
- * reason to quietly check nothing.
+ * is supposed to provide the prerequisites and does not, that is a
+ * failure, not a reason to quietly check nothing.
+ *
+ * Gated on its own variable rather than on `CI`, because the workflow
+ * runs the whole suite once before it has built the example or
+ * installed Python, and again afterwards. Keyed on `CI` this guard
+ * fired in the first run and failed the build for prerequisites that
+ * step never promised. The dedicated variable is set only by the step
+ * that does promise them.
  */
-describe.runIf(process.env["CI"])("cross-language prerequisites", () => {
+describe.runIf(process.env["SUKU_CROSSLANG"])("cross-language prerequisites", () => {
   it("has the example built and a Python with fastmcp", () => {
     expect(BUILT, "examples/multi-tool/dist — run the example build first").toBe(true);
     expect(HAVE_PYTHON, "no python with fastmcp on PATH").toBe(true);
