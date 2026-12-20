@@ -75,4 +75,4 @@ That is the whole point of the seam.
 
 Everything in `src/mocks/data.ts` is invented. Never put real
 credentials, tokens, customer data or production records in fixtures.
-See `docs/security-review.md`.
+See `docs/security.md`.

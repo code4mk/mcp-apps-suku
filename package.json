@@ -17,7 +17,6 @@
     "dev:dashboard": "pnpm --filter @code4mk-dev/suku-example-dashboard dev",
     "dev:multi": "pnpm --filter @code4mk-dev/suku-example-multi-tool dev",
     "dev:mock-only": "pnpm --filter @code4mk-dev/suku-example-mock-only dev",
-    "dev:shared": "pnpm --filter @code4mk-dev/suku-example-shared-ui dev",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",

@@ -3,7 +3,7 @@
 **Date:** 2026-12-20
 **Status:** Accepted
 **SDK:** `@modelcontextprotocol/ext-apps@2.2.0`
-**Phase:** 1 investigation, per `suku-spec.md` §24
+**Phase:** 1 investigation, per the phase-1 investigation
 
 ---
 

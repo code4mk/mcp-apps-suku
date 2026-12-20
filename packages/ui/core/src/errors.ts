@@ -2,7 +2,8 @@ import type { SukuErrorCode, SukuErrorLike } from "./types.js";
 
 /**
  * Error type shared by every transport, so a mock failure is
- * indistinguishable from a real one. See docs/suku-spec.md 13.13.
+ * indistinguishable from a real one. See the error-shape note in
+ * `docs/usage.md`.
  */
 export class SukuError extends Error implements SukuErrorLike {
   override readonly name = "SukuError";

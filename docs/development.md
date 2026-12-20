@@ -163,12 +163,10 @@ so a fork cannot publish.
 
 ## Where the design is written down
 
-[`docs/suku-spec.md`](suku-spec.md) is the specification: what each
-piece does and why it went that way. It is kept current — when behaviour
-and spec disagree, that is a bug in one of them.
-
 [`docs/decisions/`](decisions/) holds the architecture decision records,
-including the SDK assessment and the versioning measurements.
+including the SDK assessment and the versioning measurements. They are
+the record of *why*, written at the time the choice was made.
 
-[`docs/limitations.md`](limitations.md) is the honest list of what is
-unproven. Read it before promising anything.
+[`docs/security.md`](security.md) states what the framework guarantees,
+where each guarantee is enforced, and the test that holds it. A change
+that touches one of those rows is a change to a security requirement.

@@ -40,8 +40,17 @@ describe("listTemplates", () => {
   it("lists every template with a summary", () => {
     const templates = listTemplates();
 
-    expect(templates.length).toBeGreaterThanOrEqual(5);
-    expect(templates.map((t) => t.name)).toContain("basic");
+    /*
+     * The names, not a count. A bare `length >= n` fails whenever a
+     * template is added or removed and says nothing about which, so it
+     * is a chore rather than a check.
+     */
+    expect(templates.map((t) => t.name).sort()).toEqual([
+      "basic",
+      "dashboard",
+      "mock-only",
+      "multi-tool",
+    ]);
     for (const template of templates) {
       expect(template.summary, `${template.name} has no summary`).toBeTruthy();
       expect(template.description, `${template.name} has no description`).toBeTruthy();

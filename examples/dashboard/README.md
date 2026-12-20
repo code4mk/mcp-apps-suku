@@ -80,4 +80,4 @@ not cross-tool chunk splitting.
 ## Fixtures are committed source
 
 Everything in `src/mocks/data.ts` is invented — no real accounts,
-revenue figures, incidents or people. See `docs/security-review.md`.
+revenue figures, incidents or people. See `docs/security.md`.

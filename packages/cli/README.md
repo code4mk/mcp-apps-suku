@@ -27,7 +27,6 @@ suku create my-app --template dashboard
 | `basic` | One tool, one UI, a TypeScript MCP server. The default. |
 | `mock-only` | Four UIs, no server at all. |
 | `multi-tool` | Four tools, four independent UIs. |
-| `shared-ui` | Three tools sharing one UI resource. |
 | `dashboard` | Metrics, tables, filters, every loading and error state. |
 
 Each is generated from the example of the same name in the repository,

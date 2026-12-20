@@ -5,7 +5,7 @@ import type { Message } from "@/types.js";
  *
  * **Fixtures are committed source.** Everything here is made up on
  * purpose: no real names, addresses, or message contents. See
- * `docs/security-review.md`.
+ * `docs/security.md`.
  *
  * Sixteen messages rather than five, with labels on some and not
  * others, long subjects beside short ones, and a thread count that

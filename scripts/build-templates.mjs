@@ -77,14 +77,6 @@ const TEMPLATES = [
       "directory, with its own resource URI, and can be served alone.",
   },
   {
-    name: "shared-ui",
-    from: "examples/shared-ui",
-    summary: "Three tools sharing one UI resource.",
-    description:
-      "Many tools to one resource. The UI branches on which tool opened " +
-      "it, read from the invocation.",
-  },
-  {
     name: "dashboard",
     from: "examples/dashboard",
     summary: "Metrics, tables, filters, and every loading and error state.",

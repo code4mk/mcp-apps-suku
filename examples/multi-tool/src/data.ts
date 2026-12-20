@@ -7,7 +7,7 @@
  * has something real to check.
  *
  * **Fixtures are committed source.** Every name, account and figure
- * below is invented. See `docs/security-review.md`.
+ * below is invented. See `docs/security.md`.
  */
 
 export interface Project {

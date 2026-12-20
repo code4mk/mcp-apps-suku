@@ -16,11 +16,6 @@
       "description": "The multi-entry architecture: each tool builds into its own directory, with its own resource URI, and can be served alone."
     },
     {
-      "name": "shared-ui",
-      "summary": "Three tools sharing one UI resource.",
-      "description": "Many tools to one resource. The UI branches on which tool opened it, read from the invocation."
-    },
-    {
       "name": "dashboard",
       "summary": "Metrics, tables, filters, and every loading and error state.",
       "description": "A realistic application: shared components across three entries, filtering done both in the UI and on the server."

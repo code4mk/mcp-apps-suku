@@ -58,4 +58,4 @@ real bridge. Switching between them is `SUKU_MOCK`, not a code change.
 ## Fixtures are committed source
 
 Never put real credentials, tokens, customer data or production records
-in `src/mocks/`. See `docs/security-review.md`.
+in `src/mocks/`. See `docs/security.md`.
