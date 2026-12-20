@@ -1,17 +1,26 @@
-# @code4mk-dev/mcp-suku-server
+# Reference MCP server
 
-Read a [Suku](https://github.com/code4mk/mcp-apps-suku) manifest and
-serve its UI resources from any TypeScript MCP server.
+A worked TypeScript implementation of serving a
+[Suku](https://github.com/code4mk/mcp-apps-suku) build: read the manifest,
+inline each entry's assets, register the result as an MCP resource.
 
-```bash
-pnpm add @code4mk-dev/mcp-suku-server
-```
+**This is not published.** Suku ships no server, because which language
+registers a build is the user's decision. Copy `src/` into your project, or
+follow [docs/serving.md](../../docs/serving.md) and write the same thing in
+your own language — the contract is the manifest, not this code.
+
+The repository's end-to-end tests run this implementation, so it is verified
+rather than merely written down.
+
+- `src/` — manifest reading, inlining, resource and tool metadata
+- `apps/` — the two servers the example tests drive
+- `tests/` — 54 tests, including the escaping cases that otherwise fail silently
 
 ## Use
 
 ```ts
-import { loadManifest, toolMeta } from "@code4mk-dev/mcp-suku-server";
-import { registerSukuResources } from "@code4mk-dev/mcp-suku-server/mcp";
+import { loadManifest, toolMeta } from "./src/index.js";
+import { registerSukuResources } from "./src/mcp.js";
 
 const loaded = loadManifest("./dist");
 

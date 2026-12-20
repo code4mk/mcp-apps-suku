@@ -37,7 +37,6 @@
     "@code4mk-dev/mcp-suku-core": "workspace:*",
     "@code4mk-dev/mcp-suku-mock": "workspace:*",
     "@code4mk-dev/mcp-suku-react": "workspace:*",
-    "@code4mk-dev/mcp-suku-server": "workspace:*",
     "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "@eslint/js": "^9.17.0",
     "@modelcontextprotocol/client": "^2.6.0",

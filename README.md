@@ -12,7 +12,7 @@ MCP server can register.
 ## Install
 
 ```bash
-npm install -g @code4mk-dev/suku-cli
+pnpm add -g @code4mk-dev/suku-cli
 ```
 
 ## Create an app
@@ -28,9 +28,9 @@ It asks where to put it and which template to use:
 
 ?  Which template?
    ↑↓ to move, number to jump, enter to choose
-❯  basic       One tool, one UI, and a TypeScript MCP server.
+   basic       One tool, one UI, and its fixtures.
    mock-only   Four UIs, no server. For frontend work on day one.
-   multi-tool  Four tools, four independent UIs, one TypeScript server.
+❯  multi-tool  Four tools, four independent UIs, one build.  (default)
    dashboard   Metrics, tables, filters, and every loading and error state.
 ```
 
@@ -56,9 +56,9 @@ The four templates, also listed by `suku create --list`:
 
 | Template | What you get |
 | --- | --- |
-| `basic` | One tool, one UI, a server. The default. |
+| `basic` | One tool, one UI, a server. |
 | `mock-only` | UIs and fixtures, no server. |
-| `multi-tool` | Four tools, four independent UIs. |
+| `multi-tool` | Four tools, four independent UIs. **The default.** |
 | `dashboard` | Metrics, tables, filters, every loading and error state. |
 
 Every template ships with **Tailwind CSS v4** configured, and calls
@@ -126,7 +126,6 @@ builds.
 | `@code4mk-dev/mcp-suku-react` | Provider, context, hooks |
 | `@code4mk-dev/mcp-suku-vite` | Build system, config, dev server |
 | `@code4mk-dev/mcp-suku-mock` | Mock transport, fixtures, dev inspector (dev only) |
-| `@code4mk-dev/mcp-suku-server` | Manifest reading and serve-time asset inlining |
 
 Tailwind is a template default, not a dependency of the framework.
 Delete it and nothing in Suku notices.
@@ -137,6 +136,7 @@ Delete it and nothing in Suku notices.
 | --- | --- |
 | [Usage guide](docs/usage.md) | Building an app, start to finish |
 | [`mcp-suku-react`](docs/mcp-suku-react.md) | React hooks for MCP Apps: types, and the patterns that use them |
+| [Serving a build](docs/serving.md) | The manifest contract, for an MCP server in any language |
 | [Security](docs/security.md) | What is guaranteed, where it is enforced, and the test that holds it |
 | [Developer guide](docs/development.md) | Working on Suku itself |
 | [Decision records](docs/decisions/) | Why the architecture went the way it did |

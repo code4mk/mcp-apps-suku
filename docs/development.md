@@ -42,16 +42,19 @@ pnpm dev:dashboard   # also dev:multi, dev:mock-only, dev:shared
 ## The repository
 
 ```text
-packages/cli/            the suku command and the create templates
-packages/vite/           build system, config, dev server
-packages/server/         manifest reading, serve-time inlining
-packages/ui/core/        runtime, transport seam, errors
-packages/ui/react/       provider, context, hooks
-packages/ui/mock/        mock transport, fixtures, inspector
-examples/                five apps, each a real project
-docs/                    this guide, the spec, decisions
-scripts/                 template generator, export checker
-tests/browser/           Playwright, against a real build
+.
+├── packages/
+│   ├── cli/          the suku command and the create templates
+│   ├── vite/         build system, config, dev server
+│   └── ui/
+│       ├── core/     runtime, transport seam, errors
+│       ├── react/    provider, context, hooks
+│       └── mock/     mock transport, fixtures, inspector
+├── examples/         four apps, each a real project
+├── reference/server/ a worked MCP server; not published, see docs/serving.md
+├── docs/             this guide, serving, security, decisions
+├── scripts/          template generator, export checker
+└── tests/browser/    Playwright, against a real build
 ```
 
 ## The packages, and why there are six

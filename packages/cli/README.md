@@ -4,12 +4,18 @@ The `suku` command: scaffold [Suku](https://github.com/code4mk/mcp-apps-suku)
 projects and run the build system.
 
 ```bash
-npm install -g @code4mk-dev/suku-cli
+pnpm add -g @code4mk-dev/suku-cli
 
-suku create my-app
+suku create          # asks where it goes and which template
 cd my-app
 pnpm install
 pnpm dev
+```
+
+Or answer with flags and it asks nothing, so a script never blocks:
+
+```bash
+suku create my-app --template multi-tool
 ```
 
 `pnpm dev` needs no MCP server and no host: the UI renders from
@@ -24,9 +30,9 @@ suku create my-app --template dashboard
 
 | Template | What you get |
 | --- | --- |
-| `basic` | One tool, one UI, a TypeScript MCP server. The default. |
+| `basic` | One tool, one UI, a TypeScript MCP server. |
 | `mock-only` | Four UIs, no server at all. |
-| `multi-tool` | Four tools, four independent UIs. |
+| `multi-tool` | Four tools, four independent UIs. **The default.** |
 | `dashboard` | Metrics, tables, filters, every loading and error state. |
 
 Each is generated from the example of the same name in the repository,
@@ -48,9 +54,9 @@ owns its build.
 So a global install is optional. These are the same:
 
 ```bash
-suku dev              # global CLI, delegating
-pnpm dev              # the project's own script
-npx suku dev          # the project's own copy
+suku dev            # global CLI, delegating
+pnpm dev            # the project's own script
+pnpm exec suku dev  # the project's own copy
 ```
 
 The global install exists so `suku create` works before a project does.

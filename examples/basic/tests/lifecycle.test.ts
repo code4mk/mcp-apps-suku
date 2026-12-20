@@ -24,7 +24,7 @@ describe.skipIf(!BUILT)("the basic example", () => {
     await client.connect(
       new StdioClientTransport({
         command: "npx",
-        args: ["tsx", `${ROOT}server/index.ts`],
+        args: ["tsx", resolve(process.cwd(), "reference/server/apps/basic.ts")],
         cwd: ROOT,
       }),
     );

@@ -44,10 +44,14 @@ One directory per tool, with its own assets and no shared chunks:
 
 ```text
 dist/
-  suku-manifest.json
-  apps/
-    projects/   index.html  assets/
-    analytics/  index.html  assets/
+├── suku-manifest.json
+└── apps/
+    ├── projects/
+    │   ├── index.html
+    │   └── assets/
+    └── analytics/
+        ├── index.html
+        └── assets/
 ```
 
 A tool's directory can be copied out and served alone. That is the point

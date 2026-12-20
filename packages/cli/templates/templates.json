@@ -2,18 +2,19 @@
   "templates": [
     {
       "name": "basic",
-      "summary": "One tool, one UI, and a TypeScript MCP server.",
-      "description": "The smallest complete MCP App: a single tool whose result renders as a UI, with a TypeScript server that registers both."
+      "summary": "One tool, one UI, and its fixtures.",
+      "description": "The smallest complete MCP App: a single tool whose result renders as a UI, with fixtures to develop it against."
     },
     {
       "name": "mock-only",
-      "summary": "Four UIs, no server. For frontend work on day one.",
-      "description": "No server package at all. Every screen runs on fixtures, with scenarios for empty, loading, failing and degraded-host states."
+      "summary": "Four UIs and every awkward state. For frontend work.",
+      "description": "Built for the states that are easy to forget: every screen ships scenarios for empty, loading, failing and degraded-host."
     },
     {
       "name": "multi-tool",
-      "summary": "Four tools, four independent UIs, one TypeScript server.",
-      "description": "The multi-entry architecture: each tool builds into its own directory, with its own resource URI, and can be served alone."
+      "summary": "Four tools, four independent UIs, one build.",
+      "description": "The multi-entry architecture: each tool builds into its own directory, with its own resource URI, and can be served alone.",
+      "default": true
     },
     {
       "name": "dashboard",

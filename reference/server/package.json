@@ -1,0 +1,27 @@
+{
+  "name": "@code4mk-dev/suku-reference-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reference implementation of serving a Suku build from an MCP server. Not published: see docs/serving.md.",
+  "license": "MIT",
+  "author": "code4mk",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mcp": "./src/mcp.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0"
+  },
+  "devDependencies": {
+    "@code4mk-dev/mcp-suku-vite": "workspace:*",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0",
+    "zod": "^4.2.0",
+    "tsx": "^4.19.2"
+  }
+}

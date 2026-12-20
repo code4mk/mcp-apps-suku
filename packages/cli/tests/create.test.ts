@@ -13,7 +13,7 @@ import { join, resolve, sep } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { SukuCliError } from "../src/errors.js";
-import { createProject, listTemplates, normalizeName } from "../src/create.js";
+import { createProject, defaultTemplate, listTemplates, normalizeName } from "../src/create.js";
 
 const ROOT = resolve(process.cwd());
 const temporary: string[] = [];
@@ -57,8 +57,25 @@ describe("listTemplates", () => {
     }
   });
 
-  it("puts basic first, as the default", () => {
+  it("lists basic first, simplest to richest", () => {
     expect(listTemplates()[0]?.name).toBe("basic");
+  });
+
+  /*
+   * Position and default are separate on purpose: the list is a ramp for
+   * someone reading it, the default is what a bare `suku create` produces.
+   * These two assertions are what stop a reorder from quietly changing the
+   * second — exactly one template is marked, and it is this one.
+   */
+  it("defaults to multi-tool, and marks exactly one default", () => {
+    const templates = listTemplates();
+    expect(templates.filter((entry) => entry.default === true)).toHaveLength(1);
+    expect(defaultTemplate(templates)?.name).toBe("multi-tool");
+  });
+
+  it("creates the default template when none is named", () => {
+    const result = createProject({ target: join(scratch(), "unnamed") });
+    expect(result.template.name).toBe("multi-tool");
   });
 });
 
@@ -79,7 +96,9 @@ describe("normalizeName", () => {
 describe("createProject", () => {
   it("writes a complete project", () => {
     const dir = join(scratch(), "my-app");
-    const result = createProject({ target: dir });
+    // Named, not defaulted: this test is about the files basic lays down,
+    // and should not start failing the day the default changes.
+    const result = createProject({ target: dir, template: "basic" });
 
     expect(result.name).toBe("my-app");
     expect(result.template.name).toBe("basic");

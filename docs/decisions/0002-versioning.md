@@ -5,7 +5,7 @@
 
 ## Context
 
-Suku publishes five packages. They have to agree on more than an API
+Suku publishes six packages. They have to agree on more than an API
 surface:
 
 - `react` is built on `core`'s `SukuTransport` seam.
@@ -29,7 +29,7 @@ whenever any of them changes. This is the `fixed` group in
 ## Why
 
 Independent versions would turn every release into a compatibility
-matrix. With five packages that each depend on the others' internals,
+matrix. With six packages that each depend on the others' internals,
 "which versions work together" becomes a question with no answer short
 of a table — and the first thing anyone filing an issue would have to
 be asked is which combination they have.

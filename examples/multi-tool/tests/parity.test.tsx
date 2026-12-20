@@ -76,7 +76,7 @@ describe.skipIf(!BUILT)("fixtures match the real server", () => {
     await client.connect(
       new StdioClientTransport({
         command: "npx",
-        args: ["tsx", `${ROOT}server/index.ts`],
+        args: ["tsx", resolve(process.cwd(), "reference/server/apps/multi-tool.ts")],
         cwd: ROOT,
       }),
     );

@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { createProject, listTemplates, nextSteps, occupancy } from "./create.js";
+import { createProject, defaultTemplate, listTemplates, nextSteps, occupancy } from "./create.js";
 import { SukuCliError } from "./errors.js";
 import { confirm, isInteractive, PromptCancelled, select, text } from "./prompt.js";
 
@@ -33,7 +33,7 @@ The commands below "create" run the build system installed in the
 project, so the CLI version never decides how a project builds.
 
 Flags:
-  --template <name>     Template for create (default: basic)
+  --template <name>     Template for create (default: multi-tool)
   --name <pkg>          Package name (default: the directory name)
   --list                List the templates create can use
   --force               Let create write into a non-empty directory
@@ -77,10 +77,13 @@ const DEFAULT_NAME = "my-suku-app";
 
 function listCommand(): number {
   const templates = listTemplates();
+  const fallback = defaultTemplate(templates);
   console.log("\nTemplates:\n");
   const width = Math.max(...templates.map((entry) => entry.name.length));
   for (const entry of templates) {
-    console.log(`  ${entry.name.padEnd(width)}  ${entry.summary}`);
+    // The default is no longer simply the first, so it has to say so.
+    const mark = entry.name === fallback?.name ? "\u001b[2m  (default)\u001b[0m" : "";
+    console.log(`  ${entry.name.padEnd(width)}  ${entry.summary}${mark}`);
   }
   console.log("\n  suku create my-app --template <name>\n");
   return 0;
@@ -90,7 +93,7 @@ function listCommand(): number {
  * `suku create` — scaffold a project, asking for what was not given.
  *
  * Flags always win, and nothing is asked that a flag already answered,
- * so a scripted `suku create app --template basic` never blocks. When
+ * so a scripted `suku create app --template multi-tool` never blocks. When
  * there is no terminal to answer — CI, a pipe — it does not ask at all;
  * a prompt there is a process that hangs rather than one that fails.
  */
@@ -121,9 +124,12 @@ async function createCommand(
   }
 
   if (template === undefined && interactive) {
+    const fallback = defaultTemplate(templates);
     template = await select(
       "Which template?",
       templates.map((entry) => ({ name: entry.name, summary: entry.summary })),
+      // Start on the default, so enter and a bare `suku create` agree.
+      templates.findIndex((entry) => entry.name === fallback?.name),
     );
   }
 

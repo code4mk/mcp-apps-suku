@@ -68,13 +68,20 @@ case; calling a tool from the UI is for refreshes and user actions.
 ## Quick start: create a project
 
 ```bash
-npm install -g @code4mk-dev/suku-cli
+pnpm add -g @code4mk-dev/suku-cli
 
 suku create
 ```
 
 `suku create` asks where the project should go and which template to
-use, then:
+use, starting on `multi-tool`. Answer with flags instead and it asks
+nothing:
+
+```bash
+suku create my-app --template multi-tool
+```
+
+Either way:
 
 ```bash
 cd my-app
@@ -88,17 +95,17 @@ That is a complete MCP App — a tool, a UI, fixtures and a server — and
 ### Choosing a template
 
 ```bash
-npx suku create --list
-npx suku create my-app --template dashboard
-npx suku create my-app --name @acme/weather   # package name, if it differs
-npx suku create existing-dir --force          # write into a non-empty directory
+suku create --list
+suku create my-app --template dashboard
+suku create my-app --name @acme/weather   # package name, if it differs
+suku create existing-dir --force          # write into a non-empty directory
 ```
 
 | Template | What you get |
 | --- | --- |
-| `basic` | One tool, one UI, a TypeScript MCP server. The default. |
+| `basic` | One tool, one UI, and its fixtures. |
 | `mock-only` | Four UIs, no server at all. Frontend work on day one. |
-| `multi-tool` | Four tools, four independent UIs. |
+| `multi-tool` | Four tools, four independent UIs. **The default.** |
 | `dashboard` | Metrics, tables, filters, and every loading and error state. |
 
 Each template is **generated from the example of the same name**, so
@@ -121,9 +128,9 @@ The global install exists so `create` can run before a project does.
 After that it is optional: these do the same thing.
 
 ```bash
-suku dev        # global CLI, delegating to your project
-pnpm dev        # your project's own script
-npx suku dev    # your project's own copy
+suku dev            # global CLI, delegating to your project
+pnpm dev            # your project's own script
+pnpm exec suku dev  # your project's own copy
 ```
 
 ## A new project, step by step
@@ -218,20 +225,20 @@ the entry id and the resource URI.
 
 ```text
 src/
-  app.css            # the stylesheet, imported by the page shell
-  components/        # one component per file
-    index.ts         # the barrel: `import { Card } from "@/components"`
-    Card.tsx
-    Frame.tsx
-  lib/               # helpers that are not components
-    format.ts
-  tools/
-    greeting/
-      index.tsx      # the entry point
-      view.tsx       # your UI
-  mocks/
-    index.ts         # fixtures
-  types.ts           # the tool contract
+├── app.css              the stylesheet, imported by the page shell
+├── components/          one component per file
+│   ├── index.ts         the barrel: import { Card } from "@/components"
+│   ├── Card.tsx
+│   └── Frame.tsx
+├── lib/                 helpers that are not components
+│   └── format.ts
+├── tools/
+│   └── greeting/
+│       ├── index.tsx    the entry point
+│       └── view.tsx     your UI
+├── mocks/
+│   └── index.ts         fixtures
+└── types.ts             the tool contract
 ```
 
 Only `src/tools` is a convention Suku enforces — it is where entries are
@@ -356,7 +363,7 @@ from the declared result is a compile error.
 ### 9. Run it
 
 ```bash
-npx suku dev
+pnpm dev
 ```
 
 No MCP server. No host. The UI renders from the fixtures, and the
@@ -592,11 +599,11 @@ suku build --validate
 
 ```text
 dist/
-  suku-manifest.json
-  apps/
-    greeting/
-      index.html
-      assets/
+├── suku-manifest.json
+└── apps/
+    └── greeting/
+        ├── index.html
+        └── assets/
 ```
 
 One directory per tool, with its own runtime and assets and **no shared
@@ -671,40 +678,23 @@ config other people check out.
 
 ## Serving your app
 
-```ts
-import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
-import { McpServer } from "@modelcontextprotocol/server";
-import { loadManifest, toolMeta } from "@code4mk-dev/mcp-suku-server";
-import { registerSukuResources } from "@code4mk-dev/mcp-suku-server/mcp";
-import { z } from "zod";
+Suku ships no server. A build is a directory and a manifest, and which
+language registers it is your decision — **[docs/serving.md](serving.md)**
+is the contract, with a worked TypeScript implementation in
+[`reference/server`](../reference/server) that the repository's own
+end-to-end tests run.
 
-const loaded = loadManifest("./dist");
-const server = new McpServer({ name: loaded.manifest.app, version: "1.0.0" });
+The shape, in any language:
 
-// Resources first: a tool pointing at a resource that was never
-// registered fails inside the host, where it is hardest to diagnose.
-registerSukuResources(server, loaded);
+1. Read `suku-manifest.json` and refuse a `version` you do not know.
+2. For each entry, inline its `assets` into its HTML, in the order given.
+3. Register that string at the entry's `resourceUri`, as
+   `text/html;profile=mcp-app`.
+4. Point the tool at it with `_meta.ui.resourceUri`.
+5. Return a text block alongside `structuredContent`.
 
-registerAppTool(
-  server,
-  "greet",
-  {
-    title: "Greet someone",
-    inputSchema: z.object({ name: z.string(), formal: z.boolean().optional() }),
-    // Associates this tool with the UI the build produced.
-    _meta: toolMeta(loaded, "greeting", { visibility: ["model", "app"] }),
-  },
-  ({ name, formal = false }) => {
-    const message = formal ? `Good afternoon, ${name}.` : `Hello, ${name}.`;
-    return {
-      // The fallback for a host that cannot render the UI, and what the
-      // model reads. Not a formality — always return it.
-      content: [{ type: "text", text: message }],
-      structuredContent: { message, formal },
-    };
-  },
-);
-```
+Resources before tools: a tool pointing at a resource that was never
+registered fails inside the host, where it is hardest to diagnose.
 
 ### Always return a text block
 

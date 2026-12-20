@@ -1,6 +1,7 @@
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
-import { createServer, entryIds } from "./createServer.js";
+import { exampleDist } from "./dist.js";
+import { createServer, entryIds } from "./multi-tool-server.js";
 
 /**
  * A complete MCP Apps server over Suku build output.
@@ -9,7 +10,7 @@ import { createServer, entryIds } from "./createServer.js";
  * which entries exist, where their documents are, and which assets each
  * needs. Nothing here scans directories or parses HTML.
  */
-const outDir = new URL("../dist/", import.meta.url).pathname;
+const outDir = exampleDist("multi-tool");
 const { server, loaded } = createServer(outDir);
 
 console.error(

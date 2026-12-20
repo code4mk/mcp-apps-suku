@@ -33,9 +33,10 @@ Held by `packages/vite/tests/security.test.ts`: an undocumented `SUKU_`
 variable stays out, an unprefixed one stays out, and a `SUKU_PUBLIC_`
 one is exposed.
 
-Server credentials are not a build concern at all. Server integration
-lives in `@code4mk-dev/mcp-suku-server` and reads the manifest at serve
-time, so the build never sees them.
+Server credentials are not a build concern at all. Your server reads the
+manifest at serve time and never hands anything back to the build, so a
+credential it holds cannot reach the bundle. See
+[serving.md](serving.md).
 
 ## The mock is a local development tool
 
@@ -78,21 +79,21 @@ however correct the other two are — which is why serve-time inlining
 | 1 | Do not bypass the MCP Apps bridge | `BridgeTransport` goes through `App` only; no direct frame messaging anywhere | `packages/ui/mock/tests/security.test.ts` — no `postMessage` to the parent |
 | 2 | No arbitrary parent-window access | No `window.parent` access in any package | same |
 | 3 | No secrets in frontend builds | `envPrefix: "SUKU_PUBLIC_"`; `define` carries resolved literals, never raw environment | `packages/vite/tests/security.test.ts` (3 tests) |
-| 4 | No server-side credentials embedded | Server integration lives in `@code4mk-dev/mcp-suku-server`, read at serve time; the build never sees it | `packages/server/tests/endtoend.test.ts` |
+| 4 | No server-side credentials embedded | The server reads the manifest at serve time; the build never sees it | `reference/server/tests/endtoend.test.ts` |
 | 5 | Preserve iframe sandbox assumptions | Suku adds no sandbox attributes and makes no assumption about the frame | — (nothing to enforce) |
-| 6 | Support CSP metadata | `resourceMeta()` emits `csp` | `packages/server/tests/manifest.test.ts` |
+| 6 | Support CSP metadata | `resourceMeta()` emits `csp` | `reference/server/tests/manifest.test.ts` |
 | 7 | Declared connection domains | `resourceMeta({ connectDomains })` | same |
 | 8 | Declared resource domains | `resourceMeta({ resourceDomains })` | same |
-| 9 | Validate generated resource metadata | `validateOutput()`; compile-time assertions against the SDK types in `packages/server/src/mcp.ts` | `packages/vite/tests/build.test.ts`, `strategies.test.ts` |
+| 9 | Validate generated resource metadata | `validateOutput()`; compile-time assertions against the SDK types in `reference/server/src/mcp.ts` | `packages/vite/tests/build.test.ts`, `strategies.test.ts` |
 | 10 | Avoid arbitrary remote script loading | Strategy B is the default and fetches nothing; Strategy A requires an explicitly configured origin and is never defaulted or guessed | `tests/browser/render.spec.ts` — no network requests at all |
 | 11 | Server authorization stays server-side | Suku has no authorization surface; the mock answers from fixtures with no authorization step, which is recorded as the boundary | `packages/ui/mock/tests/security.test.ts` |
 | 12 | Frontend validation is not enforcement | Documented; the mock test above states the boundary explicitly | same |
 | 13 | No real data in fixtures | Stated in `defineMocks` JSDoc and in every example fixture | — (a convention; see below) |
 | 14 | Mocking must not weaken a control | A fixture's capabilities are a value the app reads, never permission; strict mode still refuses an unfixtured tool | `packages/ui/mock/tests/security.test.ts` (3 tests) |
-| 15 | `assetBaseUrl` origin declared in CSP | `resourceMeta()` adds the origin to `resourceDomains`, and throws when it cannot be parsed | `packages/server/tests/manifest.test.ts` |
-| 16 | Escape inlined asset content | `escapeForScript` / `escapeForStyle` | `packages/server/tests/inline.test.ts` |
+| 15 | `assetBaseUrl` origin declared in CSP | `resourceMeta()` adds the origin to `resourceDomains`, and throws when it cannot be parsed | `reference/server/tests/manifest.test.ts` |
+| 16 | Escape inlined asset content | `escapeForScript` / `escapeForStyle` | `reference/server/tests/inline.test.ts` |
 | 17 | SRI for remote assets | `applyIntegrity`, default on for Strategy A | `tests/browser/render.spec.ts` — accepted for untouched bytes, surfaced on a mismatch |
-| 18 | An origin's own CSP is not a control over the iframe | Documented below with the three-control table; `resourceMeta` emits the resource CSP | `packages/server/tests/manifest.test.ts` |
+| 18 | An origin's own CSP is not a control over the iframe | Documented below with the three-control table; `resourceMeta` emits the resource CSP | `reference/server/tests/manifest.test.ts` |
 
 ## Not enforceable by Suku
 

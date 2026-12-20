@@ -23,9 +23,6 @@ importers:
       '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:packages/ui/react
-      '@code4mk-dev/mcp-suku-server':
-        specifier: workspace:*
-        version: link:packages/server
       '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:packages/vite
@@ -102,9 +99,6 @@ importers:
       '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk-dev/mcp-suku-server':
-        specifier: workspace:*
-        version: link:../../packages/server
       '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
@@ -114,9 +108,6 @@ importers:
       '@modelcontextprotocol/ext-apps':
         specifier: ^2.2.0
         version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(@modelcontextprotocol/server@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@modelcontextprotocol/server':
-        specifier: ^2.6.0
-        version: 2.6.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -141,9 +132,6 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
-      zod:
-        specifier: ^4.2.0
-        version: 4.6.7
 
   examples/dashboard:
     dependencies:
@@ -163,9 +151,6 @@ importers:
       '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk-dev/mcp-suku-server':
-        specifier: workspace:*
-        version: link:../../packages/server
       '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
@@ -175,9 +160,6 @@ importers:
       '@modelcontextprotocol/ext-apps':
         specifier: ^2.2.0
         version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(@modelcontextprotocol/server@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@modelcontextprotocol/server':
-        specifier: ^2.6.0
-        version: 2.6.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -211,9 +193,6 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
-      zod:
-        specifier: ^4.2.0
-        version: 4.6.7
 
   examples/mock-only:
     dependencies:
@@ -282,18 +261,12 @@ importers:
       '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk-dev/mcp-suku-server':
-        specifier: workspace:*
-        version: link:../../packages/server
       '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       '@modelcontextprotocol/ext-apps':
         specifier: ^2.2.0
         version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(@modelcontextprotocol/server@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@modelcontextprotocol/server':
-        specifier: ^2.6.0
-        version: 2.6.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -324,9 +297,6 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
-      zod:
-        specifier: ^4.2.0
-        version: 4.6.7
 
   packages/cli:
     devDependencies:
@@ -336,24 +306,6 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
-
-  packages/server:
-    devDependencies:
-      '@code4mk-dev/mcp-suku-vite':
-        specifier: workspace:*
-        version: link:../vite
-      '@modelcontextprotocol/ext-apps':
-        specifier: ^2.2.0
-        version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(@modelcontextprotocol/server@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@modelcontextprotocol/server':
-        specifier: ^2.6.0
-        version: 2.6.0
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vite:
-        specifier: ^6.0.0
-        version: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
 
   packages/ui/core:
     devDependencies:
@@ -443,6 +395,31 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
+
+  reference/server:
+    dependencies:
+      '@modelcontextprotocol/ext-apps':
+        specifier: ^2.2.0
+        version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(@modelcontextprotocol/server@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@modelcontextprotocol/server':
+        specifier: ^2.6.0
+        version: 2.6.0
+    devDependencies:
+      '@code4mk-dev/mcp-suku-vite':
+        specifier: workspace:*
+        version: link:../../packages/vite
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.16
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.0
+        version: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
+      zod:
+        specifier: ^4.2.0
+        version: 4.6.7
 
 packages:
 
