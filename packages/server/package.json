@@ -1,12 +1,25 @@
 {
   "name": "@code4mk/mcp-suku-server",
   "version": "0.0.0",
-  "description": "Serve Suku build output from an MCP server: manifest reading, asset inlining, resource registration",
+  "description": "Read a Suku manifest and serve its UI resources from any MCP server.",
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "server",
+    "suku"
+  ],
   "license": "MIT",
   "author": "code4mk",
+  "homepage": "https://github.com/code4mk/mcp-apps-suku#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code4mk/mcp-apps-suku.git",
+    "directory": "packages/server"
+  },
+  "bugs": {
+    "url": "https://github.com/code4mk/mcp-apps-suku/issues"
+  },
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,9 +30,16 @@
       "default": "./dist/mcp.js"
     }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
@@ -43,8 +63,5 @@
     "typescript": "^5.7.2",
     "@code4mk/mcp-suku-vite": "workspace:*",
     "vite": "^6.0.0"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

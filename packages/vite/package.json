@@ -1,12 +1,29 @@
 {
   "name": "@code4mk/mcp-suku-vite",
   "version": "0.0.0",
-  "description": "Independent per-tool build pipeline for Suku MCP Apps",
+  "description": "Vite build system, dev server and CLI for MCP Apps.",
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "vite",
+    "build",
+    "suku"
+  ],
   "license": "MIT",
   "author": "code4mk",
+  "homepage": "https://github.com/code4mk/mcp-apps-suku#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code4mk/mcp-apps-suku.git",
+    "directory": "packages/vite"
+  },
+  "bugs": {
+    "url": "https://github.com/code4mk/mcp-apps-suku/issues"
+  },
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "bin": {
+    "suku": "./dist/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -20,9 +37,16 @@
       "default": "./dist/cli.js"
     }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && cp src/client.d.ts dist/client.d.ts",
     "typecheck": "tsc -p tsconfig.json",
@@ -36,11 +60,5 @@
     "vite": "^6.0.0",
     "@code4mk/mcp-suku-core": "workspace:*",
     "@code4mk/mcp-suku-mock": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "bin": {
-    "suku": "./dist/cli.js"
   }
 }

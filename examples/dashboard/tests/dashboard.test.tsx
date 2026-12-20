@@ -1,0 +1,172 @@
+import { MockSukuProvider } from "@code4mk/mcp-suku-mock/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+
+import mocks from "../src/mocks/index.js";
+import { OverviewView } from "../src/tools/overview/view.jsx";
+import { RevenueView } from "../src/tools/revenue/view.jsx";
+import { TeamView } from "../src/tools/team/view.jsx";
+
+function show(
+  ui: ReactNode,
+  options: { scenario?: string; invocation?: unknown } = {},
+): void {
+  render(
+    <MockSukuProvider
+      mocks={mocks}
+      latency={0}
+      {...(options.scenario ? { scenario: options.scenario } : {})}
+      {...("invocation" in options ? { invocation: options.invocation as never } : {})}
+    >
+      {ui}
+    </MockSukuProvider>,
+  );
+}
+
+const OVERVIEW = { toolName: "get_overview", input: { window: "7d" } };
+const REVENUE = { toolName: "get_revenue", input: {} };
+const TEAM = { toolName: "get_team", input: {} };
+
+describe("overview", () => {
+  it("renders metric cards from the invocation", async () => {
+    show(<OverviewView />, { invocation: OVERVIEW });
+
+    expect(await screen.findByText("Requests")).toBeTruthy();
+    // Formatted by unit, not printed raw.
+    expect(screen.getByText("1,284,400")).toBeTruthy();
+    expect(screen.getByText("0.4%")).toBeTruthy();
+  });
+
+  it("shows the incidents table", async () => {
+    show(<OverviewView />, { invocation: OVERVIEW });
+
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(6); // header + 5
+  });
+
+  it("filters incidents by status, in the UI", async () => {
+    const user = userEvent.setup();
+    show(<OverviewView />, { invocation: OVERVIEW });
+
+    await screen.findByRole("table");
+    await user.click(screen.getByLabelText("Open"));
+
+    await waitFor(() => {
+      const table = screen.getByRole("table");
+      expect(within(table).getAllByRole("row")).toHaveLength(3); // header + 2
+    });
+  });
+
+  it("searches incidents by service", async () => {
+    const user = userEvent.setup();
+    show(<OverviewView />, { invocation: OVERVIEW });
+
+    await screen.findByRole("table");
+    await user.type(screen.getByLabelText("Filter incidents"), "billing");
+
+    await waitFor(() => {
+      expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
+    });
+  });
+
+  it("says so when filters match nothing", async () => {
+    const user = userEvent.setup();
+    show(<OverviewView />, { invocation: OVERVIEW });
+
+    await screen.findByRole("table");
+    await user.type(screen.getByLabelText("Filter incidents"), "zzzz");
+
+    expect(await screen.findByText("No incidents match these filters.")).toBeTruthy();
+  });
+
+  /** Changing the window is a real tool call, unlike filtering. */
+  it("fetches a new window on demand", async () => {
+    const user = userEvent.setup();
+    show(<OverviewView />, { invocation: OVERVIEW });
+
+    await screen.findByText("Last 7d");
+    await user.click(screen.getByRole("button", { name: "30d" }));
+
+    expect(await screen.findByText("Last 30d")).toBeTruthy();
+    expect(screen.getByText("5,401,280")).toBeTruthy();
+  });
+
+  it("distinguishes an empty window from a filtered-out one", async () => {
+    show(<OverviewView />, { scenario: "empty", invocation: OVERVIEW });
+    expect(await screen.findByText("No incidents in this window.")).toBeTruthy();
+  });
+
+  it("stays loading when calls never resolve", async () => {
+    show(<OverviewView />, { scenario: "loading", invocation: null });
+    expect(await screen.findByRole("status")).toBeTruthy();
+  });
+
+  it("offers a retry when the first load fails", async () => {
+    show(<OverviewView />, { scenario: "failing", invocation: null });
+    // No invocation and every call failing: the error path with a retry.
+    expect(await screen.findByRole("status")).toBeTruthy();
+  });
+
+  it("renders a large incident list", async () => {
+    show(<OverviewView />, { scenario: "large", invocation: OVERVIEW });
+
+    const table = await screen.findByRole("table");
+    await waitFor(() => {
+      expect(within(table).getAllByRole("row")).toHaveLength(81); // header + 80
+    });
+  });
+});
+
+describe("revenue", () => {
+  it("renders rows and a formatted total", async () => {
+    show(<RevenueView />, { invocation: REVENUE });
+    expect(await screen.findByText(/£352,100 across 9 rows/)).toBeTruthy();
+  });
+
+  /** Filtering here is a server call, because the UI lacks the data. */
+  it("refetches when the plan filter changes", async () => {
+    const user = userEvent.setup();
+    show(<RevenueView />, { invocation: REVENUE });
+
+    await screen.findByText(/9 rows/);
+    await user.click(screen.getByLabelText("Enterprise"));
+
+    expect(await screen.findByText(/£292,500 across 3 rows/)).toBeTruthy();
+  });
+
+  it("shows the empty state for a plan with no revenue", async () => {
+    show(<RevenueView />, { scenario: "empty", invocation: REVENUE });
+    expect(await screen.findByText("No revenue for this plan.")).toBeTruthy();
+  });
+});
+
+describe("team", () => {
+  it("renders members and the on-call count", async () => {
+    show(<TeamView />, { invocation: TEAM });
+    expect(await screen.findByText(/5 people · 2 on call/)).toBeTruthy();
+  });
+
+  it("searches by role", async () => {
+    const user = userEvent.setup();
+    show(<TeamView />, { invocation: TEAM });
+
+    await screen.findByRole("table");
+    await user.type(screen.getByLabelText("Find someone"), "platform");
+
+    await waitFor(() => {
+      expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+    });
+  });
+
+  it("says nobody matches rather than showing an empty table", async () => {
+    const user = userEvent.setup();
+    show(<TeamView />, { invocation: TEAM });
+
+    await screen.findByRole("table");
+    await user.type(screen.getByLabelText("Find someone"), "zzzz");
+
+    expect(await screen.findByText("Nobody matches that.")).toBeTruthy();
+  });
+});

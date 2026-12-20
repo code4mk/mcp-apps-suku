@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
+  "changelog": ["@changesets/changelog-github", { "repo": "code4mk/mcp-apps-suku" }],
+  "commit": false,
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "fixed": [
+    [
+      "@code4mk/mcp-suku-core",
+      "@code4mk/mcp-suku-react",
+      "@code4mk/mcp-suku-mock",
+      "@code4mk/mcp-suku-vite",
+      "@code4mk/mcp-suku-server"
+    ]
+  ],
+  "ignore": [
+    "@code4mk/suku-example-basic",
+    "@code4mk/suku-example-multi-tool",
+    "@code4mk/suku-example-shared-ui",
+    "@code4mk/suku-example-dashboard",
+    "@code4mk/suku-example-mock-only"
+  ]
+}

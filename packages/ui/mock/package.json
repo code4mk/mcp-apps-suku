@@ -1,12 +1,26 @@
 {
   "name": "@code4mk/mcp-suku-mock",
   "version": "0.0.0",
-  "description": "Development-only mock transport and fixtures for Suku",
+  "description": "Mock transport, typed fixtures and dev inspector for MCP Apps. Development only.",
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "mock",
+    "fixtures",
+    "suku"
+  ],
   "license": "MIT",
   "author": "code4mk",
+  "homepage": "https://github.com/code4mk/mcp-apps-suku#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code4mk/mcp-apps-suku.git",
+    "directory": "packages/ui/mock"
+  },
+  "bugs": {
+    "url": "https://github.com/code4mk/mcp-apps-suku/issues"
+  },
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -21,9 +35,16 @@
       "default": "./dist/inspector.js"
     }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
@@ -53,8 +74,5 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.7.2"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

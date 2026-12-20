@@ -13,7 +13,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 **Status key:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Progress:** 278 done, 132 remaining. Phases 0–6 complete; Phase 7 (production readiness) remains.
+**Progress:** 302 done, 116 remaining. Phases 0–6 complete; Phase 7 in progress.
 
 ---
 
@@ -549,26 +549,37 @@ component from fixtures and from the real server.
 
 ### Examples `[§19]`
 
-- [ ] `examples/basic` — one tool, one UI
-- [ ] `examples/multi-tool` — four tools, four entries
-- [ ] `examples/shared-ui` — three tools, one resource
-- [ ] `examples/dashboard` — metrics, table, search, filters, loading and error states
-- [ ] `examples/mock-only` — no server package at all; the reference for fixture style
-- [ ] Every example runs from a clean clone with documented commands
+- [x] `examples/basic` — one tool, one UI
+- [x] `examples/multi-tool` — four tools, four entries
+- [x] `examples/shared-ui` — three tools, one resource
+- [x] `examples/dashboard` — metrics, table, search, filters, loading and error states
+- [x] `examples/mock-only` — no server package at all; the reference for fixture style
+- [x] Every example runs from a clean clone with documented commands
 
 ### Security `[§17]`
 
-- [ ] Security review against all fourteen requirements
-- [ ] Confirm no secrets reachable in frontend builds
-- [ ] CSP metadata and declared connection/resource domains configurable
-- [ ] Generated resource metadata validated
-- [ ] Test: unrelated `.env` value never reaches build output
-- [ ] Test: mocking a capability grants no access the real host would deny
-- [ ] Fixture template carries the no-real-data warning
+- [x] Security review against all **eighteen** requirements — `docs/security-review.md` (the spec grew past fourteen)
+- [x] Confirm no secrets reachable in frontend builds
+- [x] CSP metadata and declared connection/resource domains configurable
+- [x] Generated resource metadata validated
+- [x] Test: unrelated `.env` value never reaches build output
+- [x] Test: mocking a capability grants no access the real host would deny
+- [x] Fixture template carries the no-real-data warning
+
+### Added during Phase 7
+
+- [x] Fixed: every `SUKU_*` variable reached the client bundle `[§17.3]`
+- [x] Fixed: `defineMocks` documented a scenario shape that no longer exists
+- [x] Fixed: the tool map's `result` side was silently inert — `SukuToolOutput` reads `result:`, examples declared `output:` `[§13.3]`
+- [x] Added `AssertToolsTyped`, a compile-time guard every example uses
+- [x] Fixed: the CLI deadlocked as a real process (ESM re-entry during top-level await; exit 13, no output)
+- [x] Subprocess CLI tests — in-process tests cannot see that failure
+- [x] Python installed and run in CI; the cross-language test now fails loudly there instead of skipping
+- [x] Bundle size measured and budgeted — `examples/dashboard/tests/size.test.ts`
 
 ### Host compatibility
 
-- [ ] Test against at least two real MCP hosts
+- [ ] Test against at least two real MCP hosts — **blocked:** needs a shipping host
 - [ ] Document per-host capability differences and gaps
 - [ ] Confirm graceful degradation when optional capabilities are missing
 
@@ -576,7 +587,7 @@ component from fixtures and from the real server.
 
 - [ ] Build optimization pass
 - [ ] Public API stabilization review
-- [ ] Root README
+- [x] Root README
 - [ ] Per-package API docs
 - [ ] Architecture decision records
 - [ ] Documented limitations
@@ -627,8 +638,8 @@ Resolve these before or during the phase that depends on them.
 - [x] ~~**Single-file output**~~ — **resolved:** not single-file. Each tool builds independently into its own directory with its own assets, via one Vite build per entry. `[§8.3]`
 - [x] ~~**Asset strategy**~~ — **resolved:** the deployment origin will serve assets with the needed headers, so Strategy A is a supported first-class path. Strategy B remains the default for consumers without an origin. Note the correction in §8.4: the origin's obligation is **CORS**, while the iframe's permission comes from the **resource CSP** Suku emits. `[§8.4]`
 - [ ] **Confirm the host allowlist** — even with correct resource CSP and origin CORS, a host may refuse remote origins outright. Test Strategy A against a real target host before committing to it in production. `[§8.4]`
-- [ ] **Fixture typing** — resolved in principle via `SukuToolMap` declaration merging `[§13.3]`; confirm the ergonomics hold once a real project declares a dozen tools.
-- [ ] **Bundle size** — shared components duplicate into every tool. Measure it on the dashboard example; if a shared React runtime per tool proves painful, the answer is Strategy A with HTTP caching, not cross-tool chunk splitting. `[§8.3]`
+- [x] ~~**Fixture typing**~~ — **resolved, with a correction:** declaration merging works, but a misspelled key is silently inert rather than an error — every example declared `output:` where `SukuToolOutput` reads `result:`, so results were `unknown` and fixtures were unchecked. `AssertToolsTyped` now makes that a compile error, and all four examples use it. Ergonomics across four projects and fourteen tools are fine. `[§13.3]`
+- [x] ~~**Bundle size**~~ — **resolved:** measured on the dashboard example at **137 KB gzipped per entry** (472 KB raw), three entries within 1% of each other. Most of it is React; the shared component library is a small fraction, so a shared chunk would save far less than it appears. The number that matters is per entry, not the sum: a host loads one resource at a time, so duplication costs disk and build time, not load time. Budgeted at 200 KB gzipped in `examples/dashboard/tests/size.test.ts`. `[§8.3]`
 - [x] ~~**Tool name typing**~~ — **resolved:** `SukuToolMap` declaration merging types the name, input, and result for both `useMcpTool` and `useToolInvocation`. `[§13.3]`
 - [x] ~~**SDK surface**~~ — **resolved:** `App` covers every `SukuTransport` method; no workarounds. Note `callServerTool`, not `callTool`. `[§11.4]`
 - [x] ~~**Invocation delivery**~~ — **resolved:** identity from `hostContext.toolInfo`, data from four events, and the SDK does not buffer. See ADR 0001. `[§10.4]`

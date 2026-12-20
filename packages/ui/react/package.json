@@ -1,19 +1,41 @@
 {
   "name": "@code4mk/mcp-suku-react",
   "version": "0.0.0",
-  "description": "React integration for Suku, a framework for MCP Apps",
+  "description": "React provider, context and hooks for MCP Apps.",
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "react",
+    "suku"
+  ],
   "license": "MIT",
   "author": "code4mk",
+  "homepage": "https://github.com/code4mk/mcp-apps-suku#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code4mk/mcp-apps-suku.git",
+    "directory": "packages/ui/react"
+  },
+  "bugs": {
+    "url": "https://github.com/code4mk/mcp-apps-suku/issues"
+  },
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
@@ -36,8 +58,5 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.7.2"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }
