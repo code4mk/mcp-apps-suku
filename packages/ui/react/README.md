@@ -1,9 +1,9 @@
-# @code4mk/mcp-suku-react
+# @code4mk-dev/mcp-suku-react
 
 React bindings for [Suku](https://github.com/code4mk/mcp-apps-suku).
 
 ```bash
-pnpm add @code4mk/mcp-suku-react @code4mk/mcp-suku-core
+pnpm add @code4mk-dev/mcp-suku-react @code4mk-dev/mcp-suku-core
 ```
 
 ## Hooks
@@ -40,7 +40,7 @@ the most common mistake in an MCP App.
 ## The provider
 
 ```tsx
-import { SukuProvider } from "@code4mk/mcp-suku-react";
+import { SukuProvider } from "@code4mk-dev/mcp-suku-react";
 import { createRuntime } from "virtual:suku/runtime";
 
 createRoot(container).render(

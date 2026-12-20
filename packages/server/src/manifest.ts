@@ -63,7 +63,7 @@ export function loadManifest(outDir: string): LoadedManifest {
   if (manifest.version !== SUPPORTED_MANIFEST_VERSION) {
     throw new SukuServerError(
       `Manifest version ${String(manifest.version)} is not supported; this package ` +
-        `reads version ${SUPPORTED_MANIFEST_VERSION}. Update @code4mk/mcp-suku-server.`,
+        `reads version ${SUPPORTED_MANIFEST_VERSION}. Update @code4mk-dev/mcp-suku-server.`,
     );
   }
 

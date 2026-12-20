@@ -1,4 +1,4 @@
-import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
 export interface Message {
   readonly id: string;
@@ -21,7 +21,7 @@ export interface Settings {
   readonly address: string;
 }
 
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     list_messages: {
       input: { folder?: "inbox" | "archive" };

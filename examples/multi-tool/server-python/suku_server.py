@@ -5,7 +5,7 @@ so it can be copied into a project wholesale. Copying half of it is how
 the ``</script>`` escaping below gets lost, and losing it produces a
 blank page with nothing in the console to explain it.
 
-The TypeScript equivalent is ``@code4mk/mcp-suku-server``; the two must
+The TypeScript equivalent is ``@code4mk-dev/mcp-suku-server``; the two must
 behave identically.
 """
 

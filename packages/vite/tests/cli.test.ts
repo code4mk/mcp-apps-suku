@@ -13,7 +13,7 @@ function project(config = `name: "fixture-app"`): string {
   const root = copyFixture();
   writeFileSync(
     join(root, "suku.config.ts"),
-    `import { defineSukuConfig } from "@code4mk/mcp-suku-vite";\n` +
+    `import { defineSukuConfig } from "@code4mk-dev/mcp-suku-vite";\n` +
       `export default defineSukuConfig({ ${config} });\n`,
   );
   return root;
@@ -123,12 +123,12 @@ describe("suku mock check", () => {
     // analytics calls get_analytics; remove its fixture.
     writeFileSync(
       join(root, "src/mocks/index.ts"),
-      `import { defineMocks } from "@code4mk/mcp-suku-mock";\n` +
+      `import { defineMocks } from "@code4mk-dev/mcp-suku-mock";\n` +
         `export default defineMocks({ tools: { get_projects: {} } });\n`,
     );
     writeFileSync(
       join(root, "src/tools/analytics/index.ts"),
-      `import { useMcpTool } from "@code4mk/mcp-suku-react";\n` +
+      `import { useMcpTool } from "@code4mk-dev/mcp-suku-react";\n` +
         `export const x = () => useMcpTool("get_analytics");\n`,
     );
 

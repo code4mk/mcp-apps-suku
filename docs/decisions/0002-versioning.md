@@ -50,7 +50,7 @@ against 0.0.0 produces 1.0.0; so does one against 0.1.0. `linked`
 behaves the same way. Both were measured, not assumed.
 
 Dropping the group to keep a 0.x number does not work either.
-`@code4mk/mcp-suku-mock` declares `@code4mk/mcp-suku-react` as a peer
+`@code4mk-dev/mcp-suku-mock` declares `@code4mk-dev/mcp-suku-react` as a peer
 dependency, and changesets treats a peer bump as breaking for the
 dependent — so with no group, a `minor` listing all five produced 0.2.0
 for four of them and 1.0.0 for `mock`. Versions diverge, which is the

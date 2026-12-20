@@ -135,7 +135,7 @@ describe.skipIf(!BUILT)("TypeScript server", () => {
     for (const resource of resources) {
       const read = await client.readResource({ uri: resource.uri });
       const html = (read.contents[0] as { text?: string }).text ?? "";
-      expect(html, resource.uri).not.toContain("@code4mk/mcp-suku-mock");
+      expect(html, resource.uri).not.toContain("@code4mk-dev/mcp-suku-mock");
     }
   });
 });

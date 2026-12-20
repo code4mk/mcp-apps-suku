@@ -14,13 +14,13 @@ importers:
       '@changesets/cli':
         specifier: ^2.31.1
         version: 2.31.1(@types/node@22.20.8)
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:packages/ui/mock
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:packages/ui/react
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:packages/vite
       '@eslint/js':
@@ -74,10 +74,10 @@ importers:
 
   examples/basic:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../../packages/ui/core
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:../../packages/ui/react
       react:
@@ -87,13 +87,13 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk/mcp-suku-server':
+      '@code4mk-dev/mcp-suku-server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       '@modelcontextprotocol/client':
@@ -129,10 +129,10 @@ importers:
 
   examples/dashboard:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../../packages/ui/core
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:../../packages/ui/react
       react:
@@ -142,13 +142,13 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk/mcp-suku-server':
+      '@code4mk-dev/mcp-suku-server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       '@modelcontextprotocol/client':
@@ -193,10 +193,10 @@ importers:
 
   examples/mock-only:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../../packages/ui/core
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:../../packages/ui/react
       react:
@@ -206,10 +206,10 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       '@testing-library/react':
@@ -236,10 +236,10 @@ importers:
 
   examples/multi-tool:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../../packages/ui/core
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:../../packages/ui/react
       react:
@@ -249,13 +249,13 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk/mcp-suku-server':
+      '@code4mk-dev/mcp-suku-server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       '@modelcontextprotocol/ext-apps':
@@ -294,10 +294,10 @@ importers:
 
   examples/shared-ui:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../../packages/ui/core
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:../../packages/ui/react
       react:
@@ -307,13 +307,13 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../../packages/ui/mock
-      '@code4mk/mcp-suku-server':
+      '@code4mk-dev/mcp-suku-server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../../packages/vite
       '@modelcontextprotocol/client':
@@ -355,7 +355,7 @@ importers:
 
   packages/server:
     devDependencies:
-      '@code4mk/mcp-suku-vite':
+      '@code4mk-dev/mcp-suku-vite':
         specifier: workspace:*
         version: link:../vite
       '@modelcontextprotocol/ext-apps':
@@ -385,11 +385,11 @@ importers:
 
   packages/ui/mock:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@code4mk/mcp-suku-react':
+      '@code4mk-dev/mcp-suku-react':
         specifier: workspace:*
         version: link:../react
       '@modelcontextprotocol/client':
@@ -416,7 +416,7 @@ importers:
 
   packages/ui/react:
     dependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -447,10 +447,10 @@ importers:
 
   packages/vite:
     devDependencies:
-      '@code4mk/mcp-suku-core':
+      '@code4mk-dev/mcp-suku-core':
         specifier: workspace:*
         version: link:../ui/core
-      '@code4mk/mcp-suku-mock':
+      '@code4mk-dev/mcp-suku-mock':
         specifier: workspace:*
         version: link:../ui/mock
       typescript:

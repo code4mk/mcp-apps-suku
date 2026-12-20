@@ -1,4 +1,4 @@
-import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
 export interface Project {
   readonly id: string;
@@ -7,7 +7,7 @@ export interface Project {
   readonly owner: string;
 }
 
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     get_project: {
       input: { projectId: string };

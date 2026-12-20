@@ -31,7 +31,7 @@ function project(): string {
   const root = copyFixture();
   writeFileSync(
     join(root, "suku.config.ts"),
-    `import { defineSukuConfig } from "@code4mk/mcp-suku-vite";\n` +
+    `import { defineSukuConfig } from "@code4mk-dev/mcp-suku-vite";\n` +
       `export default defineSukuConfig({ name: "fixture-app" });\n`,
   );
   return root;

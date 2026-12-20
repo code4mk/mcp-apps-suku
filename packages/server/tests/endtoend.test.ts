@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { buildSuku } from "@code4mk/mcp-suku-vite";
+import { buildSuku } from "@code4mk-dev/mcp-suku-vite";
 
 import { documentFor, inlineEntry } from "../src/inline.js";
 import { loadManifest, type LoadedManifest } from "../src/manifest.js";
@@ -95,7 +95,7 @@ describe("a real build, served", () => {
   it("carries no mock code or fixture data into the served document", () => {
     for (const id of Object.keys(loaded.manifest.entries)) {
       const html = documentFor(loaded, id);
-      expect(html, id).not.toContain("@code4mk/mcp-suku-mock");
+      expect(html, id).not.toContain("@code4mk-dev/mcp-suku-mock");
       expect(html, id).not.toContain("fixture-only-marker-do-not-ship");
     }
   });

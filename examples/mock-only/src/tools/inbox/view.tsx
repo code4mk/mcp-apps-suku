@@ -1,4 +1,4 @@
-import { useToolInvocation } from "@code4mk/mcp-suku-react";
+import { useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import type { ReactNode } from "react";
 
 import { Empty, Frame, Loading } from "../../shared/App.jsx";

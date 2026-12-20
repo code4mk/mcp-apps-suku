@@ -7,9 +7,9 @@ import {
   type McpUiHostContext,
   type SukuRuntime,
   type Tool,
-} from "@code4mk/mcp-suku-core";
-import { MockSukuProvider } from "@code4mk/mcp-suku-mock/react";
-import { SukuProvider } from "@code4mk/mcp-suku-react";
+} from "@code4mk-dev/mcp-suku-core";
+import { MockSukuProvider } from "@code4mk-dev/mcp-suku-mock/react";
+import { SukuProvider } from "@code4mk-dev/mcp-suku-react";
 import type { AppEventMap } from "@modelcontextprotocol/ext-apps";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { existsSync } from "node:fs";

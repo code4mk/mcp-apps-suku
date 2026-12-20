@@ -1,4 +1,4 @@
-import { buildSuku } from "@code4mk/mcp-suku-vite";
+import { buildSuku } from "@code4mk-dev/mcp-suku-vite";
 
 import config from "../suku.config.js";
 

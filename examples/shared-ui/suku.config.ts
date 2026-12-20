@@ -1,4 +1,4 @@
-import { defineSukuConfig } from "@code4mk/mcp-suku-vite";
+import { defineSukuConfig } from "@code4mk-dev/mcp-suku-vite";
 import react from "@vitejs/plugin-react";
 
 /**

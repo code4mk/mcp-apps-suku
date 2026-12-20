@@ -9,7 +9,7 @@ documents. That equality is asserted by
 
 ```bash
 # From the example root, build the UI first:
-pnpm --filter @code4mk/suku-example-multi-tool build
+pnpm --filter @code4mk-dev/suku-example-multi-tool build
 
 cd server-python
 python3 -m venv .venv
@@ -26,7 +26,7 @@ python3 -m venv .venv
 ## What `suku_server.py` is
 
 A single dependency-free module: the Python equivalent of
-`@code4mk/mcp-suku-server`. It stays a file you copy rather than a
+`@code4mk-dev/mcp-suku-server`. It stays a file you copy rather than a
 package, because it is small enough to read in one sitting and a Python
 consumer should not take a dependency for it.
 

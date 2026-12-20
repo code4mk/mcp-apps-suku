@@ -1,4 +1,4 @@
-import type { SukuError, SukuRuntime, SukuRuntimeStatus } from "@code4mk/mcp-suku-core";
+import type { SukuError, SukuRuntime, SukuRuntimeStatus } from "@code4mk-dev/mcp-suku-core";
 import { createContext } from "react";
 
 export interface SukuContextValue {

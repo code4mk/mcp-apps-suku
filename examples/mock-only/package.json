@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/suku-example-mock-only",
+  "name": "@code4mk-dev/suku-example-mock-only",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,14 +11,14 @@
     "check": "suku mock check"
   },
   "dependencies": {
-    "@code4mk/mcp-suku-core": "workspace:*",
-    "@code4mk/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-core": "workspace:*",
+    "@code4mk-dev/mcp-suku-react": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@code4mk/mcp-suku-mock": "workspace:*",
-    "@code4mk/mcp-suku-vite": "workspace:*",
+    "@code4mk-dev/mcp-suku-mock": "workspace:*",
+    "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "@vitejs/plugin-react": "^4.3.4",

@@ -1,4 +1,4 @@
-import type { CallToolResult, McpUiHostContext } from "@code4mk/mcp-suku-core";
+import type { CallToolResult, McpUiHostContext } from "@code4mk-dev/mcp-suku-core";
 
 import {
   WILDCARD,

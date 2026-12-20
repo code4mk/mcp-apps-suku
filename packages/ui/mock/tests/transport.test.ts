@@ -1,4 +1,4 @@
-import { SukuError } from "@code4mk/mcp-suku-core";
+import { SukuError } from "@code4mk-dev/mcp-suku-core";
 import { describe, expect, it, vi } from "vitest";
 
 import { defineMocks } from "../src/defineMocks.js";

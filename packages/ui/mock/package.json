@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/mcp-suku-mock",
+  "name": "@code4mk-dev/mcp-suku-mock",
   "version": "1.0.0",
   "description": "Mock transport, typed fixtures and dev inspector for MCP Apps. Development only.",
   "keywords": [
@@ -51,14 +51,14 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@code4mk/mcp-suku-core": "workspace:*"
+    "@code4mk-dev/mcp-suku-core": "workspace:*"
   },
   "peerDependencies": {
-    "@code4mk/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-react": "workspace:*",
     "react": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@code4mk/mcp-suku-react": {
+    "@code4mk-dev/mcp-suku-react": {
       "optional": true
     },
     "react": {
@@ -66,7 +66,7 @@
     }
   },
   "devDependencies": {
-    "@code4mk/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-react": "workspace:*",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@testing-library/react": "^16.1.0",

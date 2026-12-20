@@ -1,4 +1,4 @@
-import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
 export interface Metric {
   readonly label: string;
@@ -31,7 +31,7 @@ export interface TeamMember {
   readonly incidents: number;
 }
 
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     get_overview: {
       input: { window?: "24h" | "7d" | "30d" };

@@ -1,4 +1,4 @@
-import { SukuProvider } from "@code4mk/mcp-suku-react";
+import { SukuProvider } from "@code4mk-dev/mcp-suku-react";
 import { useCallback, useRef, type ReactNode } from "react";
 
 import { createMockRuntime, type MockRuntime } from "./runtime.js";

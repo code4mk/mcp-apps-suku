@@ -11,7 +11,7 @@ import {
   type SukuToolInput,
   type SukuToolName,
   type SukuUnsubscribe,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 
 import { MockTransport, type MockTransportOptions } from "./transport.js";
 import type { RecordedCall, SukuLatency } from "./types.js";

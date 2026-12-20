@@ -9,7 +9,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - One phase at a time. Do not start the next phase until the current one's exit criteria pass.
 - The repo must build and test green at the end of every phase.
 - Write tests alongside implementation, not after.
-- Never use `@chp` or the `Soku` spelling. Packages are `@code4mk/mcp-suku-{name}`. `[§3]`
+- Never use `@chp` or the `Soku` spelling. Packages are `@code4mk-dev/mcp-suku-{name}`. `[§3]`
 
 **Status key:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
@@ -37,7 +37,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ---
 
-## Phase 1 — Foundation (`@code4mk/mcp-suku-core`)
+## Phase 1 — Foundation (`@code4mk-dev/mcp-suku-core`)
 
 ### Investigation (do first, before writing code)
 
@@ -52,9 +52,9 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ### Package scaffold
 
-- [x] Create `packages/ui/core` as `@code4mk/mcp-suku-core`
+- [x] Create `packages/ui/core` as `@code4mk-dev/mcp-suku-core`
 - [x] `package.json`: exports map, types, build script, no React dependency
-- [x] Confirm the package does **not** depend on `@code4mk/mcp-suku-mock`
+- [x] Confirm the package does **not** depend on `@code4mk-dev/mcp-suku-mock`
 
 ### Contracts
 
@@ -111,11 +111,11 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ---
 
-## Phase 2 — React (`@code4mk/mcp-suku-react`)
+## Phase 2 — React (`@code4mk-dev/mcp-suku-react`)
 
 ### Package scaffold
 
-- [x] Create `packages/ui/react` as `@code4mk/mcp-suku-react`
+- [x] Create `packages/ui/react` as `@code4mk-dev/mcp-suku-react`
 - [x] React and React DOM as peer dependencies `[§12.3]`
 - [x] Confirm no dependency on the mock package
 
@@ -159,13 +159,13 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ---
 
-## Phase 3 — Mock Layer (`@code4mk/mcp-suku-mock`)
+## Phase 3 — Mock Layer (`@code4mk-dev/mcp-suku-mock`)
 
 > Deliberately ahead of the build pipeline: it unblocks UI work and is the cheapest way to test Phases 1–2. `[§20]`
 
 ### Package scaffold
 
-- [x] Create `packages/ui/mock` as `@code4mk/mcp-suku-mock`
+- [x] Create `packages/ui/mock` as `@code4mk-dev/mcp-suku-mock`
 - [x] Depends on core; React as an **optional** peer `[§4.1]`
 - [x] Separate `./react` export so the core mock is React-free
 - [x] Documented as a `devDependency` in all examples and docs
@@ -266,11 +266,11 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 ---
 
-## Phase 4 — Multi-entry Build (`@code4mk/mcp-suku-vite`)
+## Phase 4 — Multi-entry Build (`@code4mk-dev/mcp-suku-vite`)
 
 ### Package scaffold
 
-- [x] Create `packages/vite` as `@code4mk/mcp-suku-vite`
+- [x] Create `packages/vite` as `@code4mk-dev/mcp-suku-vite`
 - [x] Depends on Vite and core; **not** on any MCP server implementation
 
 ### Configuration `[§7]`
@@ -408,7 +408,7 @@ this phase.
 
 ### Server package `[§18.3]`
 
-- [x] `@code4mk/mcp-suku-server`, so the helper is not copy-pasted
+- [x] `@code4mk-dev/mcp-suku-server`, so the helper is not copy-pasted
 - [x] Base entry point imports no MCP SDK; registration on `./mcp`
 - [x] Structural types checked against the SDK's own at compile time
 
@@ -599,7 +599,7 @@ component from fixtures and from the real server.
 - [x] Changesets, versions locked across all five packages — ADR 0002
 - [x] CI/CD publish pipeline — `.github/workflows/release.yml` (never run)
 - [ ] Publish all packages under `@code4mk` — **needs an npm token and the user's go-ahead**
-- [ ] Verify installed package names match `@code4mk/mcp-suku-*` — after the first publish
+- [ ] Verify installed package names match `@code4mk-dev/mcp-suku-*` — after the first publish
 
 **Exit:** Suku v1.0.
 
@@ -631,7 +631,7 @@ component from fixtures and from the real server.
 - [x] 22. Production output free of mock code and fixture data, test-enforced — `exclusion.test.ts`, `vite/tests/security.test.ts`
 - [x] 23. `SUKU_MOCK` in `.env` toggles mocking with no code or config change — `dev.test.ts`, `settings.test.ts`
 - [x] 24. A project with no mock config and no mock package builds and runs — `security.test.ts` — builds with the mock package aliased to a nonexistent path, and that alias is proven to bite
-- [x] 25. All packages use the `@code4mk/mcp-suku-*` pattern — `verify:exports` checks all five
+- [x] 25. All packages use the `@code4mk-dev/mcp-suku-*` pattern — `verify:exports` checks all five
 
 ---
 

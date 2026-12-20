@@ -116,9 +116,9 @@ function devRuntimeModule(options: RuntimeModuleOptions): string {
   const prefix = options.devPrefix ?? "/__suku/";
 
   return [
-    `import { createMockRuntime } from "@code4mk/mcp-suku-mock";`,
+    `import { createMockRuntime } from "@code4mk-dev/mcp-suku-mock";`,
     ...(options.inspector
-      ? [`import { mountInspector } from "@code4mk/mcp-suku-mock/inspector";`]
+      ? [`import { mountInspector } from "@code4mk-dev/mcp-suku-mock/inspector";`]
       : []),
     ...paths.map((path) => `import ${alias.get(path)!} from ${JSON.stringify(path)};`),
     ``,
@@ -173,7 +173,7 @@ function devRuntimeModule(options: RuntimeModuleOptions): string {
 export function runtimeModule(options: RuntimeModuleOptions): string {
   if (!options.mock) {
     return [
-      `import { createBridgeRuntime } from "@code4mk/mcp-suku-core";`,
+      `import { createBridgeRuntime } from "@code4mk-dev/mcp-suku-core";`,
       ``,
       `export const isMock = false;`,
       `export const scenario = null;`,
@@ -197,11 +197,11 @@ export function runtimeModule(options: RuntimeModuleOptions): string {
   // The inspector is referenced only here, on the mock branch, so it
   // cannot reach a production bundle even as an unused import.
   const inspector = options.inspector
-    ? [`import { mountInspector } from "@code4mk/mcp-suku-mock/inspector";`]
+    ? [`import { mountInspector } from "@code4mk-dev/mcp-suku-mock/inspector";`]
     : [];
 
   return [
-    `import { createMockRuntime } from "@code4mk/mcp-suku-mock";`,
+    `import { createMockRuntime } from "@code4mk-dev/mcp-suku-mock";`,
     ...inspector,
     ...imports,
     ``,

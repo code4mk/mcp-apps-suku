@@ -1,4 +1,4 @@
-import { useHostCapabilities, useToolInvocation } from "@code4mk/mcp-suku-react";
+import { useHostCapabilities, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import type { ReactNode } from "react";
 
 import { Frame, Loading } from "../../shared/App.jsx";

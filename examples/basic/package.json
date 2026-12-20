@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/suku-example-basic",
+  "name": "@code4mk-dev/suku-example-basic",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,15 +11,15 @@
     "server": "tsx server/index.ts"
   },
   "dependencies": {
-    "@code4mk/mcp-suku-core": "workspace:*",
-    "@code4mk/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-core": "workspace:*",
+    "@code4mk-dev/mcp-suku-react": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@code4mk/mcp-suku-mock": "workspace:*",
-    "@code4mk/mcp-suku-server": "workspace:*",
-    "@code4mk/mcp-suku-vite": "workspace:*",
+    "@code4mk-dev/mcp-suku-mock": "workspace:*",
+    "@code4mk-dev/mcp-suku-server": "workspace:*",
+    "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "@types/react": "^19.0.2",

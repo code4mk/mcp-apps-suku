@@ -28,9 +28,9 @@
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^2.31.1",
-    "@code4mk/mcp-suku-mock": "workspace:*",
-    "@code4mk/mcp-suku-react": "workspace:*",
-    "@code4mk/mcp-suku-vite": "workspace:*",
+    "@code4mk-dev/mcp-suku-mock": "workspace:*",
+    "@code4mk-dev/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "@eslint/js": "^9.17.0",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/core": "^2.6.0",

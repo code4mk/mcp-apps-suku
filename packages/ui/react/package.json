@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/mcp-suku-react",
+  "name": "@code4mk-dev/mcp-suku-react",
   "version": "1.0.0",
   "description": "React provider, context and hooks for MCP Apps.",
   "keywords": [
@@ -42,7 +42,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@code4mk/mcp-suku-core": "workspace:*"
+    "@code4mk-dev/mcp-suku-core": "workspace:*"
   },
   "peerDependencies": {
     "@modelcontextprotocol/client": "^2.0.0",

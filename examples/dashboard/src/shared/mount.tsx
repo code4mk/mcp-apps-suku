@@ -1,4 +1,4 @@
-import { SukuProvider } from "@code4mk/mcp-suku-react";
+import { SukuProvider } from "@code4mk-dev/mcp-suku-react";
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { createRuntime } from "virtual:suku/runtime";

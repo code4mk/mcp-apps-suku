@@ -10,7 +10,7 @@ export interface OutputReport {
   readonly strategy: "independent" | "singlefile";
 }
 
-const MOCK_PACKAGE = "@code4mk/mcp-suku-mock";
+const MOCK_PACKAGE = "@code4mk-dev/mcp-suku-mock";
 
 function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];

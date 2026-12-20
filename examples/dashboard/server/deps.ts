@@ -4,5 +4,5 @@ export {
   loadManifest,
   toolMeta,
   type LoadedManifest,
-} from "@code4mk/mcp-suku-server";
-export { registerSukuResources } from "@code4mk/mcp-suku-server/mcp";
+} from "@code4mk-dev/mcp-suku-server";
+export { registerSukuResources } from "@code4mk-dev/mcp-suku-server/mcp";

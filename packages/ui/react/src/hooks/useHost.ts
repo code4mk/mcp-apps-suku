@@ -1,7 +1,7 @@
 import type {
   McpUiHostCapabilities,
   McpUiHostContext,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { useSuku } from "./useSuku.js";

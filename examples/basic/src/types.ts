@@ -1,4 +1,4 @@
-import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
 export interface Greeting {
   readonly message: string;
@@ -13,7 +13,7 @@ export interface Greeting {
  * and its result everywhere: `useToolInvocation()`, `useMcpTool()` and
  * every fixture. A fixture that drifts from this is a compile error.
  */
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     greet: {
       input: { name: string; formal?: boolean };

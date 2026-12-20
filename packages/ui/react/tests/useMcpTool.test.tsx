@@ -1,4 +1,4 @@
-import type { CallToolResult } from "@code4mk/mcp-suku-core";
+import type { CallToolResult } from "@code4mk-dev/mcp-suku-core";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";

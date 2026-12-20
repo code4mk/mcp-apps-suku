@@ -1,4 +1,4 @@
-# @code4mk/mcp-suku-react
+# @code4mk-dev/mcp-suku-react
 
 ## 1.0.0
 
@@ -19,7 +19,7 @@
   Includes a CLI (`suku dev`, `build`, `preview`, `entries`, `mock check`,
   `mock status`), a dev server with a preview route per tool, a dev
   inspector for scenarios, host context and call replay, and
-  `@code4mk/mcp-suku-server` for serving the output from any TypeScript MCP
+  `@code4mk-dev/mcp-suku-server` for serving the output from any TypeScript MCP
   server. A dependency-free Python equivalent ships with the multi-tool
   example and produces byte-identical documents.
 
@@ -30,4 +30,4 @@
 ### Patch Changes
 
 - Updated dependencies [acdf8a7]
-  - @code4mk/mcp-suku-core@1.0.0
+  - @code4mk-dev/mcp-suku-core@1.0.0

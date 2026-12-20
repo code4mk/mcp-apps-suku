@@ -1,4 +1,4 @@
-import { defineMocks } from "@code4mk/mcp-suku-mock";
+import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
 
 import "../types.js";
 import { INCIDENTS, METRICS, TEAM, overviewFor, revenueFor } from "./data.js";

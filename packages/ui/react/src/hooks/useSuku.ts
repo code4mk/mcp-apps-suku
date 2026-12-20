@@ -1,4 +1,4 @@
-import type { SukuRuntime } from "@code4mk/mcp-suku-core";
+import type { SukuRuntime } from "@code4mk-dev/mcp-suku-core";
 import { useContext } from "react";
 
 import { SukuContext, type SukuContextValue } from "../context.js";

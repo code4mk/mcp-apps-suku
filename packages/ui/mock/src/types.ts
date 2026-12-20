@@ -5,7 +5,7 @@ import type {
   SukuToolInput,
   SukuToolName,
   SukuToolOutput,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 
 /**
  * Simulated delay for one call.

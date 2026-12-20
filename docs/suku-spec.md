@@ -4,7 +4,7 @@
 **Project:** Suku
 **Organization:** code4mk
 **npm scope:** `@code4mk`
-**Package naming:** `@code4mk/mcp-suku-{package}`
+**Package naming:** `@code4mk-dev/mcp-suku-{package}`
 **Category:** React framework for MCP Apps
 **Language:** TypeScript
 **UI Framework:** React
@@ -13,7 +13,7 @@
 **Status:** Initial architecture and implementation specification
 
 > Changes from the original draft spec:
-> 1. The project and all packages are named **Suku** under the `@code4mk` npm scope, using the `@code4mk/mcp-suku-{name}` pattern.
+> 1. The project and all packages are named **Suku** under the `@code4mk` npm scope, using the `@code4mk-dev/mcp-suku-{name}` pattern.
 > 2. A first-class **mock layer** is in scope for the MVP, so a frontend developer or agent can design and build UI without a running MCP server and without real tool results.
 > 3. The mock layer is **optional and environment-toggled**: `SUKU_MOCK` in a `.env` file decides whether an MCP server is needed, with no change to application code or config. See 13.7.
 
@@ -106,7 +106,7 @@ The mock layer must never leak into production runtime behavior. It is a develop
 | Project name | Suku |
 | Repository | `mcp-apps-suku` |
 | npm scope | `@code4mk` |
-| Package pattern | `@code4mk/mcp-suku-{name}` |
+| Package pattern | `@code4mk-dev/mcp-suku-{name}` |
 | CLI binary | `suku` |
 | Config file | `suku.config.ts` |
 | Config helper | `defineSukuConfig` |
@@ -122,14 +122,14 @@ Unlike the previous spec, the namespace is **not** provisional. `@code4mk` is fi
 
 | Package | Purpose |
 | --- | --- |
-| `@code4mk/mcp-suku-core` | Framework-independent runtime |
-| `@code4mk/mcp-suku-react` | React provider, context, hooks |
-| `@code4mk/mcp-suku-vite` | Build system, config, CLI, dev server |
-| `@code4mk/mcp-suku-mock` | Mock transport, mock host, fixtures |
-| `@code4mk/mcp-suku-server` | Manifest reading, asset inlining, resource registration |
-| `@code4mk/mcp-suku-testing` | Test utilities (Phase 5, optional) |
+| `@code4mk-dev/mcp-suku-core` | Framework-independent runtime |
+| `@code4mk-dev/mcp-suku-react` | React provider, context, hooks |
+| `@code4mk-dev/mcp-suku-vite` | Build system, config, CLI, dev server |
+| `@code4mk-dev/mcp-suku-mock` | Mock transport, mock host, fixtures |
+| `@code4mk-dev/mcp-suku-server` | Manifest reading, asset inlining, resource registration |
+| `@code4mk-dev/mcp-suku-testing` | Test utilities (Phase 5, optional) |
 
-`@code4mk/mcp-suku-server` is a package rather than a snippet in an
+`@code4mk-dev/mcp-suku-server` is a package rather than a snippet in an
 example. Section 18.3 notes that every TypeScript consumer needs the
 inlining helper, and its `</script>` escaping is security-relevant:
 copying half of it from an example is exactly how that escaping gets
@@ -142,7 +142,7 @@ The Python equivalent stays a single dependency-free module in the
 example, as 18.2 describes. A cross-language test asserts both produce
 byte-identical documents for the same build.
 
-`@code4mk/mcp-suku-mock` is a separate package so it can be a `devDependency` and never reach a production bundle.
+`@code4mk-dev/mcp-suku-mock` is a separate package so it can be a `devDependency` and never reach a production bundle.
 
 ---
 
@@ -153,22 +153,22 @@ mcp-apps-suku/
 │
 ├── packages/
 │   ├── ui/
-│   │   ├── core/              → @code4mk/mcp-suku-core
+│   │   ├── core/              → @code4mk-dev/mcp-suku-core
 │   │   │   ├── src/
 │   │   │   ├── tests/
 │   │   │   └── package.json
 │   │   │
-│   │   ├── react/             → @code4mk/mcp-suku-react
+│   │   ├── react/             → @code4mk-dev/mcp-suku-react
 │   │   │   ├── src/
 │   │   │   ├── tests/
 │   │   │   └── package.json
 │   │   │
-│   │   └── mock/              → @code4mk/mcp-suku-mock
+│   │   └── mock/              → @code4mk-dev/mcp-suku-mock
 │   │       ├── src/
 │   │       ├── tests/
 │   │       └── package.json
 │   │
-│   └── vite/                  → @code4mk/mcp-suku-vite
+│   └── vite/                  → @code4mk-dev/mcp-suku-vite
 │       ├── src/
 │       ├── tests/
 │       └── package.json
@@ -199,7 +199,7 @@ mcp-apps-suku/
 
 ## 4.1 Package Responsibilities
 
-### `@code4mk/mcp-suku-core`
+### `@code4mk-dev/mcp-suku-core`
 
 Framework-independent runtime.
 
@@ -223,9 +223,9 @@ Dependencies:
 - `@modelcontextprotocol/ext-apps`
 - TypeScript
 
-Must not depend on React. Must not depend on `@code4mk/mcp-suku-mock`.
+Must not depend on React. Must not depend on `@code4mk-dev/mcp-suku-mock`.
 
-### `@code4mk/mcp-suku-react`
+### `@code4mk-dev/mcp-suku-react`
 
 React integration.
 
@@ -244,13 +244,13 @@ Responsibilities:
 
 Dependencies:
 
-- `@code4mk/mcp-suku-core`
+- `@code4mk-dev/mcp-suku-core`
 - React as a peer dependency.
 - React DOM as a peer dependency where required.
 
-Must not depend on `@code4mk/mcp-suku-mock`.
+Must not depend on `@code4mk-dev/mcp-suku-mock`.
 
-### `@code4mk/mcp-suku-mock`
+### `@code4mk-dev/mcp-suku-mock`
 
 Development-only mock layer. See section 13.
 
@@ -265,12 +265,12 @@ Responsibilities:
 
 Dependencies:
 
-- `@code4mk/mcp-suku-core`
+- `@code4mk-dev/mcp-suku-core`
 - React as an optional peer dependency (only for the inspector and provider helper).
 
 Must never be imported by production code paths in `core`, `react`, or `vite`.
 
-### `@code4mk/mcp-suku-vite`
+### `@code4mk-dev/mcp-suku-vite`
 
 Build system and Vite integration.
 
@@ -312,14 +312,14 @@ MCP SERVER ─────────────────┘
    |
 SUKU FRAMEWORK
    |
-   ├── @code4mk/mcp-suku-core
+   ├── @code4mk-dev/mcp-suku-core
    |        │
    |        ├── Bridge transport  (production)
    |        └── Mock transport    (development, from mcp-suku-mock)
    |
-   ├── @code4mk/mcp-suku-react
+   ├── @code4mk-dev/mcp-suku-react
    |
-   └── @code4mk/mcp-suku-vite
+   └── @code4mk-dev/mcp-suku-vite
           |
           ├── UI Entry A
           ├── UI Entry B
@@ -451,7 +451,7 @@ The resource URI is the identity of the UI application, not necessarily the iden
 # 7. Configuration API
 
 ```typescript
-import { defineSukuConfig } from "@code4mk/mcp-suku-vite";
+import { defineSukuConfig } from "@code4mk-dev/mcp-suku-vite";
 
 export default defineSukuConfig({
   app: {
@@ -548,7 +548,7 @@ The plugin generates its contents from the resolved mock settings:
 Requirements:
 
 - The module must be resolvable by type. Ship a `client.d.ts` consumers reference from `tsconfig.json`.
-- Importing `@code4mk/mcp-suku-mock` directly from a production entry is a **build error** naming this module as the fix. Silently stubbing it would turn a mistake into an undefined value at runtime, inside a host, where it is hardest to diagnose.
+- Importing `@code4mk-dev/mcp-suku-mock` directly from a production entry is a **build error** naming this module as the fix. Silently stubbing it would turn a mistake into an undefined value at runtime, inside a host, where it is hardest to diagnose.
 - A statically imported fixture module is a build error for the same reason.
 - Both are permitted in a mock build (§15.3).
 - **`createRuntime()` must take the same arguments on both branches: none.** The plugin generates the app's identity (`appInfo`) into the module from `name` and the entry id, rather than requiring it from the caller. An earlier draft had the production branch take it as an argument, which meant the call that rendered against mocks threw against a real host — the one failure this seam exists to prevent, moved to the latest possible moment. A caller may still pass an options object to override it; both branches accept one.
@@ -721,7 +721,7 @@ Strategy B, because it works on the broadest set of hosts without CSP configurat
 
 When mocking resolves to off — the normal case for `suku build`, see 13.7 — the plugin must:
 
-1. Resolve `@code4mk/mcp-suku-mock` to an empty module, or fail the build if it is reachable from a production entry.
+1. Resolve `@code4mk-dev/mcp-suku-mock` to an empty module, or fail the build if it is reachable from a production entry.
 2. Define `import.meta.env.SUKU_MOCK` as `false` so dead-code elimination removes mock branches.
 3. Exclude fixture modules from the module graph.
 4. Emit a build error, not a warning, if a fixture file is statically imported from a production entry.
@@ -939,7 +939,7 @@ So `useToolInvocation()` is not a re-wrapping of existing SDK ergonomics; it cov
 
 # 11. Suku Core Runtime
 
-Package: `@code4mk/mcp-suku-core`
+Package: `@code4mk-dev/mcp-suku-core`
 
 ## 11.1 Runtime Responsibilities
 
@@ -1055,7 +1055,7 @@ function createSukuRuntime(options?: {
 
 If no transport is supplied, the runtime constructs the official SDK bridge transport. This single seam is what makes server-free development possible without any mock-specific code inside the runtime.
 
-`@code4mk/mcp-suku-core` ships the interface and the bridge implementation only.
+`@code4mk-dev/mcp-suku-core` ships the interface and the bridge implementation only.
 
 ## 11.5 Runtime Constraints
 
@@ -1072,12 +1072,12 @@ If no transport is supplied, the runtime constructs the official SDK bridge tran
 
 # 12. React Integration
 
-Package: `@code4mk/mcp-suku-react`
+Package: `@code4mk-dev/mcp-suku-react`
 
 ## 12.1 Provider
 
 ```tsx
-import { SukuProvider } from "@code4mk/mcp-suku-react";
+import { SukuProvider } from "@code4mk-dev/mcp-suku-react";
 
 export function App() {
   return (
@@ -1207,7 +1207,7 @@ Access resource functionality supported by the official SDK.
 
 # 13. Mock Layer
 
-Package: `@code4mk/mcp-suku-mock`
+Package: `@code4mk-dev/mcp-suku-mock`
 
 This section is the main addition over `docs/spec.md`.
 
@@ -1241,7 +1241,7 @@ Tool schemas live on the server, often in another language. The project therefor
 // src/types/tools.ts
 import type { Project, Analytics } from "./domain";
 
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     get_projects: {
       input:  { status?: "active" | "archived" };
@@ -1268,7 +1268,7 @@ The map is hand-written for the MVP. Generating it from a server schema is a rea
 
 ```typescript
 // src/mocks/index.ts
-import { defineMocks } from "@code4mk/mcp-suku-mock";
+import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
 import "../types/tools";
 
 export default defineMocks({
@@ -1563,7 +1563,7 @@ This matters because the invocation is part of the fixture set. Without per-rout
 For tests, Storybook, and standalone React trees.
 
 ```typescript
-import { createMockRuntime, defineMocks } from "@code4mk/mcp-suku-mock";
+import { createMockRuntime, defineMocks } from "@code4mk-dev/mcp-suku-mock";
 
 const runtime = createMockRuntime({
   mocks: defineMocks({ /* ... */ }),
@@ -1573,7 +1573,7 @@ const runtime = createMockRuntime({
 ```
 
 ```tsx
-import { MockSukuProvider } from "@code4mk/mcp-suku-mock/react";
+import { MockSukuProvider } from "@code4mk-dev/mcp-suku-mock/react";
 
 <MockSukuProvider mocks={mocks} scenario="slow">
   <Dashboard />
@@ -1653,7 +1653,7 @@ Watching for changes...
 4. Mock results must pass the same result validation as real results.
 5. Fixture type parameters must come from the project's own types. The mock package must not define a shadow result schema.
 6. Setting `SUKU_MOCK=false`, or removing the `mock` config block, must require no application code changes and must leave a working app on the real bridge.
-7. The project must build and run with `@code4mk/mcp-suku-mock` not installed at all.
+7. The project must build and run with `@code4mk-dev/mcp-suku-mock` not installed at all.
 8. Only the documented `SUKU_*` keys reach the bundle. Other `.env` values must never be injected.
 9. A UI that works against mocks and breaks against a real server is a contract bug worth surfacing — so fixture validation must be strict by default.
 
@@ -1957,7 +1957,7 @@ Demonstrate:
 - Associating tools with resource URIs.
 - Structured content and text fallback.
 
-Ship the inlining helper as a package, `@code4mk/mcp-suku-server`, not as a snippet to copy. The example then demonstrates the package rather than restating it.
+Ship the inlining helper as a package, `@code4mk-dev/mcp-suku-server`, not as a snippet to copy. The example then demonstrates the package rather than restating it.
 
 ## 18.2 Python FastMCP
 
@@ -2172,7 +2172,7 @@ The MVP is complete when all of the following hold.
 24. **Production build output contains no mock code or fixture data, enforced by a test.**
 25. **`SUKU_MOCK` in a `.env` file turns mocking on or off with no code or config change.**
 26. **A project with no `mock` config and no mock package installed builds and runs normally.**
-27. **All published packages use the `@code4mk/mcp-suku-*` name pattern.**
+27. **All published packages use the `@code4mk-dev/mcp-suku-*` name pattern.**
 
 ---
 
@@ -2268,7 +2268,7 @@ The responsibility is a maintainable framework, not a demonstration application.
 14. Do not implement speculative features before the MVP.
 15. Do not silently change the public API.
 16. Keep the project buildable after each phase.
-17. Use `@code4mk/mcp-suku-*` naming everywhere. Never `@chp`, never `Soku`.
+17. Use `@code4mk-dev/mcp-suku-*` naming everywhere. Never `@chp`, never `Soku`.
 
 ## Initial Task
 

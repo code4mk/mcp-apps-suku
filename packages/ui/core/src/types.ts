@@ -24,7 +24,7 @@ export type {
  *
  * @example
  * ```ts
- * declare module "@code4mk/mcp-suku-core" {
+ * declare module "@code4mk-dev/mcp-suku-core" {
  *   interface SukuToolMap {
  *     get_projects: {
  *       input: { status?: "active" | "archived" };

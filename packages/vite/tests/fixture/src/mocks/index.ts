@@ -1,4 +1,4 @@
-import { defineMocks } from "@code4mk/mcp-suku-mock";
+import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
 
 export const FIXTURE_SECRET = "fixture-only-marker-do-not-ship";
 

@@ -6,7 +6,7 @@ import {
   type McpUiHostContext,
   type SukuRuntime,
   type Tool,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 import type { AppEventMap } from "@modelcontextprotocol/ext-apps";
 
 type Listener = (params: never) => void;

@@ -16,9 +16,9 @@ only way to know what to show is to ask **which tool opened it**.
 
 ```bash
 pnpm install
-pnpm --filter @code4mk/suku-example-shared-ui dev
-pnpm --filter @code4mk/suku-example-shared-ui build
-pnpm --filter @code4mk/suku-example-shared-ui server
+pnpm --filter @code4mk-dev/suku-example-shared-ui dev
+pnpm --filter @code4mk-dev/suku-example-shared-ui build
+pnpm --filter @code4mk-dev/suku-example-shared-ui server
 ```
 
 Scenarios: `updated`, `deleted`, `unknown`, `standalone`, `dark`, `slow`.

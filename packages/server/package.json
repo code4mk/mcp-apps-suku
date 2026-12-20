@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/mcp-suku-server",
+  "name": "@code4mk-dev/mcp-suku-server",
   "version": "1.0.0",
   "description": "Read a Suku manifest and serve its UI resources from any MCP server.",
   "keywords": [
@@ -61,7 +61,7 @@
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "typescript": "^5.7.2",
-    "@code4mk/mcp-suku-vite": "workspace:*",
+    "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "vite": "^6.0.0"
   }
 }

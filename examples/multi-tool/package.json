@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/suku-example-multi-tool",
+  "name": "@code4mk-dev/suku-example-multi-tool",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,15 +10,15 @@
     "server:python": "server-python/.venv/bin/python server-python/server.py"
   },
   "dependencies": {
-    "@code4mk/mcp-suku-core": "workspace:*",
-    "@code4mk/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-core": "workspace:*",
+    "@code4mk-dev/mcp-suku-react": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@code4mk/mcp-suku-mock": "workspace:*",
-    "@code4mk/mcp-suku-server": "workspace:*",
-    "@code4mk/mcp-suku-vite": "workspace:*",
+    "@code4mk-dev/mcp-suku-mock": "workspace:*",
+    "@code4mk-dev/mcp-suku-server": "workspace:*",
+    "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "@types/react": "^19.0.2",

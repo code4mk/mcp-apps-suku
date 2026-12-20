@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["node", "@code4mk/mcp-suku-vite/client"],
+    "types": ["node", "@code4mk-dev/mcp-suku-vite/client"],
     "allowImportingTsExtensions": false
   },
   "include": ["src/**/*", "tests/**/*", "suku.config.ts"]

@@ -4,7 +4,7 @@ import {
   type SukuToolInput,
   type SukuToolName,
   type SukuToolOutput,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useSuku } from "./useSuku.js";

@@ -14,9 +14,9 @@ get_team      → apps/team/
 
 ```bash
 pnpm install
-pnpm --filter @code4mk/suku-example-dashboard dev
-pnpm --filter @code4mk/suku-example-dashboard build
-pnpm --filter @code4mk/suku-example-dashboard server
+pnpm --filter @code4mk-dev/suku-example-dashboard dev
+pnpm --filter @code4mk-dev/suku-example-dashboard build
+pnpm --filter @code4mk-dev/suku-example-dashboard server
 ```
 
 Scenarios: `empty`, `large`, `loading`, `slow`, `failing`, `dark`,

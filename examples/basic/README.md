@@ -13,16 +13,16 @@ greet  →  apps/greeting/
 pnpm install
 
 # Develop against fixtures. No server required.
-pnpm --filter @code4mk/suku-example-basic dev
+pnpm --filter @code4mk-dev/suku-example-basic dev
 
 # Build, then validate the output.
-pnpm --filter @code4mk/suku-example-basic build
+pnpm --filter @code4mk-dev/suku-example-basic build
 
 # Serve the build as a host would see it.
-pnpm --filter @code4mk/suku-example-basic preview
+pnpm --filter @code4mk-dev/suku-example-basic preview
 
 # Run the MCP server over stdio.
-pnpm --filter @code4mk/suku-example-basic server
+pnpm --filter @code4mk-dev/suku-example-basic server
 ```
 
 `pnpm dev` prints a URL per entry. Append `?scenario=formal`, `?scenario=pending`,

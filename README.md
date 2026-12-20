@@ -51,15 +51,26 @@ The UI reads the result of the tool call that **opened** it. By the time
 a UI renders, the host has already run the tool — calling it again on
 mount is a redundant round trip, and the most common mistake.
 
+## Install
+
+```bash
+pnpm add @code4mk-dev/mcp-suku-react @code4mk-dev/mcp-suku-core
+pnpm add -D @code4mk-dev/mcp-suku-vite @code4mk-dev/mcp-suku-mock
+```
+
+Add `@code4mk-dev/mcp-suku-server` if you serve the UI from a TypeScript
+MCP server. The npm scope is `@code4mk-dev`; the repository is
+[code4mk/mcp-apps-suku](https://github.com/code4mk/mcp-apps-suku).
+
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `@code4mk/mcp-suku-core` | Framework-independent runtime and transport seam |
-| `@code4mk/mcp-suku-react` | Provider, context, hooks |
-| `@code4mk/mcp-suku-vite` | Build system, config, dev server, `suku` CLI |
-| `@code4mk/mcp-suku-mock` | Mock transport, fixtures, dev inspector (dev only) |
-| `@code4mk/mcp-suku-server` | Manifest reading and serve-time asset inlining |
+| `@code4mk-dev/mcp-suku-core` | Framework-independent runtime and transport seam |
+| `@code4mk-dev/mcp-suku-react` | Provider, context, hooks |
+| `@code4mk-dev/mcp-suku-vite` | Build system, config, dev server, `suku` CLI |
+| `@code4mk-dev/mcp-suku-mock` | Mock transport, fixtures, dev inspector (dev only) |
+| `@code4mk-dev/mcp-suku-server` | Manifest reading and serve-time asset inlining |
 
 ## Examples
 
@@ -74,7 +85,7 @@ Every example runs from a clean clone:
 
 ```bash
 pnpm install
-pnpm --filter @code4mk/suku-example-basic dev
+pnpm --filter @code4mk-dev/suku-example-basic dev
 ```
 
 ## The CLI

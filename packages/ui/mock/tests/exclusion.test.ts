@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = resolve(__dirname, "../../../..");
-const MOCK = "@code4mk/mcp-suku-mock";
+const MOCK = "@code4mk-dev/mcp-suku-mock";
 
 function filesUnder(dir: string): string[] {
   if (!existsSync(dir)) return [];

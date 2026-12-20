@@ -12,7 +12,7 @@ import {
   type SukuTransport,
   type SukuUnsubscribe,
   type Tool,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 
 import {
   buildHostContext,

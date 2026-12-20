@@ -98,7 +98,7 @@ describe("requirement 22 — no fixture data in production output", () => {
     const root = copyFixture();
     writeFileSync(
       join(root, "src/mocks/index.ts"),
-      `import { defineMocks } from "@code4mk/mcp-suku-mock";
+      `import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
        export default defineMocks({
          tools: { get_projects: { structuredContent: { marker: "FIXTURE_ONLY_MARKER_9z" } } },
        });
@@ -128,7 +128,7 @@ describe("criterion 24 — a project without the mock package", () => {
    * it to a path that does not exist makes any attempt to resolve it a
    * build error, so a passing build proves it was never needed.
    */
-  it("builds when @code4mk/mcp-suku-mock cannot be resolved at all", async () => {
+  it("builds when @code4mk-dev/mcp-suku-mock cannot be resolved at all", async () => {
     const root = copyFixture();
     const outDir = join(root, "dist");
 
@@ -142,7 +142,7 @@ describe("criterion 24 — a project without the mock package", () => {
         vite: {
           resolve: {
             alias: {
-              "@code4mk/mcp-suku-mock": join(root, "this-path-does-not-exist.js"),
+              "@code4mk-dev/mcp-suku-mock": join(root, "this-path-does-not-exist.js"),
             },
           },
         },
@@ -192,7 +192,7 @@ describe("the unresolvable-alias check is not vacuous", () => {
           vite: {
             resolve: {
               alias: {
-                "@code4mk/mcp-suku-mock": join(root, "this-path-does-not-exist.js"),
+                "@code4mk-dev/mcp-suku-mock": join(root, "this-path-does-not-exist.js"),
               },
             },
           },

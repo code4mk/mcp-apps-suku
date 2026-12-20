@@ -1,17 +1,17 @@
-# @code4mk/mcp-suku-vite
+# @code4mk-dev/mcp-suku-vite
 
 Build system, dev server and CLI for
 [Suku](https://github.com/code4mk/mcp-apps-suku).
 
 ```bash
-pnpm add -D @code4mk/mcp-suku-vite
+pnpm add -D @code4mk-dev/mcp-suku-vite
 ```
 
 ## Configure
 
 ```ts
 // suku.config.ts
-import { defineSukuConfig } from "@code4mk/mcp-suku-vite";
+import { defineSukuConfig } from "@code4mk-dev/mcp-suku-vite";
 import react from "@vitejs/plugin-react";
 
 export default defineSukuConfig({
@@ -65,7 +65,7 @@ production branch imports only the real bridge and never mentions the
 mock package. Add this to your `tsconfig.json`:
 
 ```json
-{ "compilerOptions": { "types": ["@code4mk/mcp-suku-vite/client"] } }
+{ "compilerOptions": { "types": ["@code4mk-dev/mcp-suku-vite/client"] } }
 ```
 
 ## Environment

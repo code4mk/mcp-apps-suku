@@ -42,7 +42,7 @@ export default tseslint.config(
             { name: "react", message: "mcp-suku-core must not depend on React." },
             { name: "react-dom", message: "mcp-suku-core must not depend on React." },
             {
-              name: "@code4mk/mcp-suku-mock",
+              name: "@code4mk-dev/mcp-suku-mock",
               message: "Production packages must not import the mock layer.",
             },
           ],
@@ -58,7 +58,7 @@ export default tseslint.config(
         {
           paths: [
             {
-              name: "@code4mk/mcp-suku-mock",
+              name: "@code4mk-dev/mcp-suku-mock",
               message: "Production packages must not import the mock layer.",
             },
           ],

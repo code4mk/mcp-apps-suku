@@ -48,7 +48,7 @@ jobs:
       # The cross-language test compares real build output, so the
       # example's UI must exist before it runs.
       - name: Build the example UI
-        run: pnpm --filter @code4mk/suku-example-multi-tool build
+        run: pnpm --filter @code4mk-dev/suku-example-multi-tool build
 
       # Re-run the cross-language test now that Python and the build are
       # both present, so the byte-for-byte equality is actually asserted.

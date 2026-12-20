@@ -1,4 +1,4 @@
-import { useHostContext } from "@code4mk/mcp-suku-react";
+import { useHostContext } from "@code4mk-dev/mcp-suku-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import "./ui.css";

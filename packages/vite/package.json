@@ -1,5 +1,5 @@
 {
-  "name": "@code4mk/mcp-suku-vite",
+  "name": "@code4mk-dev/mcp-suku-vite",
   "version": "1.0.0",
   "description": "Vite build system, dev server and CLI for MCP Apps.",
   "keywords": [
@@ -59,7 +59,7 @@
   "devDependencies": {
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
-    "@code4mk/mcp-suku-core": "workspace:*",
-    "@code4mk/mcp-suku-mock": "workspace:*"
+    "@code4mk-dev/mcp-suku-core": "workspace:*",
+    "@code4mk-dev/mcp-suku-mock": "workspace:*"
   }
 }

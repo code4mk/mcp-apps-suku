@@ -10,7 +10,7 @@ import {
   runtimeModule,
 } from "./virtual.js";
 
-const MOCK_PACKAGE = "@code4mk/mcp-suku-mock";
+const MOCK_PACKAGE = "@code4mk-dev/mcp-suku-mock";
 
 /** Only these reach the bundle. A .env file routinely holds API keys. */
 export const INJECTED_ENV_KEYS = [

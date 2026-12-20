@@ -1,9 +1,9 @@
-# @code4mk/mcp-suku-core
+# @code4mk-dev/mcp-suku-core
 
 Framework-independent runtime for [Suku](https://github.com/code4mk/mcp-apps-suku),
 a React and TypeScript framework for building MCP Apps.
 
-You usually do not install this directly — `@code4mk/mcp-suku-react`
+You usually do not install this directly — `@code4mk-dev/mcp-suku-react`
 depends on it. Install it on its own to build a Suku runtime for a
 framework other than React.
 
@@ -21,9 +21,9 @@ framework other than React.
 ## Typing your tools
 
 ```ts
-import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     get_projects: {
       input: { status?: "active" | "archived" };

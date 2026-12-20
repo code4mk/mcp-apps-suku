@@ -1,4 +1,4 @@
-import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
 import type { Analytics, Customer, Project, Ticket } from "./data.js";
 
@@ -9,7 +9,7 @@ import type { Analytics, Customer, Project, Ticket } from "./data.js";
  * error here, rather than a surprise the first time the UI runs against
  * the real server.
  */
-declare module "@code4mk/mcp-suku-core" {
+declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
     get_projects: {
       input: { status?: "active" | "paused" | "done" };

@@ -1,4 +1,4 @@
-import type { McpUiHostContext } from "@code4mk/mcp-suku-core";
+import type { McpUiHostContext } from "@code4mk-dev/mcp-suku-core";
 
 import type { MockRuntime } from "./runtime.js";
 import type { RecordedCall } from "./types.js";

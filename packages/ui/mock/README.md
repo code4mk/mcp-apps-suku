@@ -1,4 +1,4 @@
-# @code4mk/mcp-suku-mock
+# @code4mk-dev/mcp-suku-mock
 
 Mock transport, typed fixtures and the dev inspector for
 [Suku](https://github.com/code4mk/mcp-apps-suku).
@@ -9,13 +9,13 @@ package, so it cannot reach a bundle even as dead code, and a test
 asserts that.
 
 ```bash
-pnpm add -D @code4mk/mcp-suku-mock
+pnpm add -D @code4mk-dev/mcp-suku-mock
 ```
 
 ## Fixtures
 
 ```ts
-import { defineMocks } from "@code4mk/mcp-suku-mock";
+import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
 
 export default defineMocks({
   // The tool call that opened the UI, as a host would deliver it.
@@ -52,7 +52,7 @@ this is where it will be read.
 ## In tests and stories
 
 ```tsx
-import { MockSukuProvider } from "@code4mk/mcp-suku-mock/react";
+import { MockSukuProvider } from "@code4mk-dev/mcp-suku-mock/react";
 
 render(
   <MockSukuProvider mocks={mocks} scenario="empty" latency={0}>
@@ -63,7 +63,7 @@ render(
 
 ## The inspector
 
-`@code4mk/mcp-suku-mock/inspector` mounts a panel beside your UI in
+`@code4mk-dev/mcp-suku-mock/inspector` mounts a panel beside your UI in
 development: scenario switcher, call log with durations and replay, host
 context editor, latency slider, and a "fail the next call" toggle. The
 dev server mounts it for you.

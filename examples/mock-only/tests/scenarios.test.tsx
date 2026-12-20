@@ -1,4 +1,4 @@
-import { MockSukuProvider } from "@code4mk/mcp-suku-mock/react";
+import { MockSukuProvider } from "@code4mk-dev/mcp-suku-mock/react";
 import { render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";

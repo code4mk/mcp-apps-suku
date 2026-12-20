@@ -1,4 +1,4 @@
-import { MockSukuProvider } from "@code4mk/mcp-suku-mock/react";
+import { MockSukuProvider } from "@code4mk-dev/mcp-suku-mock/react";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { render, screen } from "@testing-library/react";

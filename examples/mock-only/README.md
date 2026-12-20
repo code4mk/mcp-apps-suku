@@ -17,7 +17,7 @@ your own project, read `src/mocks/index.ts`.
 
 ```bash
 pnpm install
-pnpm --filter @code4mk/suku-example-mock-only dev
+pnpm --filter @code4mk-dev/suku-example-mock-only dev
 ```
 
 Then open any entry and use the inspector in the corner: switch
@@ -26,10 +26,10 @@ fail.
 
 ```bash
 # What the fixtures cover, and what they miss.
-pnpm --filter @code4mk/suku-example-mock-only check
+pnpm --filter @code4mk-dev/suku-example-mock-only check
 
 # A static, shareable preview. Not a deployable app — see below.
-pnpm --filter @code4mk/suku-example-mock-only build
+pnpm --filter @code4mk-dev/suku-example-mock-only build
 ```
 
 ## Scenarios

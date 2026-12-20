@@ -44,7 +44,7 @@ export { INJECTED_ENV_KEYS, entryHtml, sukuPlugin, type SukuPluginOptions } from
 // CLI loads that config while it is itself still evaluating. Re-exporting
 // the CLI made the config's import re-enter a module whose top-level
 // await had not settled, which deadlocks: the process exits 13 with no
-// output. Import the CLI from "@code4mk/mcp-suku-vite/cli" instead.
+// output. Import the CLI from "@code4mk-dev/mcp-suku-vite/cli" instead.
 export {
   DEV_PREFIX,
   banner,

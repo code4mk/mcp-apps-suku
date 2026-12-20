@@ -7,18 +7,18 @@
   "updateInternalDependencies": "patch",
   "fixed": [
     [
-      "@code4mk/mcp-suku-core",
-      "@code4mk/mcp-suku-react",
-      "@code4mk/mcp-suku-mock",
-      "@code4mk/mcp-suku-vite",
-      "@code4mk/mcp-suku-server"
+      "@code4mk-dev/mcp-suku-core",
+      "@code4mk-dev/mcp-suku-react",
+      "@code4mk-dev/mcp-suku-mock",
+      "@code4mk-dev/mcp-suku-vite",
+      "@code4mk-dev/mcp-suku-server"
     ]
   ],
   "ignore": [
-    "@code4mk/suku-example-basic",
-    "@code4mk/suku-example-multi-tool",
-    "@code4mk/suku-example-shared-ui",
-    "@code4mk/suku-example-dashboard",
-    "@code4mk/suku-example-mock-only"
+    "@code4mk-dev/suku-example-basic",
+    "@code4mk-dev/suku-example-multi-tool",
+    "@code4mk-dev/suku-example-shared-ui",
+    "@code4mk-dev/suku-example-dashboard",
+    "@code4mk-dev/suku-example-mock-only"
   ]
 }

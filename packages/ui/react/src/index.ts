@@ -40,4 +40,4 @@ export type {
   SukuToolMap,
   SukuToolName,
   SukuToolOutput,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";

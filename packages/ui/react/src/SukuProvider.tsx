@@ -4,7 +4,7 @@ import {
   type Implementation,
   type SukuRuntime,
   type SukuRuntimeStatus,
-} from "@code4mk/mcp-suku-core";
+} from "@code4mk-dev/mcp-suku-core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { SukuContext, type SukuContextValue } from "./context.js";

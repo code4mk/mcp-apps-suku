@@ -33,7 +33,7 @@ The existing test covered only an *unprefixed* variable (`DATABASE_URL`), which 
 | 1 | Do not bypass the MCP Apps bridge | `BridgeTransport` goes through `App` only; no direct frame messaging anywhere | `packages/ui/mock/tests/security.test.ts` — no `postMessage` to the parent |
 | 2 | No arbitrary parent-window access | No `window.parent` access in any package | same |
 | 3 | No secrets in frontend builds | `envPrefix: "SUKU_PUBLIC_"`; `define` carries resolved literals, never raw environment | `packages/vite/tests/security.test.ts` (3 tests) |
-| 4 | No server-side credentials embedded | Server integration lives in `@code4mk/mcp-suku-server`, read at serve time; the build never sees it | `packages/server/tests/endtoend.test.ts` |
+| 4 | No server-side credentials embedded | Server integration lives in `@code4mk-dev/mcp-suku-server`, read at serve time; the build never sees it | `packages/server/tests/endtoend.test.ts` |
 | 5 | Preserve iframe sandbox assumptions | Suku adds no sandbox attributes and makes no assumption about the frame | — (nothing to enforce) |
 | 6 | Support CSP metadata | `resourceMeta()` emits `csp` | `packages/server/tests/manifest.test.ts` |
 | 7 | Declared connection domains | `resourceMeta({ connectDomains })` | same |

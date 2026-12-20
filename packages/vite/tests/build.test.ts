@@ -225,7 +225,7 @@ describe("manifest", () => {
 
 describe("mock and environment exclusion", () => {
   it("puts no mock code in production output", () => {
-    expect(allText(built.outDir)).not.toContain("@code4mk/mcp-suku-mock");
+    expect(allText(built.outDir)).not.toContain("@code4mk-dev/mcp-suku-mock");
   });
 
   it("puts no fixture data in any emitted file", () => {
@@ -297,7 +297,7 @@ describe("failure reporting", () => {
     }).catch((cause: unknown) => cause);
 
     expect(error).toBeInstanceOf(SukuBuildError);
-    expect((error as Error).message).toContain("@code4mk/mcp-suku-mock");
+    expect((error as Error).message).toContain("@code4mk-dev/mcp-suku-mock");
     // The message must name the fix, not just the problem.
     expect((error as Error).message).toContain("virtual:suku/runtime");
   }, 120_000);

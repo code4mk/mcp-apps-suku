@@ -1,4 +1,4 @@
-import { startDevServer, type DevServer } from "@code4mk/mcp-suku-vite";
+import { startDevServer, type DevServer } from "@code4mk-dev/mcp-suku-vite";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

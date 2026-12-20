@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { build as viteBuild } from "vite";
 
-import { buildSuku, type SukuConfig } from "@code4mk/mcp-suku-vite";
+import { buildSuku, type SukuConfig } from "@code4mk-dev/mcp-suku-vite";
 import { createServer, type Server } from "node:http";
 import {
   createReadStream,
@@ -129,8 +129,8 @@ export async function buildPlainVite(): Promise<string> {
 
   writeFileSync(
     join(root, "main.tsx"),
-    `import { createMockRuntime } from "@code4mk/mcp-suku-mock";
-import { SukuProvider, useMcpTool, useToolInvocation } from "@code4mk/mcp-suku-react";
+    `import { createMockRuntime } from "@code4mk-dev/mcp-suku-mock";
+import { SukuProvider, useMcpTool, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 
-import type { SukuRuntime } from "@code4mk/mcp-suku-core";
+import type { SukuRuntime } from "@code4mk-dev/mcp-suku-core";
 
 import { SukuProvider } from "../src/SukuProvider.js";
 import { useSuku } from "../src/hooks/useSuku.js";
