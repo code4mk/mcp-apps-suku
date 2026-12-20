@@ -1,6 +1,6 @@
 {
   "name": "@code4mk-dev/mcp-suku-server",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Read a Suku manifest and serve its UI resources from any MCP server.",
   "keywords": [
     "mcp",
