@@ -2,7 +2,7 @@ import { useHostContext, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import type { ReactNode } from "react";
 
 import type { Customer } from "../../data.js";
-import { Empty, Frame } from "../../shared/App.jsx";
+import { Empty, Frame, row } from "../../shared/App.jsx";
 
 /** Also shows reading host context, which every host provides differently. */
 export function Customers(): ReactNode {
@@ -17,7 +17,7 @@ export function Customers(): ReactNode {
     <Frame title="Customers" subtitle={host?.locale ?? undefined}>
       <ul>
         {customers.map((customer) => (
-          <li className="row" key={customer.id}>
+          <li className={row} key={customer.id}>
             <span>{customer.name}</span>
             <span>{customer.plan}</span>
           </li>

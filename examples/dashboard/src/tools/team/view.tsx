@@ -17,7 +17,7 @@ const COLUMNS: readonly Column<TeamMember>[] = [
   {
     key: "oncall",
     header: "On call",
-    render: (row) => (row.onCall ? <span className="oncall">on call</span> : "—"),
+    render: (row) => (row.onCall ? <span className="text-up text-xs">on call</span> : "—"),
   },
   {
     key: "incidents",

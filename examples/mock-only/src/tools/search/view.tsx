@@ -1,7 +1,7 @@
 import { useMcpTool, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import { useState, type ReactNode } from "react";
 
-import { Empty, Failed, Frame, Loading } from "../../shared/App.jsx";
+import { Empty, Failed, Frame, Loading, meta, preview, row } from "../../shared/App.jsx";
 import type { Message } from "../../types.js";
 
 /**
@@ -49,12 +49,12 @@ export function SearchView(): ReactNode {
       {shown && shown.messages.length > 0 ? (
         <ul>
           {shown.messages.map((message) => (
-            <li key={message.id} className="row">
+            <li key={message.id} className={row}>
               <span>
                 {message.from}
-                <span className="preview"> — {message.subject}</span>
+                <span className={preview}> — {message.subject}</span>
               </span>
-              <span className="meta">{message.receivedAt}</span>
+              <span className={meta}>{message.receivedAt}</span>
             </li>
           ))}
         </ul>

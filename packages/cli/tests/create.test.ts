@@ -1,6 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { createRequire } from "node:module";
+import { join, resolve, sep } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { SukuCliError } from "../src/errors.js";
@@ -253,6 +262,22 @@ describe("the templates match the examples", () => {
   });
 });
 
+/** The host style variables the MCP Apps SDK declares, read from its types. */
+function hostStyleVariables(): Set<string> {
+  // The package does not export package.json, so resolve an entry
+  // point it does export and walk up from there.
+  const require = createRequire(import.meta.url);
+  const entry = require.resolve("@modelcontextprotocol/ext-apps");
+  const root = entry.slice(0, entry.indexOf(`${sep}dist${sep}`));
+  const declaration = join(root, "dist", "src", "spec.types.d.ts");
+  const source = readFileSync(declaration, "utf8");
+
+  const union = /export type McpUiStyleVariableKey\s*=([^;]*);/.exec(source);
+  if (!union) throw new Error(`No McpUiStyleVariableKey in ${declaration}`);
+
+  return new Set([...union[1]!.matchAll(/"(--[\w-]+)"/g)].map((m) => m[1]!));
+}
+
 describe("a scaffolded project works", () => {
   /**
    * The test that matters.
@@ -264,6 +289,71 @@ describe("a scaffolded project works", () => {
    * and does not build is worse than no template, because the person
    * who finds out is a beginner with nothing to compare against.
    */
+  /**
+   * Tailwind must be told where the components are.
+   *
+   * Suku builds each entry with Vite's root inside `node_modules`, and
+   * Tailwind's automatic source detection skips `node_modules`. Without
+   * an `@source`, the build still succeeds and the stylesheet contains
+   * none of the classes the components use — a UI that is simply
+   * unstyled, with nothing failing to say so. That is exactly the kind
+   * of break a test has to catch, because a passing build will not.
+   */
+  it.each(listTemplates().map((t) => t.name))(
+    "the %s template points Tailwind at its sources",
+    (name) => {
+      const dir = join(scratch(), "app");
+      const result = createProject({ target: dir, template: name });
+
+      const sheets = result.files.filter((file) => file.endsWith(".css"));
+      expect(sheets.length, `${name} has no stylesheet`).toBeGreaterThan(0);
+
+      const entry = sheets
+        .map((file) => readFileSync(join(dir, file), "utf8"))
+        .find((css) => css.includes("@import \"tailwindcss\""));
+
+      expect(entry, `${name} imports no Tailwind stylesheet`).toBeDefined();
+      expect(entry).toMatch(/@source\s+"/);
+    },
+  );
+
+  /**
+   * A variable the stylesheet reads but never defines must come from
+   * the host — so it has to be a name the host actually sends.
+   *
+   * An earlier version of these stylesheets invented its own prefix,
+   * `--mcp-color-background`. Every one of those silently fell through
+   * to its hardcoded fallback: no host colour was ever used, nothing
+   * failed, and the only symptom was a UI that did not match its host.
+   * The names are checked here against the SDK's own declaration, so
+   * this breaks if the spec renames one.
+   */
+  it.each(listTemplates().map((t) => t.name))(
+    "the %s template reads only host variables that exist",
+    (name) => {
+      const dir = join(scratch(), "app");
+      const result = createProject({ target: dir, template: name });
+
+      const known = hostStyleVariables();
+      expect(known.size, "no host variables found in the SDK").toBeGreaterThan(20);
+
+      for (const file of result.files.filter((f) => f.endsWith(".css"))) {
+        const css = readFileSync(join(dir, file), "utf8");
+
+        const defined = new Set([...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]!));
+        const read = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]!));
+
+        for (const variable of read) {
+          if (defined.has(variable)) continue; // Our own.
+          expect(
+            known.has(variable),
+            `${file} reads ${variable}, which no host sends`,
+          ).toBe(true);
+        }
+      }
+    },
+  );
+
   it.each(["basic", "multi-tool"])("the %s template builds", async (name) => {
     const dir = join(scratch(), "built-app");
     createProject({ target: dir, template: name });
@@ -291,6 +381,15 @@ describe("a scaffolded project works", () => {
       expect(html).toContain('id="root"');
       // A production build must not carry the mock package.
       expect(html).not.toContain("mcp-suku-mock");
+
+      // Tailwind ran, and found the components rather than nothing.
+      const styles = join(dir, "dist", "apps", entry, "assets");
+      const sheet = readdirSync(styles).find((file) => file.endsWith(".css"));
+      expect(sheet, `${entry} built no stylesheet`).toBeDefined();
+
+      const css = readFileSync(join(styles, sheet!), "utf8");
+      expect(css).toContain("tailwindcss v4");
+      expect(css, "Tailwind emitted no utilities: it scanned nothing").toContain("text-muted");
     }
   }, 120_000);
 

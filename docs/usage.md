@@ -13,7 +13,6 @@ This page says what you type.
 - [What you are building](#what-you-are-building)
 - [Requirements](#requirements)
 - [Quick start: create a project](#quick-start-create-a-project)
-- [Or run an example in place](#or-run-an-example-in-place)
 - [A new project, step by step](#a-new-project-step-by-step)
 - [The invocation model](#the-invocation-model)
 - [Hooks](#hooks)
@@ -22,13 +21,14 @@ This page says what you type.
 - [The inspector](#the-inspector)
 - [The CLI](#the-cli)
 - [Building](#building)
-- [Serving from a TypeScript server](#serving-from-a-typescript-server)
-- [Serving from Python](#serving-from-python)
+- [Serving your app](#serving-your-app)
 - [Several tools](#several-tools)
 - [Testing your UI](#testing-your-ui)
 - [Configuration reference](#configuration-reference)
 - [Environment variables](#environment-variables)
+- [Styling with Tailwind](#styling-with-tailwind)
 - [Troubleshooting](#troubleshooting)
+- [Where to go next](#where-to-go-next)
 
 ---
 
@@ -59,7 +59,6 @@ case; calling a tool from the UI is for refreshes and user actions.
 - pnpm 10+ (npm and yarn work; the examples use pnpm)
 - A React 18 or 19 project
 
-For the Python server example additionally: Python 3.12 and `fastmcp`.
 
 ---
 
@@ -68,7 +67,13 @@ For the Python server example additionally: Python 3.12 and `fastmcp`.
 ```bash
 npm install -g @code4mk-dev/suku-cli
 
-suku create my-app
+suku create
+```
+
+`suku create` asks where the project should go and which template to
+use, then:
+
+```bash
 cd my-app
 pnpm install
 pnpm dev
@@ -90,7 +95,7 @@ npx suku create existing-dir --force          # write into a non-empty directory
 | --- | --- |
 | `basic` | One tool, one UI, a TypeScript MCP server. The default. |
 | `mock-only` | Four UIs, no server at all. Frontend work on day one. |
-| `multi-tool` | Four tools, four independent UIs, TypeScript and Python servers. |
+| `multi-tool` | Four tools, four independent UIs. |
 | `shared-ui` | Three tools sharing one UI resource. |
 | `dashboard` | Metrics, tables, filters, and every loading and error state. |
 
@@ -118,36 +123,6 @@ suku dev        # global CLI, delegating to your project
 pnpm dev        # your project's own script
 npx suku dev    # your project's own copy
 ```
-
-## Or run an example in place
-
-The alternative, if you would rather read than scaffold.
-
-```bash
-git clone https://github.com/code4mk/mcp-apps-suku
-cd mcp-apps-suku
-pnpm install
-pnpm build
-
-pnpm --filter @code4mk-dev/suku-example-basic dev
-```
-
-That starts a dev server with no MCP server and no host. Open the URL it
-prints; the UI renders from fixtures, and the inspector sits in the
-corner for switching scenarios.
-
-| Example | What it shows |
-| --- | --- |
-| [`basic`](../examples/basic) | One tool, one UI, a real stdio server. Start here. |
-| [`mock-only`](../examples/mock-only) | Four UIs, no server at all. The reference for fixture style. |
-| [`multi-tool`](../examples/multi-tool) | Four tools, four entries, TypeScript **and** Python servers. |
-| [`shared-ui`](../examples/shared-ui) | Three tools, one UI resource. |
-| [`dashboard`](../examples/dashboard) | Metrics, tables, filters, loading and error states. |
-
-Read `basic` first. It is deliberately the smallest complete thing: one
-tool, one view, one fixture file, one server, seven tests.
-
----
 
 ## A new project, step by step
 
@@ -361,37 +336,41 @@ see nothing.
 
 ## Hooks
 
-### Reading the invocation
+Full signatures, types and patterns are in the
+[`mcp-suku-react` reference](mcp-suku-react.md). The short version:
 
 | Hook | Returns |
 | --- | --- |
-| `useToolInvocation()` | The whole invocation, or `null` |
-| `useToolInput()` | Just the arguments |
+| `useToolInvocation()` | The whole invocation that opened this UI, or `null` |
+| `useToolInput()` | Just the arguments the tool was called with |
 | `useToolResult()` | Just the result |
+| `useMcpTool(name)` | `{ call, data, structured, loading, error, reset }` |
+| `useHostContext()` | Theme, locale, display mode, `toolInfo` |
+| `useHostCapabilities()` | What this host supports |
+| `useHasHostCapability(name)` | One capability, as a boolean |
+| `useSuku()` | `{ runtime, status, error }` |
 
-### Calling a tool
+`useAutoResize`, `useDocumentTheme`, `useHostFonts`,
+`useHostStyleVariables` and `useViewState` are re-exported straight from
+`@modelcontextprotocol/ext-apps/react`. The official package already
+solves host styling and resizing; Suku adds the invocation buffer and
+the swappable runtime, not parallel versions of what exists.
+
+### Reading the invocation, not re-calling
 
 ```tsx
-const { call, data, structured, loading, error, reset } = useMcpTool("refresh");
-
-<button onClick={() => void call({ since: "7d" })} disabled={loading}>
-  Refresh
-</button>
-
-{error && <p role="alert">{error.message}</p>}
-{structured && <List items={structured.items} />}
+const invocation = useToolInvocation();
+if (!invocation?.result) return <Skeleton />;
+return <List items={invocation.result.structuredContent?.items ?? []} />;
 ```
 
-- `call(args)` — invoke it; resolves with the raw MCP result or rejects
-- `data` — the latest raw result, `null` before the first call
-- `structured` — `data.structuredContent`, typed from your tool map
-- `loading`, `error`, `reset()`
+The host already ran the tool before opening your UI. Use `useMcpTool`
+for what the **user** asks for afterwards — a refresh, a filter, a save
+— not to populate the first render.
 
-### The host
+### Capabilities
 
 ```tsx
-const context = useHostContext();          // theme, locale, display mode
-const capabilities = useHostCapabilities();
 const canSetState = useHasHostCapability("viewState");
 ```
 
@@ -400,20 +379,15 @@ differ, and the mock defaults to a minimal capability set on purpose, so
 degradation paths show up during development rather than in a host you
 cannot debug.
 
-### Re-exported from the SDK
-
-`useAutoResize`, `useDocumentTheme`, `useHostFonts`,
-`useHostStyleVariables` and `useViewState` come straight from
-`@modelcontextprotocol/ext-apps/react`. The official package already
-solves host styling and resizing; Suku adds the invocation buffer and
-the swappable runtime, not parallel versions of what exists.
-
 ### Status
 
 ```tsx
 const { status, error, runtime } = useSuku();
-// status: "idle" | "connecting" | "ready" | "failed"
 ```
+
+`status` is one of `"uninitialized"`, `"initializing"`, `"connecting"`,
+`"ready"`, `"error"`, `"disposing"`, `"disposed"`. Branch on `"ready"`
+and `"error"`; treat everything else as not-yet.
 
 ---
 
@@ -577,7 +551,7 @@ SUKU_MOCK=false suku build
 
 ---
 
-## Serving from a TypeScript server
+## Serving your app
 
 ```ts
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
@@ -618,75 +592,6 @@ registerAppTool(
 
 A host that cannot render your UI shows the text. The model reads the
 text. A tool that returns only `structuredContent` is invisible to both.
-
----
-
-## Serving from Python
-
-`examples/multi-tool/server-python/suku_server.py` is a single
-dependency-free module that does what the TypeScript package does. Copy
-it into your project — it is meant to be vendored, not installed.
-
-```python
-from fastmcp import FastMCP
-from fastmcp.experimental.apps import AppConfig, ResourceCSP, UI_MIME_TYPE
-from fastmcp.tools.tool import ToolResult
-from mcp.types import TextContent
-
-from suku_server import document_for, load_manifest, resource_domains
-
-MANIFEST = load_manifest("./dist")
-mcp = FastMCP(MANIFEST.app)
-
-
-def _csp() -> ResourceCSP | None:
-    """Permit the asset origin, when the build serves assets over HTTP."""
-    domains = resource_domains(MANIFEST)
-    return ResourceCSP(resource_domains=domains) if domains else None
-
-
-def register_ui(entry_id: str) -> None:
-    entry = MANIFEST.entry(entry_id)
-
-    # A closure, not a default argument: FastMCP reads a parameter as a
-    # URI template placeholder and would reject a resource without one.
-    @mcp.resource(
-        entry.resource_uri,
-        name=entry_id,
-        mime_type=UI_MIME_TYPE,
-        app=AppConfig(csp=_csp(), prefers_border=True),
-    )
-    def read_ui() -> str:
-        # Built on read: assets are inlined when the host asks.
-        return document_for(MANIFEST, entry_id)
-
-
-for entry_id in sorted(MANIFEST.entries):
-    register_ui(entry_id)
-
-
-@mcp.tool(
-    name="greet",
-    description="Greet a person.",
-    app=AppConfig(
-        resource_uri=MANIFEST.entry("greeting").resource_uri,
-        visibility=["model", "app"],
-    ),
-)
-def greet(name: str, formal: bool = False) -> ToolResult:
-    message = f"Good afternoon, {name}." if formal else f"Hello, {name}."
-    # ToolResult carries text and structured content independently.
-    # Returning a plain dict serialises the whole thing into the text
-    # block, which is not a summary a model can use.
-    return ToolResult(
-        content=[TextContent(type="text", text=message)],
-        structured_content={"message": message, "formal": formal},
-    )
-```
-
-The two implementations produce **byte-identical** documents, asserted
-by a cross-language test that runs in CI. If you change one, change
-both.
 
 ---
 
@@ -825,6 +730,128 @@ anyone who can read the resource can read.
 
 ---
 
+## Styling with Tailwind
+
+Every template arrives with Tailwind CSS v4 set up. One stylesheet,
+imported by the entry, carries the whole configuration — v4 has no
+`tailwind.config.js`.
+
+```css
+@import "tailwindcss";
+@source "./";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-surface: var(--color-background-primary, #ffffff);
+  --color-ink: var(--color-text-primary, #1a1a1e);
+  /* … */
+}
+```
+
+Three parts of that are specific to MCP Apps, and each exists for a
+reason worth knowing.
+
+### `@source` is not optional
+
+Suku builds each entry with Vite's root set to a staging directory under
+`node_modules/.suku`, which is what lets every tool build in isolation.
+Tailwind's automatic source detection starts from that root and
+deliberately skips `node_modules` — so without `@source` it scans
+nothing.
+
+The failure is quiet. The build succeeds, the stylesheet is written, and
+it contains no utilities: your UI renders completely unstyled with no
+error anywhere. If that happens to you, this line is the first thing to
+check.
+
+### `dark:` follows the host, not the OS
+
+Tailwind's stock `dark:` variant watches `prefers-color-scheme`, which
+is the operating system's setting. An MCP App runs inside a host that
+has its own theme and announces it on the document element. The two
+disagree often enough to matter — a host set to dark while the OS is
+light would render your UI in light mode inside a dark panel.
+
+The `@custom-variant` line rebinds `dark:` to `[data-theme="dark"]`,
+which the shared `useHostTheme()` hook sets from `useHostContext()`.
+
+### Theme colours defer to the host
+
+Each colour reads a host style variable first and falls back to a value
+of its own:
+
+```css
+--color-surface: var(--color-background-primary, #ffffff);
+--color-ink:     var(--color-text-primary, #1a1a1e);
+--color-muted:   var(--color-text-secondary, #6a6a73);
+--color-line:    var(--color-border-primary, #e4e4e8);
+```
+
+Those names are fixed by the MCP Apps spec — `--color-background-*`,
+`--color-text-*`, `--color-border-*`, `--font-*`, `--border-radius-*`
+and `--shadow-*`. Inventing one does not fail: the variable is simply
+never set, the fallback is used, and the host's palette is quietly
+ignored. A test checks every variable the templates read against the
+SDK's own declaration for exactly that reason.
+
+They only arrive if something applies them, which is what
+`useHostStyles()` does — see below. Use the semantic names in your
+markup — `bg-surface`, `text-ink`, `text-muted`, `border-line` — rather
+than `bg-white`, and a UI works whether the host sends a palette or not.
+
+### `useHostStyles()` is what connects it
+
+```tsx
+import { useHostStyles } from "@code4mk-dev/mcp-suku-react";
+
+function View() {
+  useHostStyles();   // once, at the root of the entry
+  // …
+}
+```
+
+It reads the host context and does three things: sets `data-theme` from
+the host's theme, sets `color-scheme` to match so the browser themes
+scrollbars and `light-dark()` resolves correctly, and applies every
+variable in `hostContext.styles.variables` to the document element.
+
+Without it, none of the above happens: `dark:` never activates and no
+host colour is applied. Every template calls it in its root view.
+
+It reads the host context rather than the SDK's `App`, so it works on
+**both transports** — a fixture can supply `theme` and `styles`, which
+means you can see and test host theming with no host running:
+
+```ts
+export default defineMocks({
+  host: { theme: "dark" },
+  // …
+});
+```
+
+### Class names must appear whole in the source
+
+Tailwind generates a class only when it finds the complete name while
+scanning. A name assembled at runtime produces no styles:
+
+```tsx
+<span className={`badge-${severity}`} />        // generates nothing
+```
+
+Look them up instead, which is what the `dashboard` template does:
+
+```tsx
+const tone = { high: "text-down", medium: "text-[#b07d2b]", low: "text-muted" }[severity];
+```
+
+### Removing it
+
+Tailwind is a template default, not part of Suku. Delete the
+`@tailwindcss/vite` plugin from `suku.config.ts`, drop the two
+dependencies, and write whatever CSS you like. Nothing in the framework
+refers to it.
+
 ## Troubleshooting
 
 **`No suku.config.ts in <dir>`** — run the CLI from the project root, or
@@ -858,12 +885,23 @@ differ. Simulate it with a scenario: `{ host: { capabilities: {} } }`.
 
 ---
 
+### Everything renders unstyled
+
+Tailwind scanned no files. The stylesheet needs an `@source` pointing at
+your components — see [Styling with Tailwind](#styling-with-tailwind).
+The build does not fail, so nothing else will tell you.
+
+---
+
 ## Where to go next
 
-- [`examples/basic`](../examples/basic) — the smallest complete project
+- [`mcp-suku-react` reference](mcp-suku-react.md) — every hook, the types, and the
+  patterns that use them
 - [Technical specification](suku-spec.md) — the contract, in detail
 - [Known limitations](limitations.md) — **worth reading before you build
   on this**, particularly that none of it has yet run inside a shipping
   MCP host
 - [Security review](security-review.md) — the eighteen requirements,
   audited, with the two findings that came out of it
+- [Developer guide](development.md) — only if you are working on Suku
+  itself

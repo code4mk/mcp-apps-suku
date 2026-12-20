@@ -2,8 +2,9 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { createProject, listTemplates, nextSteps } from "./create.js";
+import { createProject, listTemplates, nextSteps, occupancy } from "./create.js";
 import { SukuCliError } from "./errors.js";
+import { confirm, isInteractive, PromptCancelled, select, text } from "./prompt.js";
 
 /** Commands this package answers itself, before a project exists. */
 const OWN = new Set(["create", "help", "version"]);
@@ -16,8 +17,10 @@ const BUILD_PACKAGE = "@code4mk-dev/mcp-suku-vite";
 const USAGE = `
 suku — build MCP Apps
 
-  suku create <dir> [--template <name>] [--name <pkg>] [--force]
+  suku create [dir] [--template <name>] [--name <pkg>] [--force]
   suku create --list
+
+Run "suku create" with no arguments and it asks.
 
   suku dev [--mock|--no-mock] [--scenario <name>] [--port <n>]
   suku build [--validate]
@@ -35,6 +38,7 @@ Flags:
   --list                List the templates create can use
   --force               Let create write into a non-empty directory
   --root <dir>          Project directory (default: the working directory)
+  --yes                 Take the defaults instead of asking
   --version             Print the CLI version
 `;
 
@@ -69,33 +73,76 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   return { command: positional[0] ?? "help", sub: positional[1], flags };
 }
 
-function createCommand(target: string | undefined, flags: ParsedArgs["flags"]): number {
-  if (flags["list"] === true || target === "list") {
-    const templates = listTemplates();
-    console.log("\nTemplates:\n");
-    const width = Math.max(...templates.map((entry) => entry.name.length));
-    for (const entry of templates) {
-      console.log(`  ${entry.name.padEnd(width)}  ${entry.summary}`);
+const DEFAULT_NAME = "my-suku-app";
+
+function listCommand(): number {
+  const templates = listTemplates();
+  console.log("\nTemplates:\n");
+  const width = Math.max(...templates.map((entry) => entry.name.length));
+  for (const entry of templates) {
+    console.log(`  ${entry.name.padEnd(width)}  ${entry.summary}`);
+  }
+  console.log("\n  suku create my-app --template <name>\n");
+  return 0;
+}
+
+/**
+ * `suku create` — scaffold a project, asking for what was not given.
+ *
+ * Flags always win, and nothing is asked that a flag already answered,
+ * so a scripted `suku create app --template basic` never blocks. When
+ * there is no terminal to answer — CI, a pipe — it does not ask at all;
+ * a prompt there is a process that hangs rather than one that fails.
+ */
+async function createCommand(
+  target: string | undefined,
+  flags: ParsedArgs["flags"],
+): Promise<number> {
+  if (flags["list"] === true || target === "list") return listCommand();
+
+  const templates = listTemplates();
+  const interactive = isInteractive() && flags["yes"] !== true;
+
+  let directory = target;
+  let template = typeof flags["template"] === "string" ? flags["template"] : undefined;
+  let force = flags["force"] === true;
+
+  if (directory === undefined || directory === "") {
+    if (!interactive) {
+      console.error(
+        "\nsuku create needs a directory.\n\n" +
+          "  suku create my-app\n" +
+          "  suku create my-app --template dashboard\n" +
+          "  suku create --list\n",
+      );
+      return 1;
     }
-    console.log("\n  suku create my-app --template <name>\n");
-    return 0;
+    directory = await text("Where should it go?", DEFAULT_NAME);
   }
 
-  if (target === undefined || target === "") {
-    console.error(
-      "\nsuku create needs a directory.\n\n" +
-        "  suku create my-app\n" +
-        "  suku create my-app --template dashboard\n" +
-        "  suku create --list\n",
+  if (template === undefined && interactive) {
+    template = await select(
+      "Which template?",
+      templates.map((entry) => ({ name: entry.name, summary: entry.summary })),
     );
-    return 1;
+  }
+
+  // Asking beats failing when somebody is there to answer: the error
+  // below exists for the case where nobody is.
+  if (!force && interactive && occupancy(resolve(directory)) > 0) {
+    console.log(`\n\u001b[33m!\u001b[0m ${directory} is not empty.`);
+    force = await confirm("Write into it anyway? Existing files stay.");
+    if (!force) {
+      console.log("\nNothing was written.\n");
+      return 1;
+    }
   }
 
   const result = createProject({
-    target,
-    template: typeof flags["template"] === "string" ? flags["template"] : undefined,
+    target: directory,
+    template,
     name: typeof flags["name"] === "string" ? flags["name"] : undefined,
-    force: flags["force"] === true,
+    force,
   });
 
   console.log(nextSteps(result, process.cwd()));
@@ -160,7 +207,7 @@ export async function run(argv: readonly string[]): Promise<number> {
   }
 
   try {
-    if (command === "create") return createCommand(sub, flags);
+    if (command === "create") return await createCommand(sub, flags);
 
     if (DELEGATED.has(command)) {
       const root = resolve(typeof flags["root"] === "string" ? flags["root"] : process.cwd());
@@ -170,6 +217,10 @@ export async function run(argv: readonly string[]): Promise<number> {
     console.error(`Unknown command "${command}".\n${USAGE}`);
     return 1;
   } catch (error) {
+    if (error instanceof PromptCancelled) {
+      console.log("\n\nCancelled.\n");
+      return 130; // The conventional exit code for Ctrl-C.
+    }
     if (error instanceof SukuCliError) {
       // Expected failures: the message is the whole point, so no stack.
       console.error(`\n${error.message}\n`);

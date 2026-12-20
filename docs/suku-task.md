@@ -435,14 +435,21 @@ this phase.
 - [x] Test: output has no external references
 - [x] Test: a bundle containing a `</script>` literal still loads
 
-### Python FastMCP example `[§18.2]`
+### Python FastMCP example `[§18.2]` — **built, then removed**
 
-- [x] **Verify FastMCP APIs against the installed version before writing** — do not invent signatures
-- [x] Read the Suku manifest
-- [x] Read generated HTML
-- [x] Register UI resources with the correct MIME type
-- [x] Associate tools with resource URIs
-- [x] Structured content and text fallback
+Built and passing (26 Python tests, byte-identical output asserted
+against the TypeScript server), then removed along with
+`crosslanguage.test.ts`: one reference server is the supported surface,
+and a second that nobody maintains decays into a worked example of an
+older manifest. §18.2 now states the properties any implementation must
+hold instead of shipping one.
+
+- [x] ~~Verify FastMCP APIs against the installed version before writing~~
+- [x] ~~Read the Suku manifest~~
+- [x] ~~Read generated HTML~~
+- [x] ~~Register UI resources with the correct MIME type~~
+- [x] ~~Associate tools with resource URIs~~
+- [x] ~~Structured content and text fallback~~
 
 ### Tests `[§16.5]`
 
@@ -578,7 +585,7 @@ component from fixtures and from the real server.
 - [x] Fixed: Vite plugin types are not nominally checkable across duplicate installs; `plugins` is now a passthrough
 - [x] Fixed: the CLI deadlocked as a real process (ESM re-entry during top-level await; exit 13, no output)
 - [x] Subprocess CLI tests — in-process tests cannot see that failure
-- [x] Python installed and run in CI; the cross-language test now fails loudly there instead of skipping
+- [x] ~~Python installed and run in CI~~ — removed with the Python example
 - [x] Bundle size measured and budgeted — `examples/dashboard/tests/size.test.ts`
 
 ### Host compatibility
@@ -620,7 +627,7 @@ component from fixtures and from the real server.
 - [x] 11. Host capabilities are detected safely — `useHost.test.tsx`; `mock-only` degrades without `viewState`
 - [x] 12. Generated HTML registers as an MCP resource — `endtoend.test.ts`, `basic/tests/lifecycle.test.ts`
 - [x] 13. TypeScript server example works — `multi-tool/tests/server.test.ts`, `basic`, `shared-ui`, `dashboard` — all over real stdio
-- [x] 14. FastMCP integration example works — 26 Python tests; `crosslanguage.test.ts` asserts byte-identical output
+- [x] 14. A server in another language can be written from the manifest alone — §18.2 states the properties; the Python implementation that proved it was removed after the first release
 - [x] 15. Text-only fallback supported — `lifecycle.test.ts` asserts the text block; every example tool returns one
 - [x] 16. Build output validated — `strategies.test.ts`, `build.test.ts`; `suku build --validate`
 - [x] 17. Security requirements documented and tested — `docs/security-review.md`, `vite/tests/security.test.ts`, `mock/tests/security.test.ts`

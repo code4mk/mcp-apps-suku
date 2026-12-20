@@ -1,17 +1,7 @@
-import { useHostContext } from "@code4mk-dev/mcp-suku-react";
-import { useEffect, type ReactNode } from "react";
+import { useHostStyles } from "@code4mk-dev/mcp-suku-react";
+import type { ReactNode } from "react";
 
 import "./app.css";
-
-/** Follow the host's theme, on the document element so the page follows too. */
-export function useHostTheme(): void {
-  const theme = useHostContext()?.theme ?? "light";
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    return () => document.documentElement.removeAttribute("data-theme");
-  }, [theme]);
-}
 
 export function Frame({
   title,
@@ -22,30 +12,44 @@ export function Frame({
   subtitle?: string | undefined;
   children: ReactNode;
 }): ReactNode {
-  useHostTheme();
+  useHostStyles();
 
   return (
-    <main className="frame">
+    <main className="p-4">
       <header>
-        <h1>{title}</h1>
-        {subtitle ? <p className="subtitle">{subtitle}</p> : null}
+        <h1 className="m-0 text-base font-semibold">{title}</h1>
+        {subtitle ? <p className="text-muted mt-0.5 mb-3 text-[13px]">{subtitle}</p> : null}
       </header>
       {children}
     </main>
   );
 }
 
+/**
+ * One line in a list: content on the left, meta on the right.
+ *
+ * A constant rather than a CSS class, so the utilities stay visible
+ * where they are used and Tailwind can see them when it scans.
+ */
+export const row = "border-line flex justify-between gap-3 border-b py-2";
+
+/** Secondary text inside a row. */
+export const meta = "text-muted text-xs font-normal whitespace-nowrap";
+
+/** The dimmer half of a two-part row label. */
+export const preview = "text-muted text-[13px] font-normal";
+
 export function Empty({ children }: { children: ReactNode }): ReactNode {
-  return <p className="empty">{children}</p>;
+  return <p className="text-muted">{children}</p>;
 }
 
 export function Loading(): ReactNode {
-  return <p className="loading">Loading…</p>;
+  return <p className="text-muted">Loading…</p>;
 }
 
 export function Failed({ error }: { error: Error }): ReactNode {
   return (
-    <p className="failed" role="alert">
+    <p className="text-danger" role="alert">
       {error.message}
     </p>
   );

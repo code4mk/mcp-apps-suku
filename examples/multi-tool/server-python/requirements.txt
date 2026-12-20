@@ -1,7 +1,0 @@
-# The Python reference integration.
-#
-# Pinned to the version the tests were written against: FastMCP's MCP
-# Apps surface (AppConfig, ResourceCSP, UI_MIME_TYPE) is young, and an
-# example that silently drifts is worse than one that fails loudly.
-fastmcp==4.2.10
-pytest==8.4.2

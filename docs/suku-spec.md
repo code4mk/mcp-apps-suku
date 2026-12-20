@@ -78,7 +78,7 @@ The mock layer must never leak into production runtime behavior. It is a develop
 - Shared component support.
 - Development preview.
 - Testing utilities.
-- TypeScript and Python server integration examples.
+- A TypeScript server integration example.
 - Documentation and examples.
 
 ## 2.2 Out of Scope for Initial MVP
@@ -138,9 +138,9 @@ console. Its base entry point imports no MCP SDK, so reading a manifest
 and building a document needs no server dependency; the registration
 helpers live on the `./mcp` subpath.
 
-The Python equivalent stays a single dependency-free module in the
-example, as 18.2 describes. A cross-language test asserts both produce
-byte-identical documents for the same build.
+The manifest is the contract, so a server in another language needs
+nothing from this package: 8.4 states the rules its documents must
+satisfy, and 18.2 the properties any implementation must hold.
 
 `@code4mk-dev/mcp-suku-mock` is a separate package so it can be a `devDependency` and never reach a production bundle.
 
@@ -1756,7 +1756,23 @@ the project's own copy through the bin that package also provides.
 
 Scaffolds a project from a template. `--template <name>` chooses one,
 `--name <pkg>` sets the package name when it differs from the directory,
-and `--force` permits a non-empty target.
+`--force` permits a non-empty target, and `--yes` takes every default.
+
+Run with anything missing and it asks: a text prompt for the directory,
+an arrow-key list for the template. Two rules make that safe to script
+around. A flag is never re-asked, so `suku create app --template basic`
+runs straight through. And nothing is asked unless both stdin and
+stdout are terminals — in CI or behind a pipe a missing argument fails
+with a message, because a prompt there does not fail, it hangs.
+
+Prompts are implemented in the package rather than taken from a
+dependency. A global CLI is installed by people who have not yet chosen
+to trust anything, and arrow-key selection is under a hundred lines of
+escape codes; that is cheaper than the supply chain. The keypress logic
+is a pure reducer so it can be tested without a terminal.
+
+Where a terminal exists, a non-empty target is a question rather than a
+refusal — the refusal remains for when nobody can answer it.
 
 Templates are **generated from the examples in §19**, by
 `scripts/build-templates.mjs`, and the generated output is committed so
@@ -1765,11 +1781,6 @@ built, typed and tested on every commit, and a hand-maintained copy
 would drift from one silently — the first person to notice being
 somebody whose scaffolded project does not compile. CI runs the
 generator with `--check` and fails on any difference.
-
-Templates carry no Python server: a scaffolded project gets one server,
-in the language its `package.json` already commits it to. The Python
-implementation stays in `examples/multi-tool`, where the cross-language
-parity test needs it.
 
 Every template offers the same commands — `dev`, `build`, `preview` —
 even where its example does not. `examples/multi-tool` builds through
@@ -1785,6 +1796,33 @@ The generator rewrites what is monorepo-specific and nothing else: the
 outside itself, the repository's own tests and their dependencies are
 dropped, and `.gitignore` ships as `gitignore` because npm strips a file
 of that name from a tarball — `suku create` renames it back.
+
+Templates ship with Tailwind CSS v4 configured. It is a template
+default, not a framework dependency: nothing in Suku imports it, and
+removing the plugin and its two packages leaves a working project.
+
+The configuration carries three deviations from Tailwind's defaults,
+each forced by how MCP Apps run. `@source` is mandatory, because 15.4
+builds each entry with Vite's root inside `node_modules/.suku` and
+Tailwind's source detection skips `node_modules` — without it the build
+succeeds and emits a stylesheet with no utilities in it, which presents
+as an unstyled UI and no error. The `dark:` variant is rebound to the
+`data-theme` attribute the host announces, since Tailwind's default
+follows the operating system and the two can disagree. And theme colours read host style variables with local fallbacks, so a
+UI matches a host that sends them without requiring one that does not.
+
+Those variables arrive only because each template's root view calls
+`useHostStyles()`, which applies `hostContext.styles.variables` to the
+document element along with the theme attribute and `color-scheme`. It
+reads the host context rather than the SDK's `App`, so it works on both
+transports and a fixture can exercise host theming with no host
+running — the `App` is deliberately not exposed by the runtime, which
+is the transport seam.
+
+The variable names are fixed by the MCP Apps spec. Using a name outside
+that set does not fail: the variable is never set, the fallback is used,
+and the host's palette is silently ignored — so the templates' names are
+checked against the SDK's own declaration by a test.
 
 It does not install dependencies or initialise a repository. Both decide
 something that belongs to the user: which package manager, which
@@ -2016,24 +2054,34 @@ Demonstrate:
 
 Ship the inlining helper as a package, `@code4mk-dev/mcp-suku-server`, not as a snippet to copy. The example then demonstrates the package rather than restating it.
 
-## 18.2 Python FastMCP
+## 18.2 Servers in other languages
 
-Demonstrate:
+Suku ships one reference server, in TypeScript. It is not privileged:
+everything a server needs is in `dist/suku-manifest.json`, and §9.1 ends
+at that file. An implementation in another language must:
 
-- Reading the Suku manifest.
-- Reading an entry's HTML and its listed assets.
-- Inlining assets at read time.
-- Registering UI resources.
-- Associating tools with resource URIs.
-- Serving the appropriate MCP resource MIME type.
-- Returning structured content.
-- Returning text fallback.
+- Read the manifest, and nothing else, to learn what exists.
+- Read an entry's HTML and the assets the manifest lists for it.
+- Inline those assets at read time, in the manifest's order — never an
+  order recovered by re-parsing the HTML.
+- Register UI resources, associate tools with resource URIs, and serve
+  the MIME type of §8.1.
+- Return structured content, and a text fallback.
 
-Verify exact FastMCP APIs against the installed supported version. Do not create a new Python MCP server framework.
+A Python implementation built on FastMCP shipped in
+`examples/multi-tool/server-python` through the first release, with a
+test asserting it produced byte-identical documents to the TypeScript
+one. Both were removed: one reference server is the supported surface,
+and a second that nobody is paid to maintain decays into a worked
+example of an older manifest.
+
+Anyone writing one should test it against the TypeScript server's output
+rather than against this prose. Prose is not a conformance suite, and
+§18.3 is the part that actually has to match.
 
 ## 18.3 Inlining Helper Requirements
 
-Both implementations must:
+Any implementation must:
 
 - Take a manifest and an entry id, and return one self-contained HTML string.
 - Use the manifest's asset order, not a re-parse of the HTML `[§9.1]`.
@@ -2167,7 +2215,6 @@ Deliverable: four independent per-tool application directories from one project,
 ## Phase 5 — Server Integration
 
 - Build TypeScript example.
-- Build Python FastMCP example.
 - Implement manifest consumption examples.
 - Register tools and resources.
 - Test tool-to-resource mapping, shared resources, text fallback.
@@ -2218,7 +2265,7 @@ The MVP is complete when all of the following hold.
 13. Host capabilities are detected safely.
 14. Generated output can be registered as an MCP resource.
 15. The TypeScript server example works.
-16. The FastMCP integration example works.
+16. A server in another language can be written from the manifest alone.
 17. Text-only fallback is supported.
 18. Build output is validated.
 19. Security requirements are documented and tested.

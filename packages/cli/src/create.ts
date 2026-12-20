@@ -101,6 +101,22 @@ function walk(dir: string, base: string = dir, found: string[] = []): string[] {
  * Writes nothing until every check has passed: a half-written project
  * in a directory the user already had files in is worse than a refusal.
  */
+/**
+ * How many entries already sit in a target directory.
+ *
+ * Zero for a path that does not exist yet, which is the common case.
+ * The CLI asks before writing into a directory that is not empty; this
+ * is what it asks about, so the question and the refusal cannot
+ * disagree about what "empty" means.
+ */
+export function occupancy(directory: string): number {
+  if (!existsSync(directory)) return 0;
+  if (!statSync(directory).isDirectory()) {
+    throw new SukuCliError(`${directory} exists and is not a directory.`);
+  }
+  return readdirSync(directory).length;
+}
+
 export function createProject(options: CreateOptions): CreateResult {
   const templates = listTemplates();
   const wanted = options.template ?? templates[0]?.name;
@@ -115,17 +131,12 @@ export function createProject(options: CreateOptions): CreateResult {
   const directory = resolve(cwd, options.target);
   const name = normalizeName(options.name ?? basename(directory));
 
-  if (existsSync(directory)) {
-    if (!statSync(directory).isDirectory()) {
-      throw new SukuCliError(`${directory} exists and is not a directory.`);
-    }
-    const existing = readdirSync(directory);
-    if (existing.length > 0 && options.force !== true) {
-      throw new SukuCliError(
-        `${directory} is not empty (${existing.length} entries). ` +
-          `Choose another directory, or pass --force to write into it anyway.`,
-      );
-    }
+  const occupied = occupancy(directory);
+  if (occupied > 0 && options.force !== true) {
+    throw new SukuCliError(
+      `${directory} is not empty (${occupied} entries). ` +
+        `Choose another directory, or pass --force to write into it anyway.`,
+    );
   }
 
   const source = join(templatesDir(), template.name);

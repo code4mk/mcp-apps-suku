@@ -45,7 +45,7 @@ The existing test covered only an *unprefixed* variable (`DATABASE_URL`), which 
 | 13 | No real data in fixtures | Stated in `defineMocks` JSDoc, §13.7 and §17.13 | — (a convention; see below) |
 | 14 | Mocking must not weaken a control | A fixture's capabilities are a value the app reads, never permission; strict mode still refuses an unfixtured tool | `packages/ui/mock/tests/security.test.ts` (3 tests) |
 | 15 | `assetBaseUrl` origin declared in CSP | `resourceMeta()` adds the origin to `resourceDomains`, and throws when it cannot be parsed | `packages/server/tests/manifest.test.ts` |
-| 16 | Escape inlined asset content | `escapeForScript` / `escapeForStyle`, in both the TypeScript and Python helpers | `packages/server/tests/inline.test.ts`, `crosslanguage.test.ts` |
+| 16 | Escape inlined asset content | `escapeForScript` / `escapeForStyle` | `packages/server/tests/inline.test.ts` |
 | 17 | SRI for remote assets | `applyIntegrity`, default on for Strategy A | `tests/browser/render.spec.ts` — accepted for untouched bytes, surfaced on a mismatch |
 | 18 | An origin's own CSP is not a control over the iframe | Documented in §8.4 with the three-control table; `resourceMeta` emits the resource CSP | `packages/server/tests/manifest.test.ts` |
 

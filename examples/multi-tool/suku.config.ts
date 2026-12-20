@@ -1,4 +1,5 @@
 import { defineSukuConfig } from "@code4mk-dev/mcp-suku-vite";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 
 export default defineSukuConfig({
@@ -15,6 +16,6 @@ export default defineSukuConfig({
   },
 
   vite: {
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
   },
 });

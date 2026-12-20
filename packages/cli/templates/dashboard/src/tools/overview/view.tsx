@@ -1,17 +1,7 @@
 import { useMcpTool, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import { useMemo, type ReactNode } from "react";
 
-import {
-  DataTable,
-  Failed,
-  FilterGroup,
-  Frame,
-  Loading,
-  MetricCard,
-  SearchBox,
-  useFilters,
-  type Column,
-} from "../../shared/ui.jsx";
+import { Badge, DataTable, Failed, FilterGroup, Frame, Loading, MetricCard, SearchBox, type Column, useFilters } from "../../shared/ui.jsx";
 import type { Incident, Metric } from "../../types.js";
 
 type Status = "all" | "open" | "mitigated" | "closed";
@@ -21,7 +11,7 @@ const COLUMNS: readonly Column<Incident>[] = [
   {
     key: "severity",
     header: "Severity",
-    render: (row) => <span className={`badge ${row.severity}`}>{row.severity}</span>,
+    render: (row) => <Badge severity={row.severity} />,
   },
   { key: "status", header: "Status", render: (row) => row.status },
   { key: "owner", header: "Owner", render: (row) => row.owner },
@@ -76,7 +66,7 @@ export function OverviewView(): ReactNode {
             <button
               key={window}
               type="button"
-              className="ghost"
+              className="border-line text-ink mt-0 cursor-pointer rounded border bg-transparent px-2.5 py-[5px]"
               disabled={loading || window === shown.window}
               onClick={() => void call({ window }).catch(() => undefined)}
             >
@@ -88,7 +78,7 @@ export function OverviewView(): ReactNode {
     >
       {error ? <Failed error={error} /> : null}
 
-      <div className="metrics">
+      <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2.5">
         {shown.metrics.map((metric) => (
           <MetricCard key={metric.label} {...metric} />
         ))}

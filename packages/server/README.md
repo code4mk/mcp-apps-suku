@@ -43,12 +43,18 @@ or a blob URL, where a relative path has no base to resolve against.
 `registerSukuResources` does this for you. Three separate controls must
 all be satisfied; see §8.4 of the spec.
 
-## The Python equivalent
+## Serving from another language
 
-`examples/multi-tool/server-python/suku_server.py` is a single
-dependency-free module that does the same thing. The two produce
-**byte-identical** documents, asserted by a cross-language test. If you
-change one, change both.
+Nothing here is privileged. A server reads `dist/suku-manifest.json`,
+which names every entry, its document, and the assets it needs; it never
+scans a directory or parses HTML to find that out. Any language that can
+read JSON and serve a string can host a Suku build, and §8.4 of the spec
+states the rules a document must satisfy.
+
+A Python implementation lived in `examples/multi-tool/server-python`
+until it was removed, along with the test asserting the two produced
+byte-identical documents. If you write a server in another language,
+test it against this one's output rather than against the prose.
 
 ## Licence
 

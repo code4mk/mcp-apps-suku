@@ -1,16 +1,112 @@
-:root { --bg: #fff; --fg: #1a1a1e; --muted: #6a6a73; --line: #e4e4e8; }
-:root[data-theme="dark"] { --bg: #16161a; --fg: #ececf0; --muted: #8a8a93; --line: #2c2c33; }
+@import "tailwindcss";
 
-body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
-.frame { padding: 16px; }
-header { display: flex; align-items: center; gap: 8px; }
-h1 { font-size: 16px; margin: 0 0 10px; }
-.badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); margin-bottom: 10px; }
-.badge.updated { color: #2d7a3f; border-color: #2d7a3f55; }
-.badge.deleted { color: #c03030; border-color: #c0303055; }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
-dt { color: var(--muted); }
-dd { margin: 0; }
-.changed, .deleted { color: var(--muted); margin: 0 0 10px; }
-.failed { color: #c03030; }
-code { font-size: 12px; }
+/*
+ * Tell Tailwind where the components are. This is not optional.
+ *
+ * Suku builds each entry with Vite's root set to a staging directory
+ * under `node_modules/.suku`, so every tool gets its own self-contained
+ * build. Tailwind's automatic source detection starts from that root
+ * and deliberately skips `node_modules` — so without this line it scans
+ * nothing and ships a stylesheet containing none of the classes the
+ * components use. The build still succeeds; the UI is simply unstyled.
+ *
+ * The path is relative to this file, which lives in the real source
+ * tree, so it does not care where the build runs.
+ */
+@source "../";
+
+/*
+ * Dark mode follows the host, not the operating system.
+ *
+ * Tailwind's default `dark:` variant watches `prefers-color-scheme`.
+ * An MCP App renders inside a host that has its own theme and announces
+ * it on the document element, so the two can disagree — and a UI that
+ * follows the OS looks wrong in a host the user set the other way.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Host colours where offered, sensible values where not.
+ *
+ * `useHostStyles()` applies whatever the host sends as custom
+ * properties on the document element; these are the names the MCP Apps
+ * spec defines for them. Where a host sends them the UI matches it
+ * without being asked, and where it does not, each fallback stands on
+ * its own.
+ *
+ * Use the semantic names below — bg-surface, text-ink, text-muted,
+ * border-line — rather than bg-white and friends, and both cases work.
+ */
+@theme {
+  --color-surface: var(--color-background-primary, #ffffff);
+  --color-ink: var(--color-text-primary, #1a1a1e);
+  --color-muted: var(--color-text-secondary, #6a6a73);
+  --color-line: var(--color-border-primary, #e4e4e8);
+  --color-accent: var(--color-text-info, #2d6cdf);
+  --color-danger: #c03030;
+}
+
+:root[data-theme="dark"] {
+  --color-surface: var(--color-background-primary, #16161a);
+  --color-ink: var(--color-text-primary, #ececf0);
+  --color-muted: var(--color-text-secondary, #8a8a93);
+  --color-line: var(--color-border-primary, #2c2c33);
+  --color-accent: var(--color-text-info, #6ea8fe);
+  --color-danger: #ff8a8a;
+}
+
+body {
+  @apply bg-surface text-ink m-0 font-sans text-sm leading-normal;
+}
+
+/*
+ * Element defaults, so markup looks right before it is decorated.
+ *
+ * Tailwind's preflight strips these to nothing. Putting them back in
+ * the base layer — rather than repeating the same six utilities on
+ * every input in the project — is what `@layer base` is for, and it
+ * means a form added tomorrow is styled without being touched.
+ */
+@layer base {
+  dl {
+    @apply m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1;
+  }
+
+  dt {
+    @apply text-muted;
+  }
+
+  dd {
+    @apply m-0;
+  }
+
+  code {
+    @apply text-xs;
+  }
+
+  ul {
+    @apply m-0 list-none p-0;
+  }
+
+  label {
+    @apply text-muted mt-2.5 block text-xs;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply border-line bg-surface text-ink w-full rounded border p-1.5 font-[inherit];
+  }
+
+  textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  button {
+    @apply bg-accent mt-3 cursor-pointer rounded border-0 px-3 py-1.5 font-[inherit] text-white;
+  }
+
+  button:disabled {
+    @apply cursor-default opacity-50;
+  }
+}

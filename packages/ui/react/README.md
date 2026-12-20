@@ -59,6 +59,12 @@ bridge in a build.
 The provider disposes only a runtime it created. Pass a `runtime` you
 own and it is left alone.
 
+## Full reference
+
+Every hook with its signature, the `SukuToolMap` typing, and the
+patterns that use them:
+[docs/mcp-suku-react.md](https://github.com/code4mk/mcp-apps-suku/blob/main/docs/mcp-suku-react.md).
+
 ## Licence
 
 MIT © code4mk

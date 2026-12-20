@@ -1,13 +1,12 @@
 # multi-tool example
 
-A complete MCP App: four tools, four independently built UIs, and two
-reference servers that serve the same build output.
+A complete MCP App: four tools, four independently built UIs, and a
+reference server that serves the build output.
 
 ```text
 src/tools/{projects,analytics,tickets,customers}/   one UI per tool
 src/mocks/index.ts                                  fixtures for development
 server/                                             TypeScript MCP server
-server-python/                                      FastMCP server
 ```
 
 ## Build
@@ -25,20 +24,12 @@ point, and it costs duplicated bytes for the shared components.
 
 ```bash
 pnpm server          # TypeScript, over stdio
-pnpm server:python   # FastMCP, over stdio
 ```
 
-Both read `dist/suku-manifest.json` and nothing else: the manifest says
+It reads `dist/suku-manifest.json` and nothing else: the manifest says
 which entries exist, where their documents are, and which assets each
-one needs. Neither scans directories or parses HTML to find out.
-
-The Python server needs its virtual environment:
-
-```bash
-cd server-python
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python fastmcp pytest
-```
+one needs. It never scans directories or parses HTML to find out — which
+is what makes the manifest implementable in any language.
 
 ## What to look at
 
@@ -69,7 +60,6 @@ refreshes it and the model has no reason to call it.
 
 ```bash
 pnpm vitest run examples                 # servers and parity, from the repo root
-cd server-python && .venv/bin/python -m pytest   # the Python helper
 ```
 
 `tests/parity.test.tsx` renders the same component twice — once from

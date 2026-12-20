@@ -1,4 +1,4 @@
-import { useToolInvocation } from "@code4mk-dev/mcp-suku-react";
+import { useHostStyles, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import type { ReactNode } from "react";
 
 import type { Project } from "../types.js";
@@ -36,7 +36,7 @@ export function ProjectAdminView(): ReactNode {
       // without a branch here. Say so rather than render nothing.
       return (
         <Shell title="Project admin">
-          <p className="failed" role="alert">
+          <p className="text-danger" role="alert">
             This UI does not know how to render “{invocation.toolName}”.
           </p>
         </Shell>
@@ -74,7 +74,7 @@ function Updated({ invocation }: { invocation: Invocation }): ReactNode {
 
   return (
     <Shell title={data.project.name} badge="Updated">
-      <p className="changed">
+      <p className="text-muted mt-0 mb-2.5">
         {data.changed.length === 0
           ? "Nothing changed."
           : `Changed ${data.changed.join(", ")}.`}
@@ -95,10 +95,31 @@ function Deleted({ invocation }: { invocation: Invocation }): ReactNode {
 
   return (
     <Shell title="Deleted" badge="Deleted">
-      <p className="deleted">
+      <p className="text-muted mt-0 mb-2.5">
         Project <code>{data.projectId}</code> was deleted.
       </p>
     </Shell>
+  );
+}
+
+/**
+ * A state pill: Viewing, Updated, Deleted.
+ *
+ * The tone is looked up rather than interpolated into the class name.
+ * Tailwind generates a class only when it finds the whole name in the
+ * source, so `badge-${label}` would produce no styles at all.
+ */
+function Badge({ label }: { label: string }): ReactNode {
+  const tone =
+    {
+      updated: "text-[#2d7a3f] border-[#2d7a3f55]",
+      deleted: "text-[#c03030] border-[#c0303055]",
+    }[label.toLowerCase()] ?? "text-muted border-line";
+
+  return (
+    <span className={`mb-2.5 rounded-full border px-1.5 py-px text-[11px] ${tone}`}>
+      {label}
+    </span>
   );
 }
 
@@ -111,11 +132,13 @@ function Shell({
   badge?: string;
   children: ReactNode;
 }): ReactNode {
+  useHostStyles();
+
   return (
-    <main className="frame">
-      <header>
-        <h1>{title}</h1>
-        {badge ? <span className={`badge ${badge.toLowerCase()}`}>{badge}</span> : null}
+    <main className="p-4">
+      <header className="flex items-center gap-2">
+        <h1 className="mt-0 mb-2.5 text-base">{title}</h1>
+        {badge ? <Badge label={badge} /> : null}
       </header>
       {children}
     </main>

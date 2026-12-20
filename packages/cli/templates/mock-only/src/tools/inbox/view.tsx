@@ -1,7 +1,7 @@
 import { useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import type { ReactNode } from "react";
 
-import { Empty, Frame, Loading } from "../../shared/App.jsx";
+import { Empty, Frame, Loading, meta, preview, row } from "../../shared/App.jsx";
 import type { Message } from "../../types.js";
 
 export function InboxView(): ReactNode {
@@ -22,12 +22,12 @@ export function InboxView(): ReactNode {
       ) : (
         <ul>
           {data.messages.map((message) => (
-            <li key={message.id} className={message.unread ? "row unread" : "row"}>
+            <li key={message.id} className={message.unread ? `${row} font-semibold` : row}>
               <span>
                 {message.from}
-                <span className="preview"> — {message.subject}</span>
+                <span className={preview}> — {message.subject}</span>
               </span>
-              <span className="meta">{message.receivedAt}</span>
+              <span className={meta}>{message.receivedAt}</span>
             </li>
           ))}
         </ul>

@@ -2,7 +2,7 @@ import { useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import type { ReactNode } from "react";
 
 import type { Ticket } from "../../data.js";
-import { Empty, Frame } from "../../shared/App.jsx";
+import { Empty, Frame, row } from "../../shared/App.jsx";
 
 export function Tickets(): ReactNode {
   const invocation = useToolInvocation();
@@ -15,7 +15,7 @@ export function Tickets(): ReactNode {
     <Frame title="Tickets" subtitle={`${tickets.length} open`}>
       <ul>
         {tickets.map((ticket) => (
-          <li className="row" key={ticket.id}>
+          <li className={row} key={ticket.id}>
             <span>{ticket.title}</span>
             <span>{ticket.priority}</span>
           </li>
