@@ -110,8 +110,8 @@ describe.skipIf(!BUILT)("TypeScript server", () => {
     });
     const { projects } = result.structuredContent as { projects: Array<{ status: string }> };
 
-    expect(projects).toHaveLength(1);
-    expect(projects[0]?.status).toBe("active");
+    expect(projects).toHaveLength(4);
+    expect(projects.every((project) => project.status === "active")).toBe(true);
   });
 
   it("serves a self-contained document for every entry", async () => {

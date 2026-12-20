@@ -1,4 +1,4 @@
-import { mount } from "../../shared/mount.jsx";
+import { mount } from "@/shared/mount.jsx";
 
 import { Projects } from "./view.jsx";
 

@@ -27,6 +27,8 @@ This page says what you type.
 - [Configuration reference](#configuration-reference)
 - [Environment variables](#environment-variables)
 - [Styling with Tailwind](#styling-with-tailwind)
+- [Fonts, images and media](#fonts-images-and-media)
+- [Asking the host for permissions](#asking-the-host-for-permissions)
 - [Troubleshooting](#troubleshooting)
 - [Where to go next](#where-to-go-next)
 
@@ -154,6 +156,48 @@ export default defineSukuConfig({
 entries are discovered under `src/tools`, fixtures at `src/mocks`, and
 mocking is on in development only.
 
+#### The `@` alias
+
+Every template ships one, and it is worth keeping. Tools sit three
+directories deep, so without it the shared components are reached by
+counting dots — `../../components/Card.jsx` — which breaks the moment a file
+moves and reads the same whether it is right or wrong.
+
+```ts
+// suku.config.ts
+import { fileURLToPath } from "node:url";
+
+export default defineSukuConfig({
+  name: "my-app",
+  vite: {
+    plugins: [react()],
+    resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  },
+});
+```
+
+```json
+// tsconfig.json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+Both halves are needed: Vite resolves the import at build time, and
+TypeScript resolves it for the editor and `tsc`. With one but not the
+other, either the build fails or the red squiggles are wrong.
+
+**The alias must be an absolute path.** Suku builds each entry with
+Vite's root set to a staging directory under `node_modules/.suku`, so
+`"@": "./src"` would be resolved against that directory and point at
+nothing. `fileURLToPath(new URL("./src", import.meta.url))` is resolved
+against the config file itself, which is where `src` actually is. This
+is the same trap as Tailwind's `@source`, for the same reason — see
+[Styling with Tailwind](#styling-with-tailwind).
+
 ### 3. Tell TypeScript about the virtual module
 
 ```json
@@ -174,6 +218,13 @@ the entry id and the resource URI.
 
 ```text
 src/
+  app.css            # the stylesheet, imported by the page shell
+  components/        # one component per file
+    index.ts         # the barrel: `import { Card } from "@/components"`
+    Card.tsx
+    Frame.tsx
+  lib/               # helpers that are not components
+    format.ts
   tools/
     greeting/
       index.tsx      # the entry point
@@ -182,6 +233,20 @@ src/
     index.ts         # fixtures
   types.ts           # the tool contract
 ```
+
+Only `src/tools` is a convention Suku enforces — it is where entries are
+discovered, and `entriesDir` moves it. The rest is ordinary project
+layout, and the templates ship it because a `view.tsx` that holds every
+component it renders stops being readable at about the third one.
+
+Two things about `components/index.ts` are deliberate. It **re-exports
+and nothing else**: the stylesheet is imported by the shell component
+every screen renders inside, not by the barrel, because a side effect
+in a barrel defeats tree-shaking for everything behind it. (Measured on
+the dashboard example: splitting a 433-line kit into fifteen files
+behind a barrel changed each entry's bundle by **zero bytes**.) And it
+is a convenience, not a requirement — `import { Card } from
+"@/components/Card.jsx"` works and is better when you want one thing.
 
 ### 5. The entry point
 
@@ -549,6 +614,59 @@ To build against the real bridge:
 SUKU_MOCK=false suku build
 ```
 
+### Choosing where the build lands
+
+`build.outDir` decides, and it is resolved **against the project root**,
+not the directory you run the command from. It defaults to `dist`.
+
+```ts
+export default defineSukuConfig({
+  name: "my-app",
+  build: { outDir: "dist" },
+});
+```
+
+A relative path may climb out of the project, which is what you want
+when the server and the UI are separate packages:
+
+```text
+kamal-mcp/
+├── mcp-server/
+│   └── ui/          <- the build lands here
+└── mcp-apps/        <- the Suku project
+```
+
+```ts
+// mcp-apps/suku.config.ts
+export default defineSukuConfig({
+  name: "my-app",
+  build: { outDir: "../mcp-server/ui" },
+});
+```
+
+The server then loads the manifest from that directory:
+
+```ts
+import { fileURLToPath } from "node:url";
+
+const loaded = loadManifest(fileURLToPath(new URL("./ui", import.meta.url)));
+```
+
+A bare relative path like `loadManifest("./ui")` is resolved against the
+**working directory**, so it breaks the moment the server is started
+from somewhere else. Resolving from `import.meta.url` ties it to the
+file instead.
+
+Two things worth knowing about a shared directory. The build empties
+each **entry's own** folder (`ui/apps/<tool>`) rather than the whole of
+`outDir`, so a `ui/` that also holds hand-written files keeps them. And
+the manifest is written to the root of `outDir` as `suku-manifest.json`,
+so pointing two projects at one directory makes the second overwrite the
+first's manifest — give them a folder each.
+
+An absolute path works too, though it is rarely what you want in a
+config other people check out.
+
 ---
 
 ## Serving your app
@@ -729,6 +847,119 @@ so a `SUKU_API_KEY` in your `.env` stays out of a built artifact that
 anyone who can read the resource can read.
 
 ---
+
+## Fonts, images and media
+
+### A font file in your project
+
+Put it under `src`, reference it from your stylesheet, and raise one
+limit:
+
+```css
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter.woff2") format("woff2");
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+```
+
+```ts
+// suku.config.ts
+export default defineSukuConfig({
+  name: "my-app",
+  vite: {
+    plugins: [react()],
+    // Large enough for the font to be inlined into the CSS.
+    build: { assetsInlineLimit: 512_000 },
+  },
+});
+```
+
+**That limit is the whole trick, and skipping it fails quietly.** By
+default Vite emits anything over 4kB as its own file, and a font is
+always over 4kB. Without `assetBaseUrl` your app is served as a single
+self-contained document — the HTML with its scripts and styles inlined
+into it — and there is no directory behind that string. The emitted
+`.woff2` is unreachable. The stylesheet still loads, the `@font-face`
+rule still applies, the fetch fails, and the browser falls back to the
+next font in the stack. Nothing errors, in the console or anywhere else.
+
+Since 1.2 the build warns when it emits a file nothing can load:
+
+```
+Warning: greeting emitted 1 file nothing will load:
+  apps/greeting/assets/inter-D2x9.woff2
+  Without assetBaseUrl the document is inlined, so only the HTML's own scripts and styles travel with it.
+  Raise build.assetsInlineLimit in suku.config.ts to inline them, or set assetBaseUrl to serve them.
+```
+
+Inlining costs size: a woff2 grows by about a third as base64, and it
+lands in every entry that imports the stylesheet. Subset the font to the
+characters you use, or serve it from an origin instead.
+
+### A font, image or video from a URL
+
+Name the origin, or the host's CSP blocks it:
+
+```ts
+registerSukuResource(server, loaded, "player", {
+  resourceDomains: ["https://fonts.gstatic.com", "https://media.example.com"],
+});
+```
+
+`resourceDomains` covers anything the document *loads* — fonts, images,
+stylesheets, scripts, video sources. `connectDomains` covers anything it
+*fetches*: APIs called with `fetch` or `XMLHttpRequest`. A missing
+origin is a blocked request, not a warning.
+
+Three separate controls must all agree, and they are easy to confuse:
+this resource CSP, CORS headers from the origin itself, and the host's
+own domain allowlist. Getting one right and missing another looks
+identical from inside the iframe.
+
+### Large media
+
+For anything heavy — video especially — serve it from an origin rather
+than inlining it. Inlining a 10MB clip means a 13MB document, built on
+every change and sent through the host on every render.
+
+## Asking the host for permissions
+
+Playing audio or video needs no permission: a `<video>` element with a
+source your CSP allows plays like anywhere else. *Capturing* does.
+
+```ts
+registerSukuResource(server, loaded, "recorder", {
+  permissions: ["microphone"],
+});
+```
+
+The four the spec defines are `camera`, `microphone`, `geolocation` and
+`clipboardWrite`. Each maps to a Permissions-Policy feature the host
+grants by setting the iframe's `allow` attribute.
+
+**Asking is not getting.** A host may ignore any of them, and the user
+may still refuse at the browser prompt. Feature-detect and degrade:
+
+```ts
+const stream = await navigator.mediaDevices
+  .getUserMedia({ audio: true })
+  .catch(() => null);
+
+if (!stream) {
+  // The host did not grant it, or the user declined. Say so, and offer
+  // whatever the UI can still do without a microphone.
+}
+```
+
+Request only what the UI actually uses. A host may show these to the
+user, and an app that asks for a camera it never opens is how people
+learn to dismiss the prompt without reading it. A name the spec does not
+define fails the build rather than being silently dropped by the host.
 
 ## Styling with Tailwind
 

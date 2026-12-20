@@ -1,7 +1,7 @@
 import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
 
 import "../types.js";
-import type { Project } from "../types.js";
+import type { Project } from "@/types.js";
 
 /**
  * Fixtures for all three tools.

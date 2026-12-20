@@ -34,29 +34,82 @@
  * without being asked, and where it does not, each fallback stands on
  * its own.
  *
- * Use the semantic names below — bg-surface, text-ink, text-muted,
+ * Use the semantic names — bg-surface, text-ink, text-muted,
  * border-line — rather than bg-white and friends, and both cases work.
+ *
+ * The series and status colours below are not host-themed on purpose.
+ * They carry meaning in a chart, and they were validated as a set for
+ * colour-vision separation and contrast against these two surfaces. A
+ * host that recoloured them would break that guarantee silently.
  */
 @theme {
+  /* Surfaces and ink */
   --color-surface: var(--color-background-primary, #ffffff);
-  --color-ink: var(--color-text-primary, #1a1a1e);
-  --color-muted: var(--color-text-secondary, #6a6a73);
-  --color-line: var(--color-border-primary, #e4e4e8);
-  --color-accent: var(--color-text-info, #2d6cdf);
-  --color-danger: #c03030;
+  --color-raised: #f9f9fa;
+  --color-sunken: #f2f2f4;
+  --color-ink: var(--color-text-primary, #191919);
+  --color-muted: var(--color-text-secondary, #666666);
+  --color-faint: #8d8d95;
+  --color-line: var(--color-border-primary, #e7e7e9);
+  --color-line-strong: #c2c2c6;
+  --color-accent: var(--color-text-info, #257de0);
+
+  /* Deltas. Up is not always good — the component decides which to use. */
+  --color-up: #006c10;
+  --color-down: #c0342f;
+
+  /* Status. Always shipped with an icon and a word, never colour alone. */
+  --color-good: #0aac23;
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  /* Categorical series, validated light-mode on #ffffff. */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+
+  /* Chart chrome */
+  --color-grid: #e7e7e7;
+  --color-axis: #c2c2c2;
+
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+/*
+ * The dark steps are chosen for the dark surface, not flipped from the
+ * light ones. Both sets were run through the palette validator against
+ * the surface each actually renders on.
+ */
 :root[data-theme="dark"] {
   --color-surface: var(--color-background-primary, #16161a);
+  --color-raised: #1d1d22;
+  --color-sunken: #121216;
   --color-ink: var(--color-text-primary, #ececf0);
-  --color-muted: var(--color-text-secondary, #8a8a93);
+  --color-muted: var(--color-text-secondary, #9c9ca6);
+  --color-faint: #74747e;
   --color-line: var(--color-border-primary, #2c2c33);
+  --color-line-strong: #43434c;
   --color-accent: var(--color-text-info, #6ea8fe);
-  --color-danger: #ff8a8a;
+
+  --color-up: #53c556;
+  --color-down: #ff8f8f;
+
+  --color-good: #0aac23;
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+
+  --color-grid: #2a2a30;
+  --color-axis: #474750;
 }
 
 body {
-  @apply bg-surface text-ink m-0 font-sans text-sm leading-normal;
+  @apply bg-surface text-ink m-0 font-sans text-[13px] leading-normal antialiased;
 }
 
 /*
@@ -68,20 +121,30 @@ body {
  * means a form added tomorrow is styled without being touched.
  */
 @layer base {
-  dl {
-    @apply m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1;
+  table {
+    @apply w-full border-collapse;
   }
 
-  dt {
-    @apply text-muted;
+  th,
+  td {
+    @apply px-2.5 py-2 text-left align-middle;
   }
 
-  dd {
-    @apply m-0;
+  th {
+    @apply text-muted border-line border-b text-[11px] font-semibold tracking-wide uppercase;
   }
 
-  code {
-    @apply text-xs;
+  td {
+    @apply border-line/70 border-b;
+  }
+
+  tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* Numbers line up only if the digits are the same width. */
+  .num {
+    @apply font-mono text-[12px] tabular-nums;
   }
 
   ul {
@@ -89,13 +152,13 @@ body {
   }
 
   label {
-    @apply text-muted mt-2.5 block text-xs;
+    @apply text-muted mt-2.5 block text-xs font-medium;
   }
 
   input,
   textarea,
   select {
-    @apply border-line bg-surface text-ink w-full rounded border p-1.5 font-[inherit];
+    @apply border-line bg-surface text-ink w-full rounded-md border px-2 py-1.5 font-[inherit] text-[13px];
   }
 
   textarea {
@@ -103,10 +166,20 @@ body {
   }
 
   button {
-    @apply bg-accent mt-3 cursor-pointer rounded border-0 px-3 py-1.5 font-[inherit] text-white;
+    @apply cursor-pointer rounded-md border-0 px-3 py-1.5 font-[inherit] text-[13px] font-medium;
   }
 
   button:disabled {
     @apply cursor-default opacity-50;
+  }
+
+  /*
+   * One visible focus ring for everything that takes focus.
+   *
+   * `:focus-visible` rather than `:focus`, so a mouse click does not
+   * leave a ring behind but a Tab key always does.
+   */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-accent rounded-sm outline-2 outline-offset-2;
   }
 }

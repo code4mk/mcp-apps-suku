@@ -430,6 +430,10 @@ describe("a scaffolded project works", () => {
           if (specifier.startsWith("node:")) continue;
           // The build plugin generates this one; it is never installed.
           if (specifier.startsWith("virtual:")) continue;
+          // The project's own path alias, not a package. The test below
+          // checks that it is actually configured, so skipping it here
+          // cannot hide a broken alias.
+          if (specifier.startsWith("@/")) continue;
 
           // "@scope/name/sub" and "name/sub" both resolve to a package.
           const parts = specifier.split("/");
@@ -442,4 +446,81 @@ describe("a scaffolded project works", () => {
     },
   );
 
+  /**
+   * The `@` alias has to be declared twice, and both are load-bearing.
+   *
+   * Vite resolves it when building; TypeScript resolves it for `tsc`
+   * and the editor. A template with only one of the two either fails to
+   * build or shows errors in an editor for code that builds fine — and
+   * since the sources import `@/…`, the dependency test above skips
+   * those specifiers, so nothing else here would notice.
+   */
+  it.each(listTemplates().map((t) => t.name))(
+    "the %s template configures the @ alias for both Vite and TypeScript",
+    (name) => {
+      const dir = join(scratch(), "app");
+      createProject({ target: dir, template: name });
+
+      const tsconfig = JSON.parse(readFileSync(join(dir, "tsconfig.json"), "utf8")) as {
+        compilerOptions?: { paths?: Record<string, string[]> };
+      };
+      expect(
+        tsconfig.compilerOptions?.paths?.["@/*"],
+        `${name} tsconfig.json is missing the @/* path`,
+      ).toEqual(["./src/*"]);
+
+      const config = readFileSync(join(dir, "suku.config.ts"), "utf8");
+      expect(config, `${name} suku.config.ts is missing the @ alias`).toMatch(
+        /alias:\s*\{\s*"@":/,
+      );
+      /*
+       * Absolute, not "./src". Suku builds each entry with Vite's root
+       * set to a staging directory under node_modules/.suku, so a
+       * relative alias resolves against that and finds nothing.
+       */
+      expect(config, `${name} resolves the @ alias relative to the build root`).toContain(
+        'fileURLToPath(new URL("./src", import.meta.url))',
+      );
+    },
+  );
+
+  /**
+   * Components live one per file, behind a barrel.
+   *
+   * The layout is a convention rather than something Suku enforces, so
+   * nothing else would notice if a template regressed to one file
+   * holding every component — which is what the templates looked like
+   * before, and what a view.tsx grows back into if nobody is watching.
+   */
+  it.each(listTemplates().map((t) => t.name))(
+    "the %s template splits components one per file behind a barrel",
+    (name) => {
+      const dir = join(scratch(), "app");
+      createProject({ target: dir, template: name });
+
+      const components = join(dir, "src", "components");
+      expect(existsSync(components), `${name} has no src/components`).toBe(true);
+
+      const files = readdirSync(components);
+      const barrel = join(components, "index.ts");
+      expect(existsSync(barrel), `${name} components has no index.ts`).toBe(true);
+
+      const tsx = files.filter((file) => file.endsWith(".tsx"));
+      expect(tsx.length, `${name} should split components across files`).toBeGreaterThan(1);
+
+      /*
+       * The barrel re-exports and nothing else. A side effect in it —
+       * the stylesheet being the tempting one — is pulled into every
+       * entry that imports any component, which defeats tree-shaking
+       * for everything behind it.
+       */
+      const index = readFileSync(barrel, "utf8");
+      const code = index.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
+      for (const line of code.split("\n").map((l) => l.trim()).filter(Boolean)) {
+        expect(line, `${name} components/index.ts should only re-export: ${line}`).toMatch(
+          /^export \{/,
+        );
+      }
+    },
+  );
 });

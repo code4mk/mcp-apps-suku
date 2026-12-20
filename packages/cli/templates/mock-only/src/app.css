@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/*
+ * Tell Tailwind where the components are. This is not optional.
+ *
+ * Suku builds each entry with Vite's root set to a staging directory
+ * under `node_modules/.suku`, so every tool gets its own self-contained
+ * build. Tailwind's automatic source detection starts from that root
+ * and deliberately skips `node_modules` — so without this line it scans
+ * nothing and ships a stylesheet containing none of the classes the
+ * components use. The build still succeeds; the UI is simply unstyled.
+ *
+ * The path is relative to this file, which lives in the real source
+ * tree, so it does not care where the build runs.
+ */
+@source "./";
+
+/*
+ * Dark mode follows the host, not the operating system.
+ *
+ * Tailwind's default `dark:` variant watches `prefers-color-scheme`.
+ * An MCP App renders inside a host that has its own theme and announces
+ * it on the document element, so the two can disagree — and a UI that
+ * follows the OS looks wrong in a host the user set the other way.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Host colours where offered, sensible values where not.
+ *
+ * `useHostStyles()` applies whatever the host sends as custom
+ * properties on the document element; these are the names the MCP Apps
+ * spec defines for them. Where a host sends them the UI matches it
+ * without being asked, and where it does not, each fallback stands on
+ * its own.
+ *
+ * Use the semantic names — bg-surface, text-ink, text-muted,
+ * border-line — rather than bg-white and friends, and both cases work.
+ *
+ * The series and status colours below are not host-themed on purpose.
+ * They carry meaning in a chart, and they were validated as a set for
+ * colour-vision separation and contrast against these two surfaces. A
+ * host that recoloured them would break that guarantee silently.
+ */
+@theme {
+  /* Surfaces and ink */
+  --color-surface: var(--color-background-primary, #ffffff);
+  --color-raised: #f9f9fa;
+  --color-sunken: #f2f2f4;
+  --color-ink: var(--color-text-primary, #191919);
+  --color-muted: var(--color-text-secondary, #666666);
+  --color-faint: #8d8d95;
+  --color-line: var(--color-border-primary, #e7e7e9);
+  --color-line-strong: #c2c2c6;
+  --color-accent: var(--color-text-info, #257de0);
+
+  /* Deltas. Up is not always good — the component decides which to use. */
+  --color-up: #006c10;
+  --color-down: #c0342f;
+
+  /* Status. Always shipped with an icon and a word, never colour alone. */
+  --color-good: #0aac23;
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  /* Categorical series, validated light-mode on #ffffff. */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+
+  /* Chart chrome */
+  --color-grid: #e7e7e7;
+  --color-axis: #c2c2c2;
+
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/*
+ * The dark steps are chosen for the dark surface, not flipped from the
+ * light ones. Both sets were run through the palette validator against
+ * the surface each actually renders on.
+ */
+:root[data-theme="dark"] {
+  --color-surface: var(--color-background-primary, #16161a);
+  --color-raised: #1d1d22;
+  --color-sunken: #121216;
+  --color-ink: var(--color-text-primary, #ececf0);
+  --color-muted: var(--color-text-secondary, #9c9ca6);
+  --color-faint: #74747e;
+  --color-line: var(--color-border-primary, #2c2c33);
+  --color-line-strong: #43434c;
+  --color-accent: var(--color-text-info, #6ea8fe);
+
+  --color-up: #53c556;
+  --color-down: #ff8f8f;
+
+  --color-good: #0aac23;
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+
+  --color-grid: #2a2a30;
+  --color-axis: #474750;
+}
+
+body {
+  @apply bg-surface text-ink m-0 font-sans text-[13px] leading-normal antialiased;
+}
+
+/*
+ * Element defaults, so markup looks right before it is decorated.
+ *
+ * Tailwind's preflight strips these to nothing. Putting them back in
+ * the base layer — rather than repeating the same six utilities on
+ * every input in the project — is what `@layer base` is for, and it
+ * means a form added tomorrow is styled without being touched.
+ */
+@layer base {
+  table {
+    @apply w-full border-collapse;
+  }
+
+  th,
+  td {
+    @apply px-2.5 py-2 text-left align-middle;
+  }
+
+  th {
+    @apply text-muted border-line border-b text-[11px] font-semibold tracking-wide uppercase;
+  }
+
+  td {
+    @apply border-line/70 border-b;
+  }
+
+  tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* Numbers line up only if the digits are the same width. */
+  .num {
+    @apply font-mono text-[12px] tabular-nums;
+  }
+
+  ul {
+    @apply m-0 list-none p-0;
+  }
+
+  label {
+    @apply text-muted mt-2.5 block text-xs font-medium;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply border-line bg-surface text-ink w-full rounded-md border px-2 py-1.5 font-[inherit] text-[13px];
+  }
+
+  textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  button {
+    @apply cursor-pointer rounded-md border-0 px-3 py-1.5 font-[inherit] text-[13px] font-medium;
+  }
+
+  button:disabled {
+    @apply cursor-default opacity-50;
+  }
+
+  /*
+   * One visible focus ring for everything that takes focus.
+   *
+   * `:focus-visible` rather than `:focus`, so a mouse click does not
+   * leave a ring behind but a Tab key always does.
+   */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-accent rounded-sm outline-2 outline-offset-2;
+  }
+}

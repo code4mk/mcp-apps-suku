@@ -7,7 +7,7 @@ import {
   analytics,
   projectsByStatus,
   ticketsForProject,
-} from "../data.js";
+} from "@/data.js";
 import "../types.js";
 
 /**

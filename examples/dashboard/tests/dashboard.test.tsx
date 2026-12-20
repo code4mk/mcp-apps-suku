@@ -34,16 +34,18 @@ describe("overview", () => {
     show(<OverviewView />, { invocation: OVERVIEW });
 
     expect(await screen.findByText("Requests")).toBeTruthy();
-    // Formatted by unit, not printed raw.
-    expect(screen.getByText("1,284,400")).toBeTruthy();
-    expect(screen.getByText("0.4%")).toBeTruthy();
+    // Formatted by unit, not printed raw: counts compact in a tile.
+    expect(screen.getByText("1.3M")).toBeTruthy();
+    expect(screen.getByText("0.38%")).toBeTruthy();
+    // The compact number is a display: the exact one stays reachable.
+    expect(screen.getByTitle("1,284,400")).toBeTruthy();
   });
 
   it("shows the incidents table", async () => {
     show(<OverviewView />, { invocation: OVERVIEW });
 
     const table = await screen.findByRole("table");
-    expect(within(table).getAllByRole("row")).toHaveLength(6); // header + 5
+    expect(within(table).getAllByRole("row")).toHaveLength(15); // header + 14
   });
 
   it("filters incidents by status, in the UI", async () => {
@@ -55,7 +57,7 @@ describe("overview", () => {
 
     await waitFor(() => {
       const table = screen.getByRole("table");
-      expect(within(table).getAllByRole("row")).toHaveLength(3); // header + 2
+      expect(within(table).getAllByRole("row")).toHaveLength(3); // header + 2 open
     });
   });
 
@@ -67,7 +69,8 @@ describe("overview", () => {
     await user.type(screen.getByLabelText("Filter incidents"), "billing");
 
     await waitFor(() => {
-      expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
+      // header + the three billing incidents
+      expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(4);
     });
   });
 
@@ -86,11 +89,12 @@ describe("overview", () => {
     const user = userEvent.setup();
     show(<OverviewView />, { invocation: OVERVIEW });
 
-    await screen.findByText("Last 7d");
-    await user.click(screen.getByRole("button", { name: "30d" }));
+    await screen.findByText(/in the last 7d/);
+    // The window control is a radio group, so it is reached by label.
+    await user.click(screen.getByLabelText("30d"));
 
-    expect(await screen.findByText("Last 30d")).toBeTruthy();
-    expect(screen.getByText("5,401,280")).toBeTruthy();
+    expect(await screen.findByText(/in the last 30d/)).toBeTruthy();
+    expect(screen.getByText("5.4M")).toBeTruthy();
   });
 
   it("distinguishes an empty window from a filtered-out one", async () => {
@@ -122,7 +126,7 @@ describe("overview", () => {
 describe("revenue", () => {
   it("renders rows and a formatted total", async () => {
     show(<RevenueView />, { invocation: REVENUE });
-    expect(await screen.findByText(/£352,100 across 9 rows/)).toBeTruthy();
+    expect(await screen.findByText(/£1\.7M across 36 rows/)).toBeTruthy();
   });
 
   /** Filtering here is a server call, because the UI lacks the data. */
@@ -130,10 +134,10 @@ describe("revenue", () => {
     const user = userEvent.setup();
     show(<RevenueView />, { invocation: REVENUE });
 
-    await screen.findByText(/9 rows/);
+    await screen.findByText(/36 rows/);
     await user.click(screen.getByLabelText("Enterprise"));
 
-    expect(await screen.findByText(/£292,500 across 3 rows/)).toBeTruthy();
+    expect(await screen.findByText(/£1\.4M across 12 rows/)).toBeTruthy();
   });
 
   it("shows the empty state for a plan with no revenue", async () => {
@@ -145,7 +149,7 @@ describe("revenue", () => {
 describe("team", () => {
   it("renders members and the on-call count", async () => {
     show(<TeamView />, { invocation: TEAM });
-    expect(await screen.findByText(/5 people · 2 on call/)).toBeTruthy();
+    expect(await screen.findByText(/10 people · 3 on call/)).toBeTruthy();
   });
 
   it("searches by role", async () => {
@@ -156,6 +160,7 @@ describe("team", () => {
     await user.type(screen.getByLabelText("Find someone"), "platform");
 
     await waitFor(() => {
+      // header + the two Platform engineers
       expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
     });
   });

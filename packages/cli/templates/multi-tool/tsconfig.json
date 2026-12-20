@@ -29,7 +29,13 @@
       "node",
       "@code4mk-dev/mcp-suku-vite/client"
     ],
-    "allowImportingTsExtensions": false
+    "allowImportingTsExtensions": false,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
   "include": [
     "src/**/*",

@@ -28,5 +28,8 @@ export {
   type SukuToolVisibility,
   type ToolMetaOptions,
   type SukuResourceCsp,
+  type SukuResourcePermissions,
+  type SukuPermission,
+  PERMISSIONS,
   type SukuResourceMeta,
 } from "./resource.js";
