@@ -1,6 +1,6 @@
 {
   "name": "@code4mk/mcp-suku-mock",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Mock transport, typed fixtures and dev inspector for MCP Apps. Development only.",
   "keywords": [
     "mcp",
