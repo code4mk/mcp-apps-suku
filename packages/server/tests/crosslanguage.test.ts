@@ -8,9 +8,46 @@ import { documentFor, loadManifest } from "../src/index.js";
 import { entryIds } from "../src/resource.js";
 
 const EXAMPLE = resolve(process.cwd(), "examples/multi-tool");
-const PYTHON = resolve(EXAMPLE, "server-python/.venv/bin/python");
 const BUILT = existsSync(resolve(EXAMPLE, "dist/suku-manifest.json"));
-const HAVE_PYTHON = existsSync(PYTHON);
+
+/**
+ * The interpreter to compare against.
+ *
+ * A local checkout keeps a virtualenv beside the example; CI installs
+ * into the runner's own Python. Preferring the venv keeps a developer's
+ * pinned versions in play, and the PATH fallback is what lets this run
+ * in CI at all.
+ */
+function findPython(): string | null {
+  const venv = resolve(EXAMPLE, "server-python/.venv/bin/python");
+  if (existsSync(venv)) return venv;
+
+  for (const candidate of ["python3", "python"]) {
+    try {
+      execFileSync(candidate, ["-c", "import fastmcp"], { stdio: "ignore" });
+      return candidate;
+    } catch {
+      // Not this one, or fastmcp is not installed for it.
+    }
+  }
+  return null;
+}
+
+const PYTHON = findPython();
+const HAVE_PYTHON = PYTHON !== null;
+
+/**
+ * In CI a skip is indistinguishable from a pass, and this is the only
+ * test that holds the two helpers to byte equality. If the environment
+ * CI is supposed to provide is missing, that is a CI failure, not a
+ * reason to quietly check nothing.
+ */
+describe.runIf(process.env["CI"])("cross-language prerequisites", () => {
+  it("has the example built and a Python with fastmcp", () => {
+    expect(BUILT, "examples/multi-tool/dist — run the example build first").toBe(true);
+    expect(HAVE_PYTHON, "no python with fastmcp on PATH").toBe(true);
+  });
+});
 
 /**
  * The two inlining helpers must agree.
@@ -32,7 +69,7 @@ print(json.dumps({
     for e in sorted(m.entries)
 }))
 `;
-    const out = execFileSync(PYTHON, ["-c", script], { cwd: EXAMPLE, encoding: "utf8" });
+    const out = execFileSync(PYTHON!, ["-c", script], { cwd: EXAMPLE, encoding: "utf8" });
     return JSON.parse(out) as Record<string, string>;
   }
 

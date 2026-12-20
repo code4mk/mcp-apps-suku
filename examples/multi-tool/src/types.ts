@@ -1,3 +1,5 @@
+import type { AssertToolsTyped } from "@code4mk/mcp-suku-core";
+
 import type { Analytics, Customer, Project, Ticket } from "./data.js";
 
 /**
@@ -11,21 +13,35 @@ declare module "@code4mk/mcp-suku-core" {
   interface SukuToolMap {
     get_projects: {
       input: { status?: "active" | "paused" | "done" };
-      output: { projects: Project[] };
+      result: { projects: Project[] };
     };
     get_analytics: {
       input: Record<string, never>;
-      output: Analytics;
+      result: Analytics;
     };
     get_tickets: {
       input: { projectId?: string };
-      output: { tickets: Ticket[] };
+      result: { tickets: Ticket[] };
     };
     get_customers: {
       input: Record<string, never>;
-      output: { customers: Customer[] };
+      result: { customers: Customer[] };
     };
   }
 }
+
+/**
+ * Proves the declarations above actually took effect.
+ *
+ * A misspelled key — `output` instead of `result`, as this file once
+ * had — is not an error on its own: the entry simply fails to match and
+ * every result silently becomes `unknown`. This line fails to compile
+ * if that happens again.
+ */
+type _ToolsAreTyped = AssertToolsTyped<
+  "get_projects" | "get_analytics" | "get_tickets" | "get_customers"
+>;
+const _toolsAreTyped: _ToolsAreTyped = true;
+void _toolsAreTyped;
 
 export {};

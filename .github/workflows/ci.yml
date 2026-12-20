@@ -30,6 +30,30 @@ jobs:
 
       - run: pnpm verify:exports
 
+      # The Python reference integration. Without this the cross-language
+      # test skips, and a skipped equality test is an equality nobody is
+      # checking.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python example
+        working-directory: examples/multi-tool/server-python
+        run: pip install -r requirements.txt
+
+      - name: Python tests
+        working-directory: examples/multi-tool/server-python
+        run: python -m pytest -q
+
+      # The cross-language test compares real build output, so the
+      # example's UI must exist before it runs.
+      - name: Build the example UI
+        run: pnpm --filter @code4mk/suku-example-multi-tool build
+
+      # Re-run the cross-language test now that Python and the build are
+      # both present, so the byte-for-byte equality is actually asserted.
+      - run: pnpm vitest run packages/server/tests/crosslanguage.test.ts
+
       # Browser tests run last: they need the packages built, because
       # they drive the real CLI and dev server rather than source.
       - run: pnpm exec playwright install --with-deps chromium

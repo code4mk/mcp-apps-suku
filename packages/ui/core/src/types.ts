@@ -51,6 +51,33 @@ export type SukuToolInput<N extends string> = N extends keyof SukuToolMap
     : Record<string, unknown>
   : Record<string, unknown>;
 
+/**
+ * True when a tool's result is not actually typed.
+ *
+ * The tool map is an augmented interface, so an entry with a misspelled
+ * key is not an error: it simply fails to match, and every result falls
+ * back to `unknown`. That is silent, and it disables the type safety the
+ * map exists to provide. `AssertToolsTyped` turns it into a compile
+ * error at the point of declaration.
+ */
+export type ToolResultUntyped<N extends string> =
+  unknown extends SukuToolOutput<N> ? true : false;
+
+/**
+ * Compile-time guard for a project's own tool map.
+ *
+ * Put it next to the `declare module` block:
+ *
+ * ```ts
+ * type _Check = AssertToolsTyped<"get_projects" | "get_analytics">;
+ * ```
+ *
+ * It resolves to `never` — an error wherever it is used — if any named
+ * tool's `result` is missing or misspelled.
+ */
+export type AssertToolsTyped<N extends SukuToolName> =
+  ToolResultUntyped<N> extends false ? true : never;
+
 /** Structured result for a declared tool, falling back to unknown. */
 export type SukuToolOutput<N extends string> = N extends keyof SukuToolMap
   ? SukuToolMap[N] extends { result: infer R }

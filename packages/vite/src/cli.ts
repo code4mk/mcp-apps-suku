@@ -349,6 +349,17 @@ export async function main(): Promise<void> {
   if (code !== 0) process.exitCode = code;
 }
 
+/**
+ * Run when invoked directly, without a top-level await.
+ *
+ * `await main()` here keeps this module evaluating until the command
+ * finishes, and the command loads the project's config, which imports
+ * this package. That re-entry deadlocks rather than erroring: the
+ * process exits 13 having printed nothing.
+ */
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
+  void main().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }

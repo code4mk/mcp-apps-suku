@@ -39,14 +39,12 @@ export {
   type ValidationIssue,
 } from "./manifest.js";
 export { INJECTED_ENV_KEYS, entryHtml, sukuPlugin, type SukuPluginOptions } from "./plugin.js";
-export {
-  loadConfig,
-  parseArgs,
-  run,
-  startPreview,
-  type ParsedArgs,
-  type PreviewServer,
-} from "./cli.js";
+// The CLI is deliberately NOT re-exported here. A project's
+// suku.config.ts imports `defineSukuConfig` from this module, and the
+// CLI loads that config while it is itself still evaluating. Re-exporting
+// the CLI made the config's import re-enter a module whose top-level
+// await had not settled, which deadlocks: the process exits 13 with no
+// output. Import the CLI from "@code4mk/mcp-suku-vite/cli" instead.
 export {
   DEV_PREFIX,
   banner,

@@ -2,43 +2,138 @@
 
 A React and TypeScript framework for building [MCP Apps](https://github.com/modelcontextprotocol/ext-apps).
 
-One project. Multiple independent UIs. Shared framework. One build system. Server-optional development.
+One project. Multiple independent UIs. One build system. Server-optional development.
 
-> **Status: pre-alpha.** Nothing is published yet. See [`docs/suku-task.md`](docs/suku-task.md) for progress.
+> **Status: pre-alpha.** Nothing is published to npm yet. See
+> [`docs/suku-task.md`](docs/suku-task.md) for progress.
 
 ## What it does
 
-Write React components, get independently packaged UI resources that any MCP server can register.
+Write React components; get independently packaged UI resources that any
+MCP server can register.
 
-- **Multiple UIs per project.** Each tool's UI builds into its own directory, with its own runtime and assets. Nothing is shared between them.
-- **Develop without a server.** A mock transport feeds your components realistic data from typed fixtures, so UI work needs no MCP server and no MCP host. Toggle it with one environment variable.
-- **Server-language independent.** Suku produces resources and a manifest. Register them from TypeScript, Python, or anything else.
+- **Multiple UIs per project.** Each tool's UI builds into its own
+  directory with its own runtime and assets. Nothing is shared between
+  them, so a tool's directory can be copied out and served alone.
+- **Develop without a server.** A mock transport feeds components
+  realistic data from typed fixtures, so UI work needs no MCP server and
+  no MCP host. Toggle it with one environment variable — no code change.
+- **Server-language independent.** Suku produces documents and a
+  manifest. Register them from TypeScript, Python, or anything else.
+
+## A whole application
+
+```tsx
+// src/tools/greeting/view.tsx
+export function GreetingView() {
+  const invocation = useToolInvocation();
+  const greeting = invocation?.result?.structuredContent;
+
+  if (!greeting) return <p>Waiting…</p>;
+  return <p>{greeting.message}</p>;
+}
+```
+
+```ts
+// src/mocks/index.ts — what you develop against
+export default defineMocks({
+  invocation: { toolName: "greet", input: { name: "Ada" } },
+  tools: { greet: { structuredContent: { message: "Hello, Ada." } } },
+});
+```
+
+```bash
+suku dev     # renders, with no server running
+suku build   # one directory per tool
+```
+
+The UI reads the result of the tool call that **opened** it. By the time
+a UI renders, the host has already run the tool — calling it again on
+mount is a redundant round trip, and the most common mistake.
 
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `@code4mk/mcp-suku-core` | Framework-independent runtime |
+| `@code4mk/mcp-suku-core` | Framework-independent runtime and transport seam |
 | `@code4mk/mcp-suku-react` | Provider, context, hooks |
-| `@code4mk/mcp-suku-vite` | Build system, config, CLI |
-| `@code4mk/mcp-suku-mock` | Mock transport and fixtures (dev only) |
+| `@code4mk/mcp-suku-vite` | Build system, config, dev server, `suku` CLI |
+| `@code4mk/mcp-suku-mock` | Mock transport, fixtures, dev inspector (dev only) |
+| `@code4mk/mcp-suku-server` | Manifest reading and serve-time asset inlining |
+
+## Examples
+
+| Example | What it shows |
+| --- | --- |
+| [`basic`](examples/basic) | One tool, one UI. The complete lifecycle, start to finish. |
+| [`multi-tool`](examples/multi-tool) | Four tools, four entries. TypeScript **and** Python servers. |
+| [`shared-ui`](examples/shared-ui) | Three tools, one resource. The acceptance test for `useToolInvocation()`. |
+| [`mock-only`](examples/mock-only) | No server at all. The reference for fixture style. |
+
+Every example runs from a clean clone:
+
+```bash
+pnpm install
+pnpm --filter @code4mk/suku-example-basic dev
+```
+
+## The CLI
+
+```bash
+suku dev                   # dev server; mock on unless .env or config says otherwise
+suku dev --no-mock         # force the real bridge
+suku dev --scenario empty  # start in a scenario
+suku build --validate      # build, then validate the output
+suku preview               # serve the build as a host would see it
+suku entries               # entries, URIs, fixture coverage
+suku mock check            # fixtures with no caller, calls with no fixture
+suku mock status           # resolved settings, and where each value came from
+```
+
+## How mocking is switched off
+
+It is one variable, and it is a build-time decision:
+
+```bash
+SUKU_MOCK=false suku build
+```
+
+The generated runtime module has two branches. The production branch
+never mentions the mock package, so fixtures cannot reach a bundle even
+as dead code — and a test asserts it.
 
 ## Development
 
 ```bash
 pnpm install
-pnpm test
-pnpm typecheck
 pnpm lint
+pnpm typecheck
+pnpm test            # unit and integration
 pnpm build
+pnpm verify:exports
+pnpm test:browser    # real-browser tests (needs pnpm build first)
 ```
 
-Requires Node 20.19+ and pnpm 10+.
+Requires Node 20.19+ and pnpm 10+. The Python example additionally needs
+Python 3.12 and `examples/multi-tool/server-python/requirements.txt`.
 
 ## Documentation
 
-- [Technical specification](docs/suku-spec.md)
-- [Implementation task list](docs/suku-task.md)
+- [Technical specification](docs/suku-spec.md) — the contract
+- [Security review](docs/security-review.md) — the eighteen requirements, audited
+- [Implementation task list](docs/suku-task.md) — progress
+- [Decision records](docs/decisions/) — why things are the way they are
+
+## Known limitations
+
+- **Not tested against a real MCP host.** Everything is verified against
+  the SDK, a real browser, and a real stdio server — not a shipping
+  host. Per-host capability gaps are unknown.
+- **Strategy A (assets over HTTP) is unproven in a host.** A host may
+  refuse remote origins regardless of a correct resource CSP and origin
+  CORS. Serve-time inlining is the default for this reason.
+- **Shared components are duplicated into every tool's bundle**, by
+  design. See [§8.3](docs/suku-spec.md).
 
 ## License
 

@@ -29,6 +29,8 @@ export type {
   SukuToolInput,
   SukuToolMap,
   SukuToolName,
+  AssertToolsTyped,
+  ToolResultUntyped,
   SukuToolOutput,
   SukuUnsubscribe,
   Tool,

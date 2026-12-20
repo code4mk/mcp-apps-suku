@@ -19,8 +19,9 @@ import type { SukuMocks } from "./types.js";
  *     get_projects: { structuredContent: { projects: [] } },
  *   },
  *   scenarios: {
- *     empty: { get_projects: { structuredContent: { projects: [] } } },
- *     slow: { "*": { latency: 3000 } },
+ *     empty: { tools: { get_projects: { structuredContent: { projects: [] } } } },
+ *     slow: { tools: { "*": { latency: 3000 } } },
+ *     dark: { host: { theme: "dark" } },
  *   },
  * });
  * ```

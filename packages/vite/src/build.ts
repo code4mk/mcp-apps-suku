@@ -124,7 +124,15 @@ export async function buildSuku(options: BuildOptions): Promise<BuildResult> {
           root: entryRoot,
           base,
           envDir: config.root,
-          envPrefix: "SUKU_",
+          // Only an explicit public namespace reaches client code.
+          // `SUKU_` is this project's own prefix, so a developer will
+          // naturally put project values behind it — including secrets.
+          // Vite exposes every variable matching the prefix, so using
+          // `SUKU_` here would bake `SUKU_API_KEY` into a document that
+          // anyone able to read the resource can read. The settings keys
+          // are read by tooling and injected as resolved literals via
+          // `define`; they are never passed through as environment.
+          envPrefix: "SUKU_PUBLIC_",
           // Each tool carries its own copy of what it needs; a shared
           // public directory would be a cross-tool dependency, and a
           // public file cannot be resolved from an inlined document.
