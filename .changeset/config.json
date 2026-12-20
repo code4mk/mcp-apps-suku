@@ -21,5 +21,8 @@
     "@code4mk-dev/suku-example-shared-ui",
     "@code4mk-dev/suku-example-dashboard",
     "@code4mk-dev/suku-example-mock-only"
-  ]
+  ],
+  "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
+    "onlyUpdatePeerDependentsWhenOutOfRange": true
+  }
 }

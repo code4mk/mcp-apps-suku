@@ -55,7 +55,8 @@ dependency, and changesets treats a peer bump as breaking for the
 dependent — so with no group, a `minor` listing all five produced 0.2.0
 for four of them and 1.0.0 for `mock`. Versions diverge, which is the
 one thing this decision exists to prevent.
-`onlyUpdatePeerDependentsWhenOutOfRange` did not change it.
+`onlyUpdatePeerDependentsWhenOutOfRange` did not change it. The reason
+why is in the postscript below; it took a failed release to find.
 
 So lockstep and a 0.x version number are mutually exclusive here, and
 lockstep is the decision with the stronger reason behind it.
@@ -91,3 +92,64 @@ simplicity.
 The packages stop sharing internals. If `server` ever reads only a
 documented, versioned manifest schema rather than tracking the builder,
 it could reasonably version on its own.
+
+## Postscript: the first release after 1.0.0 came out as 2.0.0
+
+Three changesets, every package listed as `minor`, and `changeset
+version` wrote **2.0.0** across the board.
+
+`@code4mk-dev/mcp-suku-mock` declares a peer dependency on
+`@code4mk-dev/mcp-suku-react`. Changesets treats a bump to a package's
+peer dependency as breaking for the dependent, so `mock` went major on
+its own — and because all six are in a `fixed` group, that major
+propagated to every one of them. Three minor changesets produced a major
+release, and nothing in the output said why.
+
+Two things were wrong, and fixing either alone changes nothing.
+
+`onlyUpdatePeerDependentsWhenOutOfRange` by itself does not help —
+measured with the group removed, `mock` still went major with the option
+on. The reason is the range:
+
+```json
+"peerDependencies": { "@code4mk-dev/mcp-suku-react": "workspace:*" }
+```
+
+`workspace:*` is replaced at publish time with the **exact** version, so
+a published `mock` peer-depends on `react` `1.0.0` precisely. Bumping
+react to 1.1.0 is therefore always out of range, and the option's
+condition is always met. `workspace:^` publishes as `^1.0.0`, which a
+1.1.0 satisfies.
+
+But the range alone does not help either, because without the option
+changesets bumps peer dependents regardless of range. Both are needed:
+
+| peer range | option | release |
+| --- | --- | --- |
+| `workspace:*` | off | 2.0.0 |
+| `workspace:*` | on | 2.0.0 |
+| `workspace:^` | off | 2.0.0 |
+| `workspace:^` | **on** | **1.1.0** |
+
+One more trap sits in the middle of that table. `changeset status`
+reported no major bumps with `workspace:^` and the option off, while
+`changeset version` then wrote 2.0.0 — the two commands do not agree
+about peer cascades. Trust `changeset version` on a scratch branch, not
+`status`.
+
+`workspace:^` is also the more honest declaration. A peer dependency
+states what a host project must provide; `mock` works with any
+compatible 1.x of `react`, and pinning an exact version would force
+every consumer to match it.
+
+A second thing broke in the same release. The `create` templates embed
+the published version of `@code4mk-dev/mcp-suku-vite` in their
+`package.json`, so bumping the packages makes the committed templates
+stale and `pnpm templates:check` fails — the release ran its own gate
+and stopped there, before publishing anything. `changeset:version` now
+regenerates templates before the lockfile, so the version pull request
+carries them.
+
+Both were caught because the release gate repeats CI rather than
+trusting an earlier run. That is the second time the choice has paid for
+itself, and the reason nothing reached npm as 2.0.0.
