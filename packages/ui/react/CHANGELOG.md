@@ -1,5 +1,11 @@
 # @code4mk-dev/mcp-suku-react
 
+## 1.3.0
+
+### Patch Changes
+
+- @code4mk-dev/mcp-suku-core@1.3.0
+
 ## 1.2.0
 
 ### Patch Changes
