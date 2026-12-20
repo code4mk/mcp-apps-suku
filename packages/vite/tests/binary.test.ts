@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { cleanupTemp, copyFixture } from "./helpers.js";
 
-const CLI = resolve(process.cwd(), "packages/vite/dist/cli.js");
+const PACKAGE = resolve(process.cwd(), "packages/vite");
+const CLI = resolve(PACKAGE, "dist/cli.js");
 const BUILT = existsSync(CLI);
 
 afterAll(cleanupTemp);
@@ -87,4 +88,49 @@ describe.skipIf(!BUILT)("the suku binary", () => {
     expect(status).toBe(0);
     expect(out).toMatch(/transport\s+mock/);
   }, 120_000);
+});
+
+describe("the bin target", () => {
+  /**
+   * pnpm creates a bin shim during install and **silently skips it when
+   * the target does not exist**. With `bin` pointing straight at
+   * `dist/cli.js` — which is generated, not committed — a fresh clone
+   * got no `suku` on PATH and every example's build failed with
+   * "suku: not found". A machine that had built once before was fine,
+   * so it passed locally and failed in CI.
+   *
+   * The target must therefore be a file that is in the repository.
+   */
+  it("is a committed file, so install always links it", () => {
+    const pkg = JSON.parse(
+      readFileSync(resolve(PACKAGE, "package.json"), "utf8"),
+    ) as { bin: Record<string, string>; files: string[] };
+
+    const target = resolve(PACKAGE, pkg.bin["suku"]!);
+    expect(existsSync(target), `${pkg.bin["suku"]!} does not exist`).toBe(true);
+
+    const tracked = execFileSync("git", ["ls-files", "--error-unmatch", target], {
+      cwd: PACKAGE,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    expect(tracked.trim(), "the bin target is not committed").not.toBe("");
+
+    // And it must ship, or the published package has the same bug.
+    expect(pkg.files).toContain("bin");
+  });
+
+  it("runs a command through the launcher", () => {
+    const pkg = JSON.parse(
+      readFileSync(resolve(PACKAGE, "package.json"), "utf8"),
+    ) as { bin: Record<string, string> };
+
+    const out = execFileSync(
+      process.execPath,
+      [resolve(PACKAGE, pkg.bin["suku"]!), "entries"],
+      { cwd: project(), encoding: "utf8" },
+    );
+
+    expect(out).toContain("uri");
+  });
 });

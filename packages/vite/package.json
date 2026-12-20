@@ -22,7 +22,7 @@
   },
   "type": "module",
   "bin": {
-    "suku": "./dist/cli.js"
+    "suku": "./bin/suku.mjs"
   },
   "exports": {
     ".": {
@@ -40,6 +40,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
+    "bin",
     "dist",
     "README.md",
     "LICENSE"

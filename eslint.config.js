@@ -27,9 +27,9 @@ export default tseslint.config(
     ignores: ["packages/vite/tests/fixture/src/bad/**", "packages/vite/tests/fixture/src/bad2/**"],
   },
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "packages/*/bin/*.mjs"],
     languageOptions: {
-      globals: { console: "readonly", process: "readonly" },
+      globals: { console: "readonly", process: "readonly", URL: "readonly" },
     },
   },
   {

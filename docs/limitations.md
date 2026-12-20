@@ -98,6 +98,28 @@ a config that was entirely correct.
 Everything else in the Vite config is still checked. Plugins go straight
 to Vite, which validates them itself.
 
+## The `suku` bin goes through a committed launcher
+
+`packages/vite/bin/suku.mjs` is a four-line file that loads
+`dist/cli.js`. It looks pointless and is not.
+
+pnpm creates a package's bin shim **during install**, and silently skips
+it when the target file does not exist. `dist/` is generated, not
+committed, so on a fresh clone the target was absent, no `suku` shim was
+created, and every example's build failed with `suku: not found`. A
+machine that had built once before worked fine — the bug only appeared
+for someone cloning for the first time, which is the worst audience for
+it.
+
+The launcher is committed, so the shim always links. If you point `bin`
+back at `dist/cli.js`, you reintroduce this; a test in
+`packages/vite/tests/binary.test.ts` asserts the bin target is a file
+git tracks.
+
+It also calls `main()` itself rather than relying on `cli.js`'s entry
+guard, which compares `import.meta.url` with `process.argv[1]` — and
+argv[1] is the launcher.
+
 ## Node 20, and changesets 2.x
 
 The repo targets Node 20.19+. `@changesets/cli@3` calls a Node 22 API,

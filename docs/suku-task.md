@@ -568,6 +568,9 @@ component from fixtures and from the real server.
 
 ### Added during Phase 7
 
+- [x] Fixed: `suku` was missing on a fresh clone. pnpm skips a bin shim whose target does not exist at install time, and `dist/` is generated — so the command existed only on a machine that had built before. The bin now points at a committed launcher; `binary.test.ts` asserts the target is tracked by git.
+- [x] Fixed: the cross-language CI guard fired in the step before its prerequisites were installed. Gated on `SUKU_CROSSLANG`, set only by the step that provides them.
+
 - [x] Fixed: every `SUKU_*` variable reached the client bundle `[§17.3]`
 - [x] Fixed: `defineMocks` documented a scenario shape that no longer exists
 - [x] Fixed: the tool map's `result` side was silently inert — `SukuToolOutput` reads `result:`, examples declared `output:` `[§13.3]`
