@@ -1,5 +1,38 @@
 # @code4mk-dev/suku-cli
 
+## 2.0.0
+
+### Major Changes
+
+- 1f2063b: Suku no longer ships a server.
+
+  `@code4mk-dev/mcp-suku-server` is removed, and the templates no longer
+  scaffold a `server/` directory. A Suku build is a directory and a manifest;
+  which language registers it is the user's decision, and shipping a TypeScript
+  server in every scaffolded project made that decision for them.
+
+  **docs/serving.md** is the replacement: the manifest contract, the five steps
+  a server performs, and the four inlining traps that otherwise fail silently —
+  written so a server in any language can follow it. A worked TypeScript
+  implementation lives in `reference/server`, which the repository's end-to-end
+  tests run, so it is verified rather than merely written down.
+
+  To keep the previous behaviour, copy `reference/server/src` into your project;
+  the imports in the documented example then work unchanged.
+
+### Minor Changes
+
+- 1f2063b: `suku create` now defaults to the `multi-tool` template, and the picker opens
+  on it.
+
+  The default is read from a `default` flag in the template manifest rather than
+  taken from the first entry, so the list's order — simplest first, as a ramp for
+  anyone reading it — no longer decides what a bare `suku create` produces.
+  `suku create --list` marks the default, which it did not need to when the
+  default was always the first row.
+
+  To keep the old behaviour, name it: `suku create my-app --template basic`.
+
 ## 1.3.0
 
 ### Minor Changes
