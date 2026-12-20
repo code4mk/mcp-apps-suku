@@ -243,6 +243,41 @@ describe("createProject", () => {
   });
 
   /** A script must not drive a file the template does not carry. */
+  /*
+   * A scaffolded project is standalone: it has no workspace root above it to
+   * supply anything its package.json forgot. The repository's own typecheck
+   * cannot catch that, because here the root does supply it — which is how
+   * `types: ["node"]` shipped for several releases without @types/node, and
+   * every scaffolded project failed `pnpm typecheck` on the first run.
+   */
+  it.each(listTemplates().map((t) => t.name))(
+    "the %s template declares a package for every type it names",
+    (name) => {
+      const dir = join(scratch(), name);
+      createProject({ target: dir, template: name });
+
+      // Plain JSON, deliberately not comment-stripped: a glob like
+      // "src/**/*" contains /* and */, and a comment regex eats the file.
+      const tsconfig = JSON.parse(readFileSync(join(dir, "tsconfig.json"), "utf8"));
+      const types: string[] = tsconfig.compilerOptions.types;
+      const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      const declared = new Set([
+        ...Object.keys(manifest.dependencies ?? {}),
+        ...Object.keys(manifest.devDependencies ?? {}),
+      ]);
+
+      for (const type of types) {
+        // "node" means @types/node; a scoped entry may name a subpath.
+        const pkg = type.startsWith("@")
+          ? type.split("/").slice(0, 2).join("/")
+          : `@types/${type}`;
+        expect(declared.has(pkg), `${name}: tsconfig names "${type}" but nothing declares ${pkg}`).toBe(
+          true,
+        );
+      }
+    },
+  );
+
   it.each(listTemplates().map((t) => t.name))("the %s template has no script for a missing file", (name) => {
     const dir = join(scratch(), "app");
     const result = createProject({ target: dir, template: name });
