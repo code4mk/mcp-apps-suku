@@ -11,15 +11,15 @@
     "server": "tsx server/index.ts"
   },
   "dependencies": {
-    "@code4mk-dev/mcp-suku-core": "^1.1.0",
-    "@code4mk-dev/mcp-suku-react": "^1.1.0",
+    "@code4mk-dev/mcp-suku-core": "^1.2.0",
+    "@code4mk-dev/mcp-suku-react": "^1.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@code4mk-dev/mcp-suku-mock": "^1.1.0",
-    "@code4mk-dev/mcp-suku-server": "^1.1.0",
-    "@code4mk-dev/mcp-suku-vite": "^1.1.0",
+    "@code4mk-dev/mcp-suku-mock": "^1.2.0",
+    "@code4mk-dev/mcp-suku-server": "^1.2.0",
+    "@code4mk-dev/mcp-suku-vite": "^1.2.0",
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "@tailwindcss/vite": "^4.3.5",
