@@ -13,7 +13,7 @@ function greet(name: string, formal: boolean): string {
 /**
  * Build the server.
  *
- * Separated from the stdio entry point so a test can drive it without a
+ * Separated from the entry point so a test can drive it without a
  * process boundary.
  */
 export function createServer(outDir: string): McpServer {

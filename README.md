@@ -1,15 +1,13 @@
 # Suku
 
-A React and TypeScript framework for building
-[MCP Apps](https://github.com/modelcontextprotocol/ext-apps).
-
-Write React components; get independently packaged UI resources that any
+Build [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) in
+React and TypeScript — write components, ship typed UI resources any
 MCP server can register.
 
-> **Status: early.** Published at 1.0.0 under the `@code4mk-dev` scope.
-> The version means "first complete release", not "proven in
-> production" — this has not yet run inside a shipping MCP host. Read
-> [the limitations](docs/limitations.md) before building on it.
+> **Compatibility.** Suku is verified against the MCP Apps SDK, a real
+> browser, and a real MCP server. Host-specific rendering has
+> not yet been confirmed against a shipping client, so test your target
+> host before you depend on it.
 
 ## Install
 
@@ -33,7 +31,6 @@ It asks where to put it and which template to use:
 ❯  basic       One tool, one UI, and a TypeScript MCP server.
    mock-only   Four UIs, no server. For frontend work on day one.
    multi-tool  Four tools, four independent UIs, one TypeScript server.
-   shared-ui   Three tools sharing one UI resource.
    dashboard   Metrics, tables, filters, and every loading and error state.
 ```
 
@@ -55,14 +52,13 @@ suku create my-app --template dashboard
 mock transport feeds it typed fixtures, with an inspector for switching
 between them. Moving to a real host changes no component code.
 
-The five templates, also listed by `suku create --list`:
+The four templates, also listed by `suku create --list`:
 
 | Template | What you get |
 | --- | --- |
 | `basic` | One tool, one UI, a server. The default. |
 | `mock-only` | UIs and fixtures, no server. |
 | `multi-tool` | Four tools, four independent UIs. |
-| `shared-ui` | Three tools sharing one UI. |
 | `dashboard` | Metrics, tables, filters, every loading and error state. |
 
 Every template ships with **Tailwind CSS v4** configured, and calls
@@ -141,10 +137,9 @@ Delete it and nothing in Suku notices.
 | --- | --- |
 | [Usage guide](docs/usage.md) | Building an app, start to finish |
 | [`mcp-suku-react`](docs/mcp-suku-react.md) | React hooks for MCP Apps: types, and the patterns that use them |
-| [Limitations](docs/limitations.md) | What is unproven, and what will bite |
+| [Security](docs/security.md) | What is guaranteed, where it is enforced, and the test that holds it |
 | [Developer guide](docs/development.md) | Working on Suku itself |
-| [Specification](docs/suku-spec.md) | The design, and why each decision went that way |
-| [Security review](docs/security-review.md) | Threat model and what is enforced |
+| [Decision records](docs/decisions/) | Why the architecture went the way it did |
 
 ## Requirements
 

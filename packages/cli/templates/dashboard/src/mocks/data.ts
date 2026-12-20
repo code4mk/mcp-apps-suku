@@ -4,7 +4,7 @@ import type { Incident, Metric, RevenueRow, TeamMember } from "@/types.js";
  * Invented data.
  *
  * **Fixtures are committed source.** No real names, accounts, revenue
- * figures or incident records. See `docs/security-review.md`.
+ * figures or incident records. See `docs/security.md`.
  *
  * There is more of it here than a demo strictly needs, and that is the
  * point. Three rows lay out convincingly whatever you do to them. Real

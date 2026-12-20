@@ -3,8 +3,9 @@
 How to build an MCP App with Suku, from an empty directory to a server
 that a host can load.
 
-The [specification](suku-spec.md) says what the framework guarantees.
-This page says what you type.
+This page says what you type. [`mcp-suku-react`](mcp-suku-react.md) is
+the API reference, and [Security](security.md) says what the framework
+guarantees and what it leaves to you.
 
 ---
 
@@ -98,7 +99,6 @@ npx suku create existing-dir --force          # write into a non-empty directory
 | `basic` | One tool, one UI, a TypeScript MCP server. The default. |
 | `mock-only` | Four UIs, no server at all. Frontend work on day one. |
 | `multi-tool` | Four tools, four independent UIs. |
-| `shared-ui` | Three tools sharing one UI resource. |
 | `dashboard` | Metrics, tables, filters, and every loading and error state. |
 
 Each template is **generated from the example of the same name**, so
@@ -747,9 +747,13 @@ export function App() {
 }
 ```
 
-Then point every tool's `_meta` at the same entry. See
-[`examples/shared-ui`](../examples/shared-ui), which asserts the mapping
-over a real stdio connection.
+Then point every tool's `_meta` at the same entry, and list it in
+`entries` so discovery finds it outside `src/tools`.
+
+Weigh it first. One entry serving several tools means every one of them
+loads the whole UI, and the branch grows a case each time — which is why
+the templates all keep one entry per tool. Reach for this only when the
+tools really are views of one screen.
 
 ---
 
@@ -1128,11 +1132,7 @@ The build does not fail, so nothing else will tell you.
 
 - [`mcp-suku-react` reference](mcp-suku-react.md) — every hook, the types, and the
   patterns that use them
-- [Technical specification](suku-spec.md) — the contract, in detail
-- [Known limitations](limitations.md) — **worth reading before you build
-  on this**, particularly that none of it has yet run inside a shipping
-  MCP host
-- [Security review](security-review.md) — the eighteen requirements,
-  audited, with the two findings that came out of it
+- [Security](security.md) — what is guaranteed, where it is enforced,
+  and the test that holds each one
 - [Developer guide](development.md) — only if you are working on Suku
   itself

@@ -58,7 +58,7 @@ const TEMPLATES = [
     summary: "One tool, one UI, and a TypeScript MCP server.",
     description:
       "The smallest complete MCP App: a single tool whose result renders " +
-      "as a UI, with a stdio server that registers both.",
+      "as a UI, with a TypeScript server that registers both.",
   },
   {
     name: "mock-only",
@@ -75,14 +75,6 @@ const TEMPLATES = [
     description:
       "The multi-entry architecture: each tool builds into its own " +
       "directory, with its own resource URI, and can be served alone.",
-  },
-  {
-    name: "shared-ui",
-    from: "examples/shared-ui",
-    summary: "Three tools sharing one UI resource.",
-    description:
-      "Many tools to one resource. The UI branches on which tool opened " +
-      "it, read from the invocation.",
   },
   {
     name: "dashboard",

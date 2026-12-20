@@ -99,7 +99,7 @@ export type SukuRuntimeStatus =
  *
  * Assembled from two sources, because the protocol splits them:
  * identity comes from `hostContext.toolInfo`, data from the
- * `toolinput` / `toolresult` notifications. See docs/suku-spec.md 10.4.
+ * `toolinput` / `toolresult` notifications.
  */
 export interface SukuInvocation {
   /** Full tool definition, from `hostContext.toolInfo.tool`. */

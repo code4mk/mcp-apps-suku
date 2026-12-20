@@ -1,6 +1,6 @@
 # __SUKU_APP_NAME__
 
-The smallest complete MCP App: a single tool whose result renders as a UI, with a stdio server that registers both.
+The smallest complete MCP App: a single tool whose result renders as a UI, with a TypeScript server that registers both.
 
 ```bash
 pnpm install

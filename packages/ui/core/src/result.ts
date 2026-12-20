@@ -10,7 +10,7 @@ import type { CallToolResult } from "./types.js";
  * server would ever produce, the UI could be built against it, and the
  * mismatch would only appear against a live server. That is exactly the
  * class of bug the mock layer exists to prevent, so the same check runs
- * on both sides. See docs/suku-spec.md §13.13.
+ * on both sides.
  *
  * It is deliberately narrow. It rejects what is definitely malformed
  * and allows everything the MCP schema permits, because a check

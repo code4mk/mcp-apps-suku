@@ -21,7 +21,7 @@ pnpm --filter @code4mk-dev/suku-example-basic build
 # Serve the build as a host would see it.
 pnpm --filter @code4mk-dev/suku-example-basic preview
 
-# Run the MCP server over stdio.
+# Run the MCP server.
 pnpm --filter @code4mk-dev/suku-example-basic server
 ```
 
@@ -58,4 +58,4 @@ real bridge. Switching between them is `SUKU_MOCK`, not a code change.
 ## Fixtures are committed source
 
 Never put real credentials, tokens, customer data or production records
-in `src/mocks/`. See `docs/security-review.md`.
+in `src/mocks/`. See `docs/security.md`.
