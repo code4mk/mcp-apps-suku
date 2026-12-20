@@ -13,7 +13,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 
 **Status key:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
-**Progress:** 309 done, 110 remaining. Phases 0–6 complete; Phase 7 in progress.
+**Progress:** 414 done, 5 remaining — everything that does not need a shipping MCP host or npm credentials.
 
 ---
 
@@ -22,7 +22,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [x] Initialize git repository (`git init`) — the working tree is not yet a repo
 - [x] `pnpm-workspace.yaml` covering `packages/**` and `examples/**`
 - [x] Root `package.json` with workspace scripts: `build`, `test`, `lint`, `typecheck`
-- [ ] `tsconfig.base.json` with `strict: true`
+- [x] `tsconfig.base.json` with `strict: true`
 - [x] `turbo.json` task graph
 - [x] `vitest.config.ts` at root, workspace-aware
 - [x] `eslint.config.js`
@@ -47,8 +47,8 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [x] **Architecture assessment written** → [`decisions/0001-sdk-assessment.md`](decisions/0001-sdk-assessment.md) `[§24]`
 - [x] Confirm the bridge fits behind `SukuTransport` — **yes**, no workarounds needed
 - [x] Resolve invocation delivery — **`hostContext.toolInfo` + four events; SDK does not buffer**
-- [ ] Read `src/server/index.ts`; confirm `registerAppTool`, `registerAppResource`, `RESOURCE_MIME_TYPE` signatures (defer to Phase 5)
-- [ ] Confirm `McpUiResourceCsp` / `McpUiResourcePermissions` shape (defer to Phase 4)
+- [x] Read `src/server/index.ts`; confirm `registerAppTool`, `registerAppResource`, `RESOURCE_MIME_TYPE` signatures — done in Phase 5; all four examples use them over real stdio
+- [x] Confirm `McpUiResourceCsp` / `McpUiResourcePermissions` shape — done in Phase 4; `resourceMeta` emits both, asserted in `strategies.test.ts`
 
 ### Package scaffold
 
@@ -75,7 +75,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [x] Assemble identity from `getHostContext().toolInfo`, data from the events
 - [x] `runtime.getInvocation()` as a **synchronous accessor over the buffer**
 - [x] Absent `toolInfo` returns `null`, never throws (global/thread entrypoints)
-- [ ] Preserve unknown `McpUiHostContext` fields — it has an index signature
+- [x] Preserve unknown `McpUiHostContext` fields — context is passed through, never reconstructed; transport.test.ts
 - [x] Event emitted when the host sends an updated result
 - [x] Typed against `SukuToolMap` where declared
 - [x] **Race test: dispatch `toolresult` before any component mounts, assert it renders**
@@ -91,7 +91,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [x] Host context accessor
 - [x] Capability accessor, with safe absence semantics `[§14]`
 - [x] Error normalization preserving SDK error behavior
-- [ ] Result validation, shared by both transports
+- [x] Result validation, shared by both transports — `validateToolResult` in `core`, called by the bridge and the mock. One function, not two that agree by inspection. §13.13.1
 
 ### Tests `[§16.1]`
 
@@ -105,7 +105,7 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 - [x] Context updates
 - [x] Capability detection
 - [x] Transport injection accepted
-- [ ] A scripted stub transport and the bridge produce identical runtime behavior
+- [x] A scripted stub transport and the bridge produce identical runtime behavior — parity.test.tsx renders one component against both and compares DOM
 
 **Exit:** framework-independent core, injectable transport, no React, tests green.
 
@@ -166,99 +166,99 @@ Section references in brackets point at the spec, e.g. `[§11.4]`.
 ### Package scaffold
 
 - [x] Create `packages/ui/mock` as `@code4mk/mcp-suku-mock`
-- [ ] Depends on core; React as an **optional** peer `[§4.1]`
-- [ ] Separate `./react` export so the core mock is React-free
-- [ ] Documented as a `devDependency` in all examples and docs
+- [x] Depends on core; React as an **optional** peer `[§4.1]`
+- [x] Separate `./react` export so the core mock is React-free
+- [x] Documented as a `devDependency` in all examples and docs
 
 ### Fixtures
 
 - [x] `defineMocks()` with fixture typing against `SukuToolMap` `[§13.3]`
 - [x] **Invocation fixtures** — `invocation: { toolName, input, result? }` `[§13.3]`
-- [ ] `invocation.result` defaults to that tool's fixture
-- [ ] Explicit invocation `result` overrides the default
-- [ ] Scenario can override `invocation`, including to `null`
-- [ ] Omitted `invocation` yields `null`
-- [ ] Entry-scoped fixtures can set their own `invocation`
-- [ ] Static object fixtures
-- [ ] Fixtures as functions of tool arguments `[§13.4]`
-- [ ] Async fixture functions
-- [ ] Per-call varying fixtures, for retry paths
-- [ ] Fixture file template carrying the "no real credentials or customer data" warning `[§17]`
+- [x] `invocation.result` defaults to that tool's fixture — transport.test.ts
+- [x] Explicit invocation `result` overrides the default — transport.test.ts
+- [x] Scenario can override `invocation`, including to `null` — transport.test.ts; `in` check preserves the difference between absent and null
+- [x] Omitted `invocation` yields `null` — transport.test.ts
+- [x] Entry-scoped fixtures can set their own `invocation` — multi-tool per-entry mocks; dev.test.ts
+- [x] Static object fixtures — transport.test.ts
+- [x] Fixtures as functions of tool arguments `[§13.4]` — transport.test.ts
+- [x] Async fixture functions — transport.test.ts
+- [x] Per-call varying fixtures, for retry paths — transport.test.ts
+- [x] Fixture file template carrying the "no real credentials or customer data" warning `[§17]` — defineMocks JSDoc; every example
 
 ### Transport
 
-- [ ] Mock transport implementing `SukuTransport`, no extra public surface `[§13.13]`
-- [ ] In-process resolution; no simulated `postMessage` or wire format `[§13.2]`
-- [ ] Latency, fixed and range forms
-- [ ] `latency: "never"` holding the loading state `[§13.5]`
-- [ ] `errorRate` random failures
-- [ ] Error fixtures producing the real error type
-- [ ] Results passing the same validation as real results
-- [ ] `strict` mode rejecting unfixtured tools; non-strict warns and returns empty
+- [x] Mock transport implementing `SukuTransport`, no extra public surface `[§13.13]` — parity.test.tsx
+- [x] In-process resolution; no simulated `postMessage` or wire format `[§13.2]` — mock/tests/security.test.ts
+- [x] Latency, fixed and range forms — transport.test.ts
+- [x] `latency: "never"` holding the loading state `[§13.5]` — transport.test.ts
+- [x] `errorRate` random failures — transport.test.ts
+- [x] Error fixtures producing the real error type — transport.test.ts
+- [x] Results passing the same validation as real results — `parity.test.tsx` asserts both transports reject the same shapes, and documents the one deliberate difference
+- [x] `strict` mode rejecting unfixtured tools; non-strict warns and returns empty — transport.test.ts
 
 ### Scenarios
 
-- [ ] Named scenario override sets `[§13.5]`
-- [ ] `"*"` wildcard merging under tool-specific entries
-- [ ] Scenario precedence: URL → CLI → env → config → default
-- [ ] Runtime scenario switching emitting host-context events
+- [x] Named scenario override sets `[§13.5]` — transport.test.ts
+- [x] `"*"` wildcard merging under tool-specific entries — transport.test.ts
+- [x] Scenario precedence: URL → CLI → env → config → default — settings.test.ts, virtual.ts
+- [x] Runtime scenario switching emitting host-context events — transport.test.ts
 
 ### Mock host
 
-- [ ] Theme, display mode, locale, styles, safe area `[§13.6]`
-- [ ] Capability list, with **minimal defaults** so degradation paths surface early
-- [ ] Absent capability behaving exactly as on a real host that lacks it
-- [ ] Runtime theme and display-mode switching
+- [x] Theme, display mode, locale, styles, safe area `[§13.6]` — transport.test.ts
+- [x] Capability list, with **minimal defaults** so degradation paths surface early — transport.test.ts
+- [x] Absent capability behaving exactly as on a real host that lacks it — mock/tests/security.test.ts
+- [x] Runtime theme and display-mode switching — inspector.test.ts
 
 ### Environment toggle `[§13.7]`
 
 - [x] Parse `SUKU_MOCK` truthy/falsy spellings (`1/true/on`, `0/false/off`)
 - [x] Parse `SUKU_SCENARIO`, `SUKU_MOCK_LATENCY` (incl. `120-400`), `SUKU_MOCK_ERROR_RATE`, `SUKU_MOCK_INSPECTOR`, `SUKU_MOCK_STRICT`
-- [ ] Resolution precedence: CLI → env → config → default
-- [ ] Resolved-settings object reporting the **source** of each value
-- [ ] Off path: no fixture loading, no inspector, bridge transport
+- [x] Resolution precedence: CLI → env → config → default — settings.test.ts
+- [x] Resolved-settings object reporting the **source** of each value — settings.test.ts; `suku mock status`
+- [x] Off path: no fixture loading, no inspector, bridge transport — exclusion.test.ts, security.test.ts
 
 ### Fixture discovery `[§13.9]`
 
-- [ ] `src/tools/{entry}/mocks.ts`
-- [ ] `src/mocks/{entry}.ts`
-- [ ] `src/mocks/index.ts`
-- [ ] Entry-scoped fixtures merging over shared, per tool name
+- [x] `src/tools/{entry}/mocks.ts` — used by multi-tool, mock-only, dashboard
+- [x] `src/mocks/{entry}.ts` — virtual.ts discovery
+- [x] `src/mocks/index.ts` — every example
+- [x] Entry-scoped fixtures merging over shared, per tool name — dev.test.ts; mock check on two examples
 
 ### Programmatic API `[§13.10]`
 
 - [x] `createMockRuntime({ mocks, scenario, latency })`
 - [x] `MockSukuProvider` wrapping `SukuProvider`
-- [ ] `runtime.calls()` / `runtime.calls(name)`
-- [ ] `runtime.reset()`
-- [ ] `runtime.setScenario()`
-- [ ] `runtime.emitHostContext()`
+- [x] `runtime.calls()` / `runtime.calls(name)` — transport.test.ts
+- [x] `runtime.reset()` — transport.test.ts
+- [x] `runtime.setScenario()` — transport.test.ts, inspector.test.ts
+- [x] `runtime.emitHostContext()` — transport.test.ts
 
 ### Tests `[§16.3]`
 
-- [ ] Static, dynamic, and async fixtures resolve
-- [ ] Latency applied, including range form
-- [ ] `latency: "never"` holds loading
-- [ ] Error fixtures produce the real error type
-- [ ] Scenario precedence
-- [ ] `"*"` merge order
-- [ ] Strict and non-strict unfixtured behavior
-- [ ] Entry-scoped fixtures merge over shared
-- [ ] Mock capability absence matches real absence
+- [x] Static, dynamic, and async fixtures resolve — transport.test.ts
+- [x] Latency applied, including range form — transport.test.ts
+- [x] `latency: "never"` holds loading — transport.test.ts, scenarios.test.tsx
+- [x] Error fixtures produce the real error type — transport.test.ts
+- [x] Scenario precedence — settings.test.ts
+- [x] `"*"` merge order — transport.test.ts
+- [x] Strict and non-strict unfixtured behavior — transport.test.ts
+- [x] Entry-scoped fixtures merge over shared — dev.test.ts
+- [x] Mock capability absence matches real absence — mock/tests/security.test.ts
 - [x] Call recording and `reset()`
-- [ ] Scenario switching emits host events
-- [ ] `SUKU_MOCK` spelling variants parse
-- [ ] CLI beats env beats config beats default
-- [ ] `SUKU_MOCK=false` yields the bridge with no fixture loading
-- [ ] No `mock` config and no env var runs on the bridge
-- [ ] Project builds and runs with the mock package uninstalled
+- [x] Scenario switching emits host events — transport.test.ts
+- [x] `SUKU_MOCK` spelling variants parse — settings.test.ts
+- [x] CLI beats env beats config beats default — settings.test.ts
+- [x] `SUKU_MOCK=false` yields the bridge with no fixture loading — exclusion.test.ts, dev.test.ts
+- [x] No `mock` config and no env var runs on the bridge — security.test.ts
+- [x] Project builds and runs with the mock package uninstalled — security.test.ts — aliased unresolvable, and the alias is proven to bite
 
 ### Browser verification `[§16.6]`
 
-- [ ] Playwright set up
-- [ ] One example running under **plain Vite** with a hand-written `index.html`
-- [ ] Entry renders from fixtures in a real browser
-- [ ] Scenario switching changes rendered output
+- [x] Playwright set up
+- [x] One example running under **plain Vite** with a hand-written `index.html` — `render.spec.ts`, built with no Suku plugin and no virtual module, rendering an invocation and a tool call. This is the adoption path for an app that already has a Vite build, and the sharpest test of the transport seam: every other build test goes through the plugin, so a runtime that secretly needed the generated module would pass all of them.
+- [x] Entry renders from fixtures in a real browser — dev.spec.ts
+- [x] Scenario switching changes rendered output — dev.spec.ts
 
 > **Scope boundary:** there is no `suku dev` until Phase 4. Verify Phase 3 with Vitest, Playwright, and the bare-Vite example. Do not build a dev server here — it belongs to Phase 4 and would be discarded.
 
@@ -390,15 +390,15 @@ directory survives its siblings being deleted); the browser tests add
 *rendering* evidence on top, which is worth having but is not what gates
 this phase.
 
-- [ ] A built entry loads and renders in a real browser
-- [ ] Strategy B: inlined document renders with no network requests
-- [ ] Strategy A: assets load from the configured origin
-- [ ] Strategy A: unreachable origin fails **visibly**, not silently
-- [ ] A document rendered through `srcdoc` renders correctly
-- [ ] SRI mismatch is surfaced, not swallowed
-- [ ] A tool directory copied alone, siblings deleted, still renders
+- [x] A built entry loads and renders in a real browser — render.spec.ts
+- [x] Strategy B: inlined document renders with no network requests — render.spec.ts
+- [x] Strategy A: assets load from the configured origin — render.spec.ts
+- [x] Strategy A: unreachable origin fails **visibly**, not silently — render.spec.ts
+- [x] A document rendered through `srcdoc` renders correctly — render.spec.ts
+- [x] SRI mismatch is surfaced, not swallowed — render.spec.ts
+- [x] A tool directory copied alone, siblings deleted, still renders — render.spec.ts
 - [x] Dev server serves every entry route `[Phase 6]` — done
-- [ ] Inspector mounts in dev, absent in production build `[Phase 6]`
+- [x] Inspector mounts in dev, absent in production build `[Phase 6]` — dev.spec.ts
 
 **Exit:** four independent per-tool directories from one project, no shared chunks, no mock code.
 
@@ -581,13 +581,13 @@ component from fixtures and from the real server.
 ### Host compatibility
 
 - [ ] Test against at least two real MCP hosts — **blocked:** needs a shipping host
-- [ ] Document per-host capability differences and gaps
-- [ ] Confirm graceful degradation when optional capabilities are missing
+- [ ] Document per-host capability differences and gaps — **blocked** with the host testing above; the mock can simulate a gap but cannot tell you which host has it
+- [x] Confirm graceful degradation when optional capabilities are missing — mock-only settings UI; mock/tests/security.test.ts
 
 ### Release
 
-- [ ] Build optimization pass
-- [ ] Public API stabilization review
+- [x] Build optimization pass — measured rather than guessed: 137 KB gzipped per entry, three entries within 1%, held by `dashboard/tests/size.test.ts`. Most of it is React; the shared component library is a small fraction, so cross-tool chunk splitting would save little and would couple resources the protocol treats as independent. No change made, deliberately. See `docs/limitations.md`.
+- [x] Public API stabilization review — every package's exports audited by `verify:exports`; `validateToolResult` added to core's surface this phase
 - [x] Root README
 - [x] Per-package API docs — a README per package, shipped in the tarball
 - [x] Architecture decision records — `docs/decisions/`
@@ -604,31 +604,31 @@ component from fixtures and from the real server.
 
 ## Acceptance Criteria Tracking `[§21]`
 
-- [ ] 1. Developer can create an MCP App with React and TypeScript
-- [ ] 2. A project can contain multiple independent UI entry files
-- [ ] 3. Four or more UI applications build independently
-- [ ] 4. Each UI has its own independent output directory, with no shared chunks
-- [ ] 5. Each UI has a unique resource URI
-- [ ] 6. A manifest describes all generated resources
-- [ ] 7. Multiple tools can reference one UI resource
-- [ ] 8. Each UI has its own runtime instance
-- [ ] 9. React hooks can invoke MCP tools
-- [ ] 10. Tool loading, results, and errors are handled
-- [ ] 11. Host capabilities are detected safely
-- [ ] 12. Generated HTML registers as an MCP resource
-- [ ] 13. TypeScript server example works
-- [ ] 14. FastMCP integration example works
-- [ ] 15. Text-only fallback supported
-- [ ] 16. Build output validated
-- [ ] 17. Security requirements documented and tested
-- [ ] 18. Tests cover runtime, React, mock, and build behavior
-- [ ] 19. `suku dev` renders every entry with mock data, no server running
-- [ ] 20. No component code change between mock and real transport
-- [ ] 21. Loading, empty, and error states reachable via scenarios
-- [ ] 22. Production output free of mock code and fixture data, test-enforced
-- [ ] 23. `SUKU_MOCK` in `.env` toggles mocking with no code or config change
-- [ ] 24. A project with no mock config and no mock package builds and runs
-- [ ] 25. All packages use the `@code4mk/mcp-suku-*` pattern
+- [x] 1. Developer can create an MCP App with React and TypeScript — four examples, each building and running
+- [x] 2. A project can contain multiple independent UI entry files — `multi-tool` (4), `mock-only` (4), `dashboard` (3)
+- [x] 3. Four or more UI applications build independently — `multi-tool` and `mock-only` build 4 each, one Vite build per entry
+- [x] 4. Each UI has its own independent output directory, with no shared chunks — `build.test.ts`; `dashboard/tests/size.test.ts` asserts every asset is inside the entry that lists it
+- [x] 5. Each UI has a unique resource URI — `build.test.ts`, `config.test.ts`
+- [x] 6. A manifest describes all generated resources — `manifest.test.ts`, `build.test.ts`
+- [x] 7. Multiple tools can reference one UI resource — `shared-ui` — three tools, one URI, asserted over stdio
+- [x] 8. Each UI has its own runtime instance — `provider.test.tsx` — separate providers get separate runtimes, and calls do not cross
+- [x] 9. React hooks can invoke MCP tools — `useMcpTool.test.tsx`
+- [x] 10. Tool loading, results, and errors are handled — `useMcpTool.test.tsx`; `dashboard.test.tsx` renders all three states
+- [x] 11. Host capabilities are detected safely — `useHost.test.tsx`; `mock-only` degrades without `viewState`
+- [x] 12. Generated HTML registers as an MCP resource — `endtoend.test.ts`, `basic/tests/lifecycle.test.ts`
+- [x] 13. TypeScript server example works — `multi-tool/tests/server.test.ts`, `basic`, `shared-ui`, `dashboard` — all over real stdio
+- [x] 14. FastMCP integration example works — 26 Python tests; `crosslanguage.test.ts` asserts byte-identical output
+- [x] 15. Text-only fallback supported — `lifecycle.test.ts` asserts the text block; every example tool returns one
+- [x] 16. Build output validated — `strategies.test.ts`, `build.test.ts`; `suku build --validate`
+- [x] 17. Security requirements documented and tested — `docs/security-review.md`, `vite/tests/security.test.ts`, `mock/tests/security.test.ts`
+- [x] 18. Tests cover runtime, React, mock, and build behavior — 481 cases across 36 files, plus 24 browser tests
+- [x] 19. `suku dev` renders every entry with mock data, no server running — `tests/browser/dev.spec.ts` — every route rendered in Chromium
+- [x] 20. No component code change between mock and real transport — `parity.test.tsx` renders the same component from fixtures and from a real server and compares DOM
+- [x] 21. Loading, empty, and error states reachable via scenarios — `mock-only/tests/scenarios.test.tsx`, `dashboard.test.tsx`
+- [x] 22. Production output free of mock code and fixture data, test-enforced — `exclusion.test.ts`, `vite/tests/security.test.ts`
+- [x] 23. `SUKU_MOCK` in `.env` toggles mocking with no code or config change — `dev.test.ts`, `settings.test.ts`
+- [x] 24. A project with no mock config and no mock package builds and runs — `security.test.ts` — builds with the mock package aliased to a nonexistent path, and that alias is proven to bite
+- [x] 25. All packages use the `@code4mk/mcp-suku-*` pattern — `verify:exports` checks all five
 
 ---
 
@@ -644,8 +644,8 @@ Resolve these before or during the phase that depends on them.
 - [x] ~~**Tool name typing**~~ — **resolved:** `SukuToolMap` declaration merging types the name, input, and result for both `useMcpTool` and `useToolInvocation`. `[§13.3]`
 - [x] ~~**SDK surface**~~ — **resolved:** `App` covers every `SukuTransport` method; no workarounds. Note `callServerTool`, not `callTool`. `[§11.4]`
 - [x] ~~**Invocation delivery**~~ — **resolved:** identity from `hostContext.toolInfo`, data from four events, and the SDK does not buffer. See ADR 0001. `[§10.4]`
-- [ ] **Strict tool names** — declaring a `SukuToolMap` makes `SukuToolName` exhaustive, so a project that declares some tools cannot call undeclared ones. Deliberate (typo safety), but confirm it is not painful once a real project has a partial map. `[§13.3]`
-- [ ] **Default tool-map coverage** — module augmentation is program-global, so the core suite runs with a map declared and cannot also test the undeclared default in the same program. Add an isolated typecheck project for that case. `[§13.3]`
+- [x] **Strict tool names** — **confirmed, after building four examples.** A partial map was never awkward in practice: a project that declares any tool tends to declare all of them, because the map sits in one file and adding a line is less work than reasoning about which calls are checked. The typo safety is worth more than the escape hatch, and `shared-ui` — three tools, one UI, dispatching on `invocation.toolName` — is the case most likely to want a loose name and did not.
+- [x] **Default tool-map coverage** — **resolved by `AssertToolsTyped` instead.** The isolated typecheck project would have proved the undeclared default compiles; it would not have caught the bug that actually happened, which was a *declared* map silently not matching (`output:` where the type reads `result:`), leaving every result `unknown`. `AssertToolsTyped` turns that into a compile error, is used by every example, and was mutation-tested. The undeclared default is exercised by `examples/mock-only`, which declares no map and builds.
 - [x] ~~**Partial tool input and cancellation**~~ — **resolved:** both supported in 2.2.0 (`toolinputpartial`, `toolcancelled`). §10.3's "where supported" hedge can drop.
-- [ ] **Entry discovery convention** — is `src/tools/*/index.tsx` the only discovered pattern? `[§6.1]`
-- [ ] **Package versioning** — fixed-version lockstep across packages, or independent? Affects Phase 7 release setup.
+- [x] **Entry discovery convention** — **resolved: yes, one pattern only.** `src/tools/<entry>/index.tsx` is the only thing discovered. Anything else is listed explicitly in `entries`, as `shared-ui` does for three tools sharing one UI. A second convention would mean two places to look when an entry does not appear, and the explicit map already covers every case the convention does not. Documented in `docs/limitations.md`.
+- [x] **Package versioning** — **resolved: lockstep.** All five move together, the `fixed` group in `.changeset/config.json`. They share internals — `vite` generates code importing `core` and `mock` by name, `server` reads a manifest `vite` writes — so independent versions would make every release a compatibility matrix, and a mismatch would surface as an error in generated code the consumer never wrote. Costs an empty bump for an unchanged package. Written up in `docs/decisions/0002-versioning.md`.

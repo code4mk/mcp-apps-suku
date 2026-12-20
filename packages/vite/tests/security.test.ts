@@ -117,3 +117,87 @@ describe("requirement 22 — no fixture data in production output", () => {
     expect(output).not.toContain("mcp-suku-mock");
   }, 120_000);
 });
+
+describe("criterion 24 — a project without the mock package", () => {
+  /**
+   * Builds with the mock package unresolvable.
+   *
+   * Asserting the output has no reference to it is weaker than it
+   * sounds: the build could still have resolved, loaded and tree-shaken
+   * it, which would fail for a consumer who never installed it. Aliasing
+   * it to a path that does not exist makes any attempt to resolve it a
+   * build error, so a passing build proves it was never needed.
+   */
+  it("builds when @code4mk/mcp-suku-mock cannot be resolved at all", async () => {
+    const root = copyFixture();
+    const outDir = join(root, "dist");
+
+    await buildSuku({
+      root,
+      logger: () => undefined,
+      config: {
+        name: "no-mock-app",
+        // No `mock` block at all, as a project that never wanted one.
+        build: { outDir },
+        vite: {
+          resolve: {
+            alias: {
+              "@code4mk/mcp-suku-mock": join(root, "this-path-does-not-exist.js"),
+            },
+          },
+        },
+      },
+    });
+
+    const output = outputText(outDir);
+    expect(output).not.toContain("mcp-suku-mock");
+    expect(output).toContain('id="root"');
+  }, 120_000);
+
+  /** And the same project still has a working transport seam. */
+  it("emits a runtime module that uses the real bridge", async () => {
+    const root = copyFixture();
+    const outDir = join(root, "dist");
+
+    await buildSuku({
+      root,
+      logger: () => undefined,
+      config: { name: "no-mock-app", build: { outDir } },
+    });
+
+    const output = outputText(outDir);
+    expect(output).not.toContain("createMockRuntime");
+    expect(output).not.toContain("mountInspector");
+  }, 120_000);
+});
+
+describe("the unresolvable-alias check is not vacuous", () => {
+  /**
+   * The same alias with mocking *on* must fail the build.
+   *
+   * Without this, the test above would pass even if the alias were
+   * ignored — and it would then be asserting nothing at all.
+   */
+  it("fails when mocking is on and the mock package cannot resolve", async () => {
+    const root = copyFixture();
+
+    await expect(
+      buildSuku({
+        root,
+        logger: () => undefined,
+        mock: true,
+        config: {
+          name: "no-mock-app",
+          build: { outDir: join(root, "dist") },
+          vite: {
+            resolve: {
+              alias: {
+                "@code4mk/mcp-suku-mock": join(root, "this-path-does-not-exist.js"),
+              },
+            },
+          },
+        },
+      }),
+    ).rejects.toThrow();
+  }, 120_000);
+});

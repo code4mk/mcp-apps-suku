@@ -1657,6 +1657,36 @@ Watching for changes...
 8. Only the documented `SUKU_*` keys reach the bundle. Other `.env` values must never be injected.
 9. A UI that works against mocks and breaks against a real server is a contract bug worth surfacing — so fixture validation must be strict by default.
 
+### 13.13.1 Shared result validation
+
+Constraint 4 is enforced by one function, `validateToolResult` in
+`core`, called by both transports. It is not two checks that agree by
+inspection; it is the same code on both paths. If it were duplicated,
+the copies would drift, and the drift would only show up against a live
+server.
+
+It is deliberately narrower than the full MCP schema. It rejects what is
+definitely malformed — a result that is not an object, a non-array
+`content`, a content block with no `type` string, a text block with no
+`text`, a `structuredContent` that is not a plain object, a non-boolean
+`isError` — and allows everything else, including content block types it
+has never heard of and a result with `structuredContent` and no
+`content`. **A check stricter than the protocol is worse than no check**:
+it rejects working servers, and the failure appears in production
+against a server that was correct all along.
+
+The two paths differ in exactly one place, documented in
+`packages/ui/mock/tests/parity.test.tsx`: the mock normalises a
+fixture's `isError` to a real boolean before validating, because
+`SukuFixture["isError"]` is typed `boolean` and a non-boolean there is
+already a compile error. A server is not typed by this project, so the
+bridge checks it at runtime.
+
+A `SukuError` raised by this check passes through the bridge's error
+handling unwrapped. Re-wrapping it would replace "returned a content
+block at index 0 with no type string" with "Tool x failed", which is how
+a precise error becomes a debugging session.
+
 ---
 
 # 14. Host Integration

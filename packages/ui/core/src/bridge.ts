@@ -2,6 +2,7 @@ import type { AppEventMap } from "@modelcontextprotocol/ext-apps";
 
 import { Emitter } from "./emitter.js";
 import { SukuError } from "./errors.js";
+import { validateToolResult } from "./result.js";
 import { InvocationTracker } from "./invocation.js";
 import type { SukuTransport } from "./transport.js";
 import type {
@@ -139,9 +140,15 @@ export class BridgeTransport implements SukuTransport {
     }
 
     try {
-      return await this.#app.callServerTool(
-        { name, arguments: args },
-        options?.signal ? { signal: options.signal } : undefined,
+      // Validated here rather than returned raw, so a server that does
+      // not keep to the schema fails with a message naming the tool
+      // and the field, not somewhere later in a component.
+      return validateToolResult(
+        name,
+        await this.#app.callServerTool(
+          { name, arguments: args },
+          options?.signal ? { signal: options.signal } : undefined,
+        ),
       );
     } catch (error) {
       if (options?.signal?.aborted) {
@@ -149,6 +156,13 @@ export class BridgeTransport implements SukuTransport {
           cause: error,
         });
       }
+      // A SukuError is already this package's own, with a code and a
+      // message that says what went wrong. Re-wrapping it would replace
+      // "returned a content block at index 0 with no type string" with
+      // a bare "failed", which is how a precise error becomes a
+      // debugging session.
+      if (SukuError.is(error)) throw error;
+
       throw new SukuError("tool_call_failed", `Tool "${name}" failed.`, {
         cause: error,
       });

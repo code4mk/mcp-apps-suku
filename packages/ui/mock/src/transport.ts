@@ -2,6 +2,7 @@ import {
   Emitter,
   InvocationTracker,
   SukuError,
+  validateToolResult,
   type CallToolResult,
   type McpUiHostCapabilities,
   type McpUiHostContext,
@@ -163,7 +164,10 @@ export class MockTransport implements SukuTransport {
       throw new SukuError("tool_call_failed", message);
     }
 
-    const result = fixtureToResult(fixture);
+    // The same check the bridge runs on a real server's answer. A
+    // fixture that could not have come from a real server should fail
+    // here, in development, rather than pass locally and fail live.
+    const result = validateToolResult(name, fixtureToResult(fixture));
     record({ name, args, at, result });
 
     if (fixture.isError) {

@@ -6,6 +6,7 @@ export {
 export { Emitter } from "./emitter.js";
 export { SukuError } from "./errors.js";
 export { InvocationTracker } from "./invocation.js";
+export { validateToolResult } from "./result.js";
 export {
   createSukuRuntime,
   type CreateSukuRuntimeOptions,

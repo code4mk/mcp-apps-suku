@@ -2,6 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 
+import type { SukuRuntime } from "@code4mk/mcp-suku-core";
+
 import { SukuProvider } from "../src/SukuProvider.js";
 import { useSuku } from "../src/hooks/useSuku.js";
 import { FakeApp, hostContextWithTool, runtimeFor } from "./harness.js";
@@ -153,5 +155,73 @@ describe("SukuProvider", () => {
 
   it("throws a useful message outside a provider", () => {
     expect(() => render(<Status />)).toThrowError(/must be called inside a <SukuProvider>/);
+  });
+});
+
+describe("criterion 8 — each UI has its own runtime", () => {
+  /**
+   * Two providers, two runtimes.
+   *
+   * In a build each entry is its own document, so this is trivially
+   * true there. It is worth asserting for the cases where it is not: a
+   * test, a story, or a host rendering two Suku UIs in one page.
+   * Sharing a runtime would mean one UI seeing the other's invocation
+   * and tool calls.
+   */
+  it("gives separate providers separate runtimes", async () => {
+    const seen: unknown[] = [];
+
+    function Probe() {
+      const { runtime } = useSuku();
+      if (runtime && !seen.includes(runtime)) seen.push(runtime);
+      return null;
+    }
+
+    const first = new FakeApp();
+    const second = new FakeApp();
+
+    render(
+      <>
+        <SukuProvider createRuntime={() => runtimeFor(first)}>
+          <Probe />
+        </SukuProvider>
+        <SukuProvider createRuntime={() => runtimeFor(second)}>
+          <Probe />
+        </SukuProvider>
+      </>,
+    );
+
+    await waitFor(() => expect(seen).toHaveLength(2));
+    expect(seen[0]).not.toBe(seen[1]);
+  });
+
+  /** A call made through one is invisible to the other. */
+  it("keeps tool calls separate between them", async () => {
+    const first = new FakeApp();
+    const second = new FakeApp();
+    const runtimes: SukuRuntime[] = [];
+
+    function Probe() {
+      const { runtime } = useSuku();
+      if (runtime && !runtimes.includes(runtime)) runtimes.push(runtime);
+      return null;
+    }
+
+    render(
+      <>
+        <SukuProvider createRuntime={() => runtimeFor(first)}>
+          <Probe />
+        </SukuProvider>
+        <SukuProvider createRuntime={() => runtimeFor(second)}>
+          <Probe />
+        </SukuProvider>
+      </>,
+    );
+
+    await waitFor(() => expect(runtimes).toHaveLength(2));
+    await runtimes[0]!.callTool("get_projects", {});
+
+    expect(first.toolCalls).toHaveLength(1);
+    expect(second.toolCalls).toHaveLength(0);
   });
 });

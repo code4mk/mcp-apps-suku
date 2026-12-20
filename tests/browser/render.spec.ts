@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { build, cleanup, outputDir, serveStatic } from "./helpers.js";
+import { build, buildPlainVite, cleanup, outputDir, serveStatic } from "./helpers.js";
 
 test.afterAll(cleanup);
 
@@ -210,6 +210,43 @@ test.describe("Strategy A — assets over HTTP", () => {
       await expect(page.locator("#suku-asset-error")).toBeVisible();
     } finally {
       await tampered.close();
+    }
+  });
+});
+
+test.describe("plain Vite, no Suku plugin", () => {
+  /**
+   * Proves the React layer is usable in an existing Vite app.
+   *
+   * Every other build test here goes through the Suku plugin, so if the
+   * runtime quietly depended on the generated `virtual:suku/runtime`
+   * module, nothing else would notice — and a consumer adding Suku to
+   * an app they already have would be the one to find out.
+   */
+  test("renders from fixtures with a hand-written index.html", async ({ page }) => {
+    const dir = await buildPlainVite();
+    const server = await serveStatic(dir);
+
+    try {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(String(e)));
+      page.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+
+      // serveStatic maps no directory to an index, as a host does not.
+      await page.goto(`${server.origin}/index.html`);
+
+      await expect(page.getByTestId("tool"), errors.join("\n")).toHaveText(
+        "get_projects",
+      );
+      await expect(page.getByTestId("list")).toContainText("Atlas");
+
+      // And a tool call works, so it is not just the invocation.
+      await page.getByRole("button", { name: "Refresh" }).click();
+      await expect(page.getByTestId("list")).toContainText("Refreshed");
+    } finally {
+      await server.close();
     }
   });
 });

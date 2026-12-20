@@ -14,6 +14,12 @@ importers:
       '@changesets/cli':
         specifier: ^2.31.1
         version: 2.31.1(@types/node@22.20.8)
+      '@code4mk/mcp-suku-mock':
+        specifier: workspace:*
+        version: link:packages/ui/mock
+      '@code4mk/mcp-suku-react':
+        specifier: workspace:*
+        version: link:packages/ui/react
       '@code4mk/mcp-suku-vite':
         specifier: workspace:*
         version: link:packages/vite
@@ -35,9 +41,18 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.8
+      '@vitejs/plugin-react':
+        specifier: ^4.7.0
+        version: 4.7.0(vite@6.4.6(@types/node@22.20.8)(tsx@4.23.16)(yaml@2.9.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
       turbo:
         specifier: ^2.3.3
         version: 2.11.17
@@ -47,6 +62,9 @@ importers:
       typescript-eslint:
         specifier: ^8.18.1
         version: 8.76.0(eslint@9.39.5)(typescript@5.9.3)
+      vite:
+        specifier: ^6.4.6
+        version: 6.4.6(@types/node@22.20.8)(tsx@4.23.16)(yaml@2.9.1)
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.8)(jsdom@25.0.1)
@@ -209,9 +227,6 @@ importers:
       jsdom:
         specifier: ^25.0.1
         version: 25.0.1
-      tsx:
-        specifier: ^4.19.2
-        version: 4.23.16
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

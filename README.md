@@ -139,6 +139,13 @@ Python 3.12 and `examples/multi-tool/server-python/requirements.txt`.
 [The full list](docs/limitations.md) is worth reading before you build
 on this.
 
+## Using it in an app you already have
+
+Suku's React layer does not require its build plugin. `SukuProvider`
+takes a `createRuntime` function, so an existing Vite app can use the
+hooks with a hand-written `index.html` and no Suku config at all — a
+browser test builds exactly that and renders it.
+
 ## License
 
 MIT © code4mk

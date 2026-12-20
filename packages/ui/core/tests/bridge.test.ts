@@ -233,3 +233,85 @@ describe("BridgeTransport", () => {
     expect(app.connectCalls).toBe(1);
   });
 });
+
+describe("result validation, shared by both transports", () => {
+  /**
+   * A malformed result must name the tool and the field.
+   *
+   * The bridge used to return whatever the SDK handed back, so a server
+   * that broke the schema surfaced as a confusing failure inside a
+   * component rather than at the call. The mock runs the same check, so
+   * a fixture no real server could produce fails in development.
+   */
+  it("rejects a result that is not an object", async () => {
+    const app = new FakeApp();
+    app.toolResult = "just a string" as never;
+    const transport = new BridgeTransport({ app });
+    await transport.connect();
+
+    await expect(transport.callTool("get_projects", {})).rejects.toThrow(
+      /Tool "get_projects" returned a string, not a result object/,
+    );
+  });
+
+  it("rejects a non-array content", async () => {
+    const app = new FakeApp();
+    app.toolResult = { content: { type: "text" } } as never;
+    const transport = new BridgeTransport({ app });
+    await transport.connect();
+
+    await expect(transport.callTool("get_projects", {})).rejects.toThrow(
+      /"content" that is an object, not an array/,
+    );
+  });
+
+  it("rejects a text block with no text", async () => {
+    const app = new FakeApp();
+    app.toolResult = { content: [{ type: "text" }] } as never;
+    const transport = new BridgeTransport({ app });
+    await transport.connect();
+
+    await expect(transport.callTool("get_projects", {})).rejects.toThrow(
+      /text block at index 0 with no "text" string/,
+    );
+  });
+
+  it("rejects a structuredContent that is an array", async () => {
+    const app = new FakeApp();
+    app.toolResult = { content: [], structuredContent: [1, 2] } as never;
+    const transport = new BridgeTransport({ app });
+    await transport.connect();
+
+    await expect(transport.callTool("get_projects", {})).rejects.toThrow(
+      /"structuredContent" that is an array, not an object/,
+    );
+  });
+
+  /**
+   * The check must not be stricter than the protocol. Rejecting a
+   * working server is worse than the problem it solves.
+   */
+  it("allows a result with structuredContent and no content", async () => {
+    const app = new FakeApp();
+    // Cast because `CallToolResult` requires `content`. That is the
+    // point: the runtime check is deliberately laxer than the type, so
+    // a server that omits a field this project's types insist on is
+    // still usable. Being stricter here would reject it in production.
+    app.toolResult = { structuredContent: { projects: [] } } as never;
+    const transport = new BridgeTransport({ app });
+    await transport.connect();
+
+    await expect(transport.callTool("get_projects", {})).resolves.toEqual({
+      structuredContent: { projects: [] },
+    });
+  });
+
+  it("allows a content block of a type it has never heard of", async () => {
+    const app = new FakeApp();
+    app.toolResult = { content: [{ type: "something-new", payload: 1 }] } as never;
+    const transport = new BridgeTransport({ app });
+    await transport.connect();
+
+    await expect(transport.callTool("get_projects", {})).resolves.toBeDefined();
+  });
+});
