@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 
-import { entryIds, loadManifest, registerSukuResources, type LoadedManifest } from "./deps.js";
-import { registerTools } from "./tools.js";
+import { entryIds, loadManifest, type LoadedManifest } from "../src/index.js";
+import { registerSukuResources } from "../src/mcp.js";
+import { registerTools } from "./multi-tool-tools.js";
 
 export interface CreatedServer {
   readonly server: McpServer;

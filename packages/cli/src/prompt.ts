@@ -103,15 +103,27 @@ function write(text: string): void {
   process.stdout.write(text);
 }
 
-/** Ask a question with a fixed set of answers. */
-export async function select(question: string, choices: readonly Choice[]): Promise<string> {
+/**
+ * Ask a question with a fixed set of answers.
+ *
+ * `initial` is where the cursor starts, so the recommended choice can be a
+ * press of enter rather than a scroll. It is clamped: a caller that computes
+ * it from a lookup should get the first entry, not a blank list.
+ */
+export async function select(
+  question: string,
+  choices: readonly Choice[],
+  initial = 0,
+): Promise<string> {
   if (choices.length === 0) throw new Error("select() needs at least one choice.");
+
+  const start = Number.isInteger(initial) ? Math.min(Math.max(initial, 0), choices.length - 1) : 0;
 
   write(`\n\u001b[1m?\u001b[0m ${question}\n`);
   write(`\u001b[2m  ↑↓ to move, number to jump, enter to choose\u001b[0m\n`);
   write("\u001b[?25l"); // Hide the cursor; it has nowhere useful to sit.
 
-  let state: SelectState = { index: 0, done: false, cancelled: false };
+  let state: SelectState = { index: start, done: false, cancelled: false };
   let drawn = 0;
 
   const draw = (): void => {

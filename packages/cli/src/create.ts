@@ -24,12 +24,25 @@ export interface TemplateInfo {
   readonly name: string;
   readonly summary: string;
   readonly description: string;
+  /** True for the one `suku create` uses when no template is named. */
+  readonly default?: boolean;
+}
+
+/**
+ * The template used when nobody names one.
+ *
+ * Read from the manifest's `default` flag rather than taken from position,
+ * so reordering the picker's list cannot silently change what a bare
+ * `suku create` produces. The fallback keeps an older manifest working.
+ */
+export function defaultTemplate(templates: readonly TemplateInfo[]): TemplateInfo | undefined {
+  return templates.find((entry) => entry.default === true) ?? templates[0];
 }
 
 export interface CreateOptions {
   /** Directory to create, absolute or relative to `cwd`. */
   readonly target: string;
-  /** Template name; defaults to the first one. */
+  /** Template name; defaults to the one the manifest marks. */
   readonly template?: string | undefined;
   /** Project name; defaults to the target directory's name. */
   readonly name?: string | undefined;
@@ -119,7 +132,7 @@ export function occupancy(directory: string): number {
 
 export function createProject(options: CreateOptions): CreateResult {
   const templates = listTemplates();
-  const wanted = options.template ?? templates[0]?.name;
+  const wanted = options.template ?? defaultTemplate(templates)?.name;
   const template = templates.find((entry) => entry.name === wanted);
 
   if (!template) {

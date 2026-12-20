@@ -11,8 +11,7 @@
       "@code4mk-dev/mcp-suku-core",
       "@code4mk-dev/mcp-suku-react",
       "@code4mk-dev/mcp-suku-mock",
-      "@code4mk-dev/mcp-suku-vite",
-      "@code4mk-dev/mcp-suku-server"
+      "@code4mk-dev/mcp-suku-vite"
     ]
   ],
   "ignore": [

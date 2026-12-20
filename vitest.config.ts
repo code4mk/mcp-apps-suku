@@ -34,6 +34,7 @@ export default defineConfig({
       "packages/**/tests/**/*.test.tsx",
       "examples/**/tests/**/*.test.ts",
       "examples/**/tests/**/*.test.tsx",
+      "reference/**/tests/**/*.test.ts",
     ],
     exclude: ["**/node_modules/**", "**/dist/**"],
     environmentMatchGlobs: [

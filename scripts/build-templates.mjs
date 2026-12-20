@@ -39,9 +39,11 @@ const SKIP_DIRS = new Set([
   "venv",
   ".pytest_cache",
   ".mypy_cache",
-  // A scaffolded project gets one server, in the language its
-  // package.json already commits it to. The Python server stays in
-  // examples/multi-tool, where the cross-language parity test needs it.
+  // A scaffolded project gets no server at all. A Suku build is a
+  // directory and a manifest; which language registers it is the user's
+  // decision, and docs/serving.md is how. See reference/server for a
+  // worked TypeScript one.
+  "server",
   "server-python",
 ]);
 
@@ -49,29 +51,36 @@ const SKIP_DIRS = new Set([
 const SKIP_FILES = new Set([".DS_Store"]);
 
 /** Dependencies only the repository's own tests need. */
-const TEST_ONLY = new Set(["@modelcontextprotocol/client"]);
+const TEST_ONLY = new Set(["@modelcontextprotocol/client", "tsx"]);
 
+/*
+ * Order is the order the picker lists them in: simplest first, so the list
+ * reads as a ramp. The default is marked, not inferred from position, because
+ * the two answer different questions — "what should someone read first" and
+ * "what should they get when they say nothing".
+ */
 const TEMPLATES = [
   {
     name: "basic",
     from: "examples/basic",
-    summary: "One tool, one UI, and a TypeScript MCP server.",
+    summary: "One tool, one UI, and its fixtures.",
     description:
       "The smallest complete MCP App: a single tool whose result renders " +
-      "as a UI, with a TypeScript server that registers both.",
+      "as a UI, with fixtures to develop it against.",
   },
   {
     name: "mock-only",
     from: "examples/mock-only",
-    summary: "Four UIs, no server. For frontend work on day one.",
+    summary: "Four UIs and every awkward state. For frontend work.",
     description:
-      "No server package at all. Every screen runs on fixtures, with " +
-      "scenarios for empty, loading, failing and degraded-host states.",
+      "Built for the states that are easy to forget: every screen ships " +
+      "scenarios for empty, loading, failing and degraded-host.",
   },
   {
     name: "multi-tool",
     from: "examples/multi-tool",
-    summary: "Four tools, four independent UIs, one TypeScript server.",
+    default: true,
+    summary: "Four tools, four independent UIs, one build.",
     description:
       "The multi-entry architecture: each tool builds into its own " +
       "directory, with its own resource URI, and can be served alone.",
@@ -107,7 +116,7 @@ function sukuRange() {
 
 
 /** Scripts that drive files a template does not carry. */
-const DROPPED_SCRIPTS = new Set(["server:python"]);
+const DROPPED_SCRIPTS = new Set(["server", "server:python"]);
 
 /**
  * Give every template the same commands.
@@ -272,7 +281,12 @@ function build(check) {
   }
 
   const manifest = {
-    templates: TEMPLATES.map(({ name, summary, description }) => ({ name, summary, description })),
+    templates: TEMPLATES.map(({ name, summary, description, default: isDefault }) => ({
+      name,
+      summary,
+      description,
+      ...(isDefault === true ? { default: true } : {}),
+    })),
   };
   staged.set("templates.json", `${JSON.stringify(manifest, null, 2)}\n`);
 

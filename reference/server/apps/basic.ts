@@ -3,7 +3,9 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-import { loadManifest, registerSukuResources, toolMeta } from "./deps.js";
+import { exampleDist } from "./dist.js";
+import { loadManifest, toolMeta } from "../src/index.js";
+import { registerSukuResources } from "../src/mcp.js";
 
 /** The whole application logic, such as it is. */
 function greet(name: string, formal: boolean): string {
@@ -52,6 +54,6 @@ export function createServer(outDir: string): McpServer {
 }
 
 if (import.meta.filename === process.argv[1]) {
-  const server = createServer(new URL("../dist/", import.meta.url).pathname);
+  const server = createServer(exampleDist("basic"));
   await server.connect(new StdioServerTransport());
 }

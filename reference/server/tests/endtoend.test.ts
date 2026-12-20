@@ -13,7 +13,7 @@ import { cleanupTemp } from "./helpers.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 // The build fixture already exists; reuse it rather than inventing a second.
-const PROJECT = resolve(here, "../../vite/tests/fixture");
+const PROJECT = resolve(here, "../../../packages/vite/tests/fixture");
 
 let loaded: LoadedManifest;
 let outDir: string;

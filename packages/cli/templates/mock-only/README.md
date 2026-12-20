@@ -1,6 +1,6 @@
 # __SUKU_APP_NAME__
 
-No server package at all. Every screen runs on fixtures, with scenarios for empty, loading, failing and degraded-host states.
+Built for the states that are easy to forget: every screen ships scenarios for empty, loading, failing and degraded-host.
 
 ```bash
 pnpm install

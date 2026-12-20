@@ -152,7 +152,9 @@ describe.skipIf(!BUILT)("prompting", () => {
     const result = invoke(["create", dir], ROOT);
 
     expect(result.status).toBe(0);
-    expect(result.out).toContain("basic");
+    // Spelled out rather than read from the manifest: this is the CLI's
+    // end of the contract, and should fail if the default ever moves.
+    expect(result.out).toContain("multi-tool");
   });
 
   /** --yes must suppress prompts even where a terminal exists. */

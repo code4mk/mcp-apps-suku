@@ -11,8 +11,8 @@ import {
   describeTickets,
   projectsByStatus,
   ticketsForProject,
-} from "../src/data.js";
-import { toolMeta, type LoadedManifest } from "./deps.js";
+} from "../../../examples/multi-tool/src/data.js";
+import { toolMeta, type LoadedManifest } from "../src/index.js";
 
 /**
  * Register the application's tools.
