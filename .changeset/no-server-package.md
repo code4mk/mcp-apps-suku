@@ -20,4 +20,7 @@ implementation lives in `reference/server`, which the repository's end-to-end
 tests run, so it is verified rather than merely written down.
 
 To keep the previous behaviour, copy `reference/server/src` into your project;
-the imports in the documented example then work unchanged.
+the imports in the documented example then work unchanged. An install already
+pinned to `@code4mk-dev/mcp-suku-server@1.3.0` keeps working — that version
+stays on the registry — but it receives no further releases, so it will not
+move with the rest of the framework.
