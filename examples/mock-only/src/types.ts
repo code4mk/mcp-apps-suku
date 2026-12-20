@@ -7,6 +7,10 @@ export interface Message {
   readonly preview: string;
   readonly unread: boolean;
   readonly receivedAt: string;
+  readonly starred: boolean;
+  readonly hasAttachment: boolean;
+  /** Zero or more, so the row has to cope with both. */
+  readonly labels: readonly string[];
 }
 
 export interface Draft {

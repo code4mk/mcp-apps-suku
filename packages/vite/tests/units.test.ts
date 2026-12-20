@@ -1,3 +1,7 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,6 +11,7 @@ import {
   localPath,
   readReferences,
   subresourceIntegrity,
+  unreachableAssets,
 } from "../src/assets.js";
 import { MANIFEST_VERSION, serializeManifest, validateManifest } from "../src/manifest.js";
 import type { SukuManifest } from "../src/manifest.js";
@@ -229,5 +234,61 @@ describe("injected environment keys", () => {
       "SUKU_MOCK_INSPECTOR",
     ]);
     for (const key of INJECTED_ENV_KEYS) expect(key.startsWith("SUKU_")).toBe(true);
+  });
+});
+
+/**
+ * The silent-font case.
+ *
+ * Vite emits any asset over `assetsInlineLimit` as its own file. With
+ * no `assetBaseUrl` the document is handed to the host as a string, so
+ * a `url(...)` in the CSS pointing at that file resolves against
+ * nothing: the stylesheet still loads, the rule still applies, and the
+ * font simply never arrives. Nothing logs. This is what catches it.
+ */
+describe("unreachable assets", () => {
+  function build(files: readonly string[]): string {
+    const out = mkdtempSync(join(tmpdir(), "suku-unreachable-"));
+    mkdirSync(join(out, "apps", "greeting", "assets"), { recursive: true });
+    for (const file of files) writeFileSync(join(out, file), "x");
+    return out;
+  }
+
+  const assets = [
+    { path: "apps/greeting/assets/index.js", type: "script" as const },
+    { path: "apps/greeting/assets/index.css", type: "style" as const },
+  ];
+
+  it("finds a font the HTML never references", () => {
+    const out = build([
+      "apps/greeting/index.html",
+      "apps/greeting/assets/index.js",
+      "apps/greeting/assets/index.css",
+      "apps/greeting/assets/body-ab12.woff2",
+    ]);
+
+    expect(unreachableAssets("apps/greeting", out, assets)).toEqual([
+      "apps/greeting/assets/body-ab12.woff2",
+    ]);
+  });
+
+  it("says nothing when every file travels with the document", () => {
+    const out = build([
+      "apps/greeting/index.html",
+      "apps/greeting/assets/index.js",
+      "apps/greeting/assets/index.css",
+    ]);
+
+    expect(unreachableAssets("apps/greeting", out, assets)).toEqual([]);
+  });
+
+  it("looks inside nested directories", () => {
+    const out = build(["apps/greeting/index.html"]);
+    mkdirSync(join(out, "apps", "greeting", "media", "deep"), { recursive: true });
+    writeFileSync(join(out, "apps", "greeting", "media", "deep", "clip.mp4"), "x");
+
+    expect(unreachableAssets("apps/greeting", out, [])).toEqual([
+      "apps/greeting/media/deep/clip.mp4",
+    ]);
   });
 });

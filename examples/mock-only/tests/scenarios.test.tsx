@@ -37,7 +37,7 @@ function show(
 describe("inbox", () => {
   it("renders the messages and the unread count", async () => {
     show(<InboxView />);
-    expect(await screen.findByText(/5 messages · 2 unread/)).toBeTruthy();
+    expect(await screen.findByText(/16 messages · 4 unread/)).toBeTruthy();
     expect(screen.getByText("Release Bot")).toBeTruthy();
   });
 
@@ -114,6 +114,7 @@ describe("settings", () => {
 
     const button = await screen.findByRole("button");
     expect(button).toHaveProperty("disabled", true);
-    expect(button.textContent).toMatch(/cannot store view state/);
+    // The button stays a verb; the reason sits beside it.
+    expect(await screen.findByText(/does not offer view state/)).toBeTruthy();
   });
 });

@@ -7,6 +7,7 @@ import {
   addLoadGuard,
   applyIntegrity,
   collectAssets,
+  unreachableAssets,
   inlineAssets,
   type AssetRef,
 } from "./assets.js";
@@ -199,6 +200,30 @@ export async function buildSuku(options: BuildOptions): Promise<BuildResult> {
       if (config.integrity) html = applyIntegrity(html, assets);
       html = addLoadGuard(html);
       writeFileSync(htmlPath, html);
+    }
+
+    if (!config.assetBaseUrl) {
+      /*
+       * Warn about files nothing can load. The served document is a
+       * self-contained string with no directory behind it, so an asset
+       * Vite emitted rather than inlined — typically a font or image
+       * over `assetsInlineLimit`, referenced from CSS — fetches from a
+       * path that does not exist. It fails silently at runtime, which
+       * is the worst place to find out.
+       */
+      const unreachable = unreachableAssets(entry.dir, config.outDir, assets);
+      if (unreachable.length > 0) {
+        log(
+          `\nWarning: ${entry.id} emitted ${unreachable.length} file${
+            unreachable.length === 1 ? "" : "s"
+          } nothing will load:\n` +
+            unreachable.map((path) => `  ${path}`).join("\n") +
+            `\n  Without assetBaseUrl the document is inlined, so only the HTML's own ` +
+            `scripts and styles travel with it.\n` +
+            `  Raise build.assetsInlineLimit in suku.config.ts to inline them, or set ` +
+            `assetBaseUrl to serve them.\n`,
+        );
+      }
     }
 
     if (config.format === "singlefile") {

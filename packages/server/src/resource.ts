@@ -12,16 +12,53 @@ export interface SukuResourceCsp {
   resourceDomains?: string[];
 }
 
+/**
+ * Sandbox permissions a UI resource asks the host for.
+ *
+ * Each maps to a Permissions-Policy feature the host MAY grant by
+ * setting the matching iframe `allow` attribute. Asking is not getting:
+ * a host may ignore any of them, so feature-detect in the UI rather
+ * than assuming. An empty object is the SDK's spelling for "requested".
+ */
+export interface SukuResourcePermissions {
+  camera?: Record<string, never>;
+  microphone?: Record<string, never>;
+  geolocation?: Record<string, never>;
+  clipboardWrite?: Record<string, never>;
+}
+
 export interface SukuResourceMeta {
   csp?: SukuResourceCsp;
+  permissions?: SukuResourcePermissions;
   prefersBorder?: boolean;
 }
+
+/** The permissions a server may request, in the SDK's spelling. */
+export const PERMISSIONS = [
+  "camera",
+  "microphone",
+  "geolocation",
+  "clipboardWrite",
+] as const;
+
+export type SukuPermission = (typeof PERMISSIONS)[number];
 
 export interface ResourceMetaOptions {
   /** Origins the UI may fetch from: APIs it calls at runtime. */
   readonly connectDomains?: readonly string[];
   /** Extra script/style/image origins, beyond the asset origin. */
   readonly resourceDomains?: readonly string[];
+  /**
+   * Sandbox features to request: "camera", "microphone", "geolocation",
+   * "clipboardWrite". Request only what the UI actually uses — a host
+   * may surface these to the user, and asking for a camera a UI never
+   * opens is how an app teaches people to ignore the prompt.
+   *
+   * Playing audio or video needs none of these. They are for *capture*
+   * and for the clipboard; a `<video>` element with a source the CSP
+   * allows plays without asking.
+   */
+  readonly permissions?: readonly SukuPermission[];
   readonly prefersBorder?: boolean;
 }
 
@@ -72,6 +109,26 @@ export function resourceMeta(
 
   const meta: SukuResourceMeta = {};
   if (Object.keys(csp).length > 0) meta.csp = csp;
+
+  if (options.permissions && options.permissions.length > 0) {
+    const unknown = options.permissions.filter(
+      (name) => !(PERMISSIONS as readonly string[]).includes(name),
+    );
+    if (unknown.length > 0) {
+      throw new SukuServerError(
+        `Unknown permission${unknown.length === 1 ? "" : "s"} ${unknown
+          .map((name) => JSON.stringify(name))
+          .join(", ")}. Hosts ignore what they do not recognise, so a typo here is ` +
+          `silent. Valid values: ${PERMISSIONS.join(", ")}.`,
+      );
+    }
+    const permissions: SukuResourcePermissions = {};
+    for (const name of [...new Set(options.permissions)].sort()) {
+      permissions[name] = {};
+    }
+    meta.permissions = permissions;
+  }
+
   if (options.prefersBorder !== undefined) meta.prefersBorder = options.prefersBorder;
   return meta;
 }

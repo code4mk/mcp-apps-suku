@@ -90,6 +90,40 @@ describe("resource metadata", () => {
   });
 
   /**
+   * Sandbox permissions, for a UI that captures rather than plays.
+   *
+   * The SDK spells a requested permission as an empty object keyed by
+   * name, which is easy to get subtly wrong by hand.
+   */
+  it("requests sandbox permissions in the SDK's shape", () => {
+    expect(resourceMeta(strategyB(), { permissions: ["microphone", "camera"] })).toEqual({
+      permissions: { camera: {}, microphone: {} },
+    });
+  });
+
+  it("asks for nothing when no permission is requested", () => {
+    expect(resourceMeta(strategyB(), { permissions: [] }).permissions).toBeUndefined();
+  });
+
+  it("de-duplicates repeated permissions", () => {
+    expect(
+      resourceMeta(strategyB(), { permissions: ["camera", "camera"] }).permissions,
+    ).toEqual({ camera: {} });
+  });
+
+  /**
+   * A host ignores a permission it does not recognise, so a typo would
+   * otherwise cost nothing at build time and everything at runtime.
+   */
+  it("rejects a permission the spec does not define", () => {
+    expect(() =>
+      resourceMeta(strategyB(), {
+        permissions: ["mic" as never],
+      }),
+    ).toThrow(/Unknown permission "mic"/);
+  });
+
+  /**
    * Without this the iframe refuses the origin and the UI fails with
    * nothing on the page to explain it.
    */

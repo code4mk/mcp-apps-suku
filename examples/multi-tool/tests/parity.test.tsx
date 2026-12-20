@@ -138,7 +138,7 @@ describe.skipIf(!BUILT)("fixtures match the real server", () => {
       "get_tickets",
       { projectId: "p-1" },
       <Tickets />,
-      "Search times out",
+      /Search times out/,
     );
     expect(mocked).toBe(served);
   }, 60_000);

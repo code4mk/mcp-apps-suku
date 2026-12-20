@@ -34,9 +34,14 @@ export default defineMocks({
     empty: {
       tools: {
         get_overview: ({ window = "7d" }) => ({
-          structuredContent: { metrics: METRICS[window] ?? [], incidents: [], window },
+          structuredContent: {
+            metrics: METRICS[window] ?? [],
+            incidents: [],
+            window,
+            generatedAt: "09:41",
+          },
         }),
-        get_revenue: { structuredContent: { rows: [], total: 0 } },
+        get_revenue: { structuredContent: { rows: [], total: 0, accounts: 0 } },
         get_team: { structuredContent: { members: [] } },
       },
     },
@@ -49,9 +54,10 @@ export default defineMocks({
             metrics: METRICS[window] ?? [],
             incidents: Array.from({ length: 80 }, (_, index) => ({
               ...INCIDENTS[index % INCIDENTS.length]!,
-              id: `i-large-${index}`,
+              id: `INC-L${1000 + index}`,
             })),
             window,
+            generatedAt: "09:41",
           },
         }),
       },

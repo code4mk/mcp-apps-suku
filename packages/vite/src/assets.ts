@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, type Dirent } from "node:fs";
 import { posix } from "node:path";
 
 export type AssetType = "script" | "style" | "asset";
@@ -237,4 +237,50 @@ export function addLoadGuard(html: string): string {
 
 export function escapeScript(code: string): string {
   return code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
+}
+
+/**
+ * Files in an entry's output that nothing will ever load.
+ *
+ * Without `assetBaseUrl` the served document is a self-contained
+ * string: the HTML is inlined and handed to the host, and there is no
+ * directory behind it. So an emitted file that the HTML does not
+ * reference — a font or an image that Vite wrote out because it
+ * exceeded `assetsInlineLimit`, and that only a `url(...)` inside the
+ * CSS points at — resolves against nothing at runtime.
+ *
+ * Nothing errors. The stylesheet loads, the rule applies, the font
+ * fails to fetch and the browser falls back. The first person to notice
+ * is whoever knows what the typeface was supposed to be.
+ *
+ * `assets` lists what the HTML references and the server will inline;
+ * anything else under the entry directory is unreachable.
+ */
+export function unreachableAssets(
+  entryDir: string,
+  outDir: string,
+  assets: readonly AssetRef[],
+): string[] {
+  const reachable = new Set(assets.map((asset) => asset.path));
+  const found: string[] = [];
+
+  const walk = (dir: string): void => {
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(posix.join(outDir, dir), { withFileTypes: true, encoding: "utf8" });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const path = posix.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(path);
+      } else if (path !== posix.join(entryDir, "index.html") && !reachable.has(path)) {
+        found.push(path);
+      }
+    }
+  };
+
+  walk(entryDir);
+  return found.sort();
 }

@@ -696,6 +696,27 @@ Requirements:
 
 Document Strategy B as the fallback and make the switch a one-line config change.
 
+**An emitted asset is unreachable under Strategy B.** The served
+document is a self-contained string with no directory behind it, so only
+the HTML's own scripts and styles travel with it. A font or image that
+exceeds `assetsInlineLimit` is written as its own file and referenced by
+a `url(...)` inside the CSS, which then resolves against nothing: the
+stylesheet loads, the rule applies, the fetch fails, and the browser
+falls back. Nothing is logged. The build therefore warns, naming every
+file it emitted that nothing will load and the two ways out — raise
+`build.assetsInlineLimit`, or set `assetBaseUrl` and serve them. The
+warning does not apply to Strategy A, where those files are reachable.
+
+**A UI that captures must ask.** The resource `_meta.ui.permissions`
+carries the sandbox features the UI requests — `camera`, `microphone`,
+`geolocation`, `clipboardWrite` — each mapping to a Permissions-Policy
+feature the host MAY grant via the iframe's `allow` attribute. Playing
+audio or video needs none of them; capture and clipboard writes do.
+Suku rejects a name the spec does not define, because a host silently
+ignores one it does not recognise, which makes a typo free at build time
+and fatal at runtime. A UI must feature-detect regardless: asking is not
+getting, and the user may still refuse.
+
 **A multi-file build cannot be opened from a `file://` path.** A browser refuses a module script fetched from a `file://` origin, so a multi-file build opened directly from disk renders nothing. This is a property of browsers, not of the build: serve it over HTTP, or use an inlined document. It is the plainest demonstration of why serve-time inlining is the default.
 
 ### Strategy B — serve-time inlining (default)
@@ -1796,6 +1817,15 @@ The generator rewrites what is monorepo-specific and nothing else: the
 outside itself, the repository's own tests and their dependencies are
 dropped, and `.gitignore` ships as `gitignore` because npm strips a file
 of that name from a tarball — `suku create` renames it back.
+
+Templates declare an `@` path alias for their own `src`, in both
+`suku.config.ts` (for Vite) and `tsconfig.json` (for `tsc` and the
+editor). Both are required: with one but not the other, either the
+build fails or the editor reports errors for code that builds. The Vite
+side resolves to an absolute path via
+`fileURLToPath(new URL("./src", import.meta.url))` for the same reason
+`@source` is mandatory below — 15.4 builds from a staging root, so a
+relative alias resolves against that root and finds nothing.
 
 Templates ship with Tailwind CSS v4 configured. It is a template
 default, not a framework dependency: nothing in Suku imports it, and

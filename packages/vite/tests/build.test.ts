@@ -1,5 +1,13 @@
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { SukuBuildError } from "../src/build.js";
@@ -12,6 +20,7 @@ import {
   allText,
   buildFixture,
   cleanupTemp,
+  copyFixture,
   read,
   walk,
 } from "./helpers.js";
@@ -347,4 +356,54 @@ describe("validation", () => {
     expect(report.ok).toBe(false);
     expect(report.issues.some((issue) => /outside/.test(issue.message))).toBe(true);
   });
+});
+
+/**
+ * The build output does not have to sit inside the project.
+ *
+ * A common layout keeps the MCP server and its UI apart:
+ *
+ *   kamal-mcp/
+ *   ├── mcp-server/
+ *   │   └── ui/          <- the build lands here
+ *   └── mcp-apps/        <- the Suku project
+ *
+ * `build.outDir` is resolved against the project root, so a relative
+ * path climbs out of it. The server then reads the manifest from
+ * wherever it was told to write it.
+ */
+describe("build.outDir outside the project", () => {
+  it("writes into a sibling directory and leaves its other files alone", async () => {
+    const project = copyFixture();
+    // The sibling the build will actually write to: ../mcp-server/ui
+    // relative to the project, which is where outDir resolves.
+    const ui = join(project, "..", "mcp-server", "ui");
+    mkdirSync(ui, { recursive: true });
+
+    // Something the server owns, which the build must not remove.
+    const handwritten = join(ui, "README.md");
+    writeFileSync(handwritten, "served by the MCP server");
+
+    try {
+      await buildFixture(
+        { build: { outDir: join("..", "mcp-server", "ui") } },
+        { root: project },
+      );
+
+      const manifestPath = join(ui, "suku-manifest.json");
+      expect(existsSync(manifestPath)).toBe(true);
+
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as SukuManifest;
+      expect(Object.keys(manifest.entries).length).toBeGreaterThan(0);
+      for (const entry of Object.values(manifest.entries)) {
+        expect(existsSync(join(ui, entry.file))).toBe(true);
+      }
+
+      // emptyOutDir is scoped to each entry's own directory, so a
+      // directory shared with the server keeps everything else in it.
+      expect(readFileSync(handwritten, "utf8")).toBe("served by the MCP server");
+    } finally {
+      rmSync(join(project, "..", "mcp-server"), { recursive: true, force: true });
+    }
+  }, 120_000);
 });
