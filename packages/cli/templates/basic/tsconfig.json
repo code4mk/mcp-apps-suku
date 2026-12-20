@@ -39,7 +39,6 @@
   },
   "include": [
     "src/**/*",
-    "server/**/*",
     "suku.config.ts"
   ]
 }
