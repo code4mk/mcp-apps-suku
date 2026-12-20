@@ -30,6 +30,12 @@ jobs:
 
       - run: pnpm verify:exports
 
+      # The create templates are generated from the examples. This fails
+      # if someone edits a template by hand, or changes an example
+      # without regenerating — either way the two have drifted, and a
+      # scaffolded project would stop matching the code that is tested.
+      - run: pnpm templates:check
+
       # The Python reference integration. Without this the cross-language
       # test skips, and a skipped equality test is an equality nobody is
       # checking.

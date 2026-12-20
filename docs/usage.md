@@ -12,7 +12,8 @@ This page says what you type.
 
 - [What you are building](#what-you-are-building)
 - [Requirements](#requirements)
-- [Quick start: run an example](#quick-start-run-an-example)
+- [Quick start: create a project](#quick-start-create-a-project)
+- [Or run an example in place](#or-run-an-example-in-place)
 - [A new project, step by step](#a-new-project-step-by-step)
 - [The invocation model](#the-invocation-model)
 - [Hooks](#hooks)
@@ -62,9 +63,65 @@ For the Python server example additionally: Python 3.12 and `fastmcp`.
 
 ---
 
-## Quick start: run an example
+## Quick start: create a project
 
-The fastest way to see all the moving parts is to run one.
+```bash
+npm install -g @code4mk-dev/suku-cli
+
+suku create my-app
+cd my-app
+pnpm install
+pnpm dev
+```
+
+That is a complete MCP App — a tool, a UI, fixtures and a server — and
+`pnpm dev` runs it with no MCP server and no host.
+
+### Choosing a template
+
+```bash
+npx suku create --list
+npx suku create my-app --template dashboard
+npx suku create my-app --name @acme/weather   # package name, if it differs
+npx suku create existing-dir --force          # write into a non-empty directory
+```
+
+| Template | What you get |
+| --- | --- |
+| `basic` | One tool, one UI, a TypeScript MCP server. The default. |
+| `mock-only` | Four UIs, no server at all. Frontend work on day one. |
+| `multi-tool` | Four tools, four independent UIs, TypeScript and Python servers. |
+| `shared-ui` | Three tools sharing one UI resource. |
+| `dashboard` | Metrics, tables, filters, and every loading and error state. |
+
+Each template is **generated from the example of the same name**, so
+what you scaffold is the code the test suite runs on, not a copy of it
+that drifted. CI fails if the two stop matching.
+
+`suku create` deliberately does not install dependencies or initialise
+git: which package manager, which registry, and whether this directory
+is its own repository are your decisions, not the tool's.
+
+### Why the CLI is a separate package
+
+`@code4mk-dev/suku-cli` implements `create` and nothing else. Every
+other command is handed to the `@code4mk-dev/mcp-suku-vite` installed in
+your project, so the CLI version never decides how a project builds —
+upgrade the CLI and a project that pinned a build version still builds
+the same way.
+
+The global install exists so `create` can run before a project does.
+After that it is optional: these do the same thing.
+
+```bash
+suku dev        # global CLI, delegating to your project
+pnpm dev        # your project's own script
+npx suku dev    # your project's own copy
+```
+
+## Or run an example in place
+
+The alternative, if you would rather read than scaffold.
 
 ```bash
 git clone https://github.com/code4mk/mcp-apps-suku
@@ -466,6 +523,8 @@ to reach one.
 ## The CLI
 
 ```bash
+suku create my-app         # scaffold a project (from the global CLI)
+suku create --list         # list the templates
 suku dev                   # dev server, one preview route per tool
 suku dev --no-mock         # force the real bridge
 suku dev --scenario empty  # start in a scenario

@@ -13,6 +13,11 @@
   "packageManager": "pnpm@10.33.4",
   "scripts": {
     "build": "turbo run build",
+    "dev": "pnpm --filter @code4mk-dev/suku-example-basic dev",
+    "dev:dashboard": "pnpm --filter @code4mk-dev/suku-example-dashboard dev",
+    "dev:multi": "pnpm --filter @code4mk-dev/suku-example-multi-tool dev",
+    "dev:mock-only": "pnpm --filter @code4mk-dev/suku-example-mock-only dev",
+    "dev:shared": "pnpm --filter @code4mk-dev/suku-example-shared-ui dev",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",
@@ -23,13 +28,17 @@
     "test:browser": "playwright test",
     "changeset": "changeset",
     "changeset:version": "changeset version && pnpm install --lockfile-only",
-    "changeset:release": "pnpm build && changeset publish"
+    "changeset:release": "pnpm build && changeset publish",
+    "templates:build": "node scripts/build-templates.mjs",
+    "templates:check": "node scripts/build-templates.mjs --check"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^2.31.1",
+    "@code4mk-dev/mcp-suku-core": "workspace:*",
     "@code4mk-dev/mcp-suku-mock": "workspace:*",
     "@code4mk-dev/mcp-suku-react": "workspace:*",
+    "@code4mk-dev/mcp-suku-server": "workspace:*",
     "@code4mk-dev/mcp-suku-vite": "workspace:*",
     "@eslint/js": "^9.17.0",
     "@modelcontextprotocol/client": "^2.6.0",

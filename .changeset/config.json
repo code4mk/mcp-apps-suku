@@ -7,6 +7,7 @@
   "updateInternalDependencies": "patch",
   "fixed": [
     [
+      "@code4mk-dev/suku-cli",
       "@code4mk-dev/mcp-suku-core",
       "@code4mk-dev/mcp-suku-react",
       "@code4mk-dev/mcp-suku-mock",

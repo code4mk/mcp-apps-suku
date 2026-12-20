@@ -4,7 +4,19 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/node_modules/**", "**/.turbo/**", "**/coverage/**"],
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/.turbo/**",
+      "**/coverage/**",
+      // Scratch projects a test writes. An interrupted run leaves them
+      // behind, and they contain deliberately invalid source — lint
+      // should not fail because a test was cancelled.
+      "**/tests/.tmp/**",
+      // Scaffolding sources, generated from the examples. They are
+      // linted where they are maintained, in examples/.
+      "packages/cli/templates/**",
+    ],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

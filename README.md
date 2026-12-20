@@ -58,20 +58,44 @@ mount is a redundant round trip, and the most common mistake.
 **→ [The usage guide](docs/usage.md) is the full walkthrough**, from an
 empty directory to a server a host can load. The short version:
 
-### See it run first
+### Create a project
 
 ```bash
-git clone https://github.com/code4mk/mcp-apps-suku
-cd mcp-apps-suku
-pnpm install && pnpm build
+npm install -g @code4mk-dev/suku-cli
 
-pnpm --filter @code4mk-dev/suku-example-basic dev
+suku create my-app
+cd my-app
+pnpm install
+pnpm dev
 ```
 
-No MCP server, no host — the UI renders from fixtures, with an inspector
-for switching scenarios. Every example below runs the same way.
+That is a complete MCP App: a tool, a UI, fixtures and a server. `pnpm
+dev` needs **no MCP server and no host** — the UI renders from fixtures,
+with an inspector for switching scenarios.
 
-### Add it to a project
+Pick a starting point with `--template`:
+
+```bash
+suku create --list                      # see them all
+suku create my-app --template dashboard
+```
+
+| Template | What you get |
+| --- | --- |
+| `basic` | One tool, one UI, a TypeScript server. The default. |
+| `mock-only` | Four UIs, no server at all. |
+| `multi-tool` | Four tools, four UIs, TypeScript **and** Python servers. |
+| `shared-ui` | Three tools sharing one UI resource. |
+| `dashboard` | Metrics, tables, filters, every loading and error state. |
+
+Each template is generated from the example of the same name, so it is
+the same code the test suite runs on.
+
+Only `create` lives in the CLI. `dev`, `build` and the rest are handed
+to the build system installed **in your project**, so the CLI version
+never decides how a project builds — and a global install is optional.
+
+### Add it to a project you already have
 
 ```bash
 pnpm add @code4mk-dev/mcp-suku-react @code4mk-dev/mcp-suku-core
@@ -123,6 +147,7 @@ The npm scope is `@code4mk-dev`; the repository is
 
 | Package | Purpose |
 | --- | --- |
+| `@code4mk-dev/suku-cli` | The `suku` command: scaffolding, and a launcher for the rest |
 | `@code4mk-dev/mcp-suku-core` | Framework-independent runtime and transport seam |
 | `@code4mk-dev/mcp-suku-react` | Provider, context, hooks |
 | `@code4mk-dev/mcp-suku-vite` | Build system, config, dev server, `suku` CLI |
@@ -149,6 +174,8 @@ pnpm --filter @code4mk-dev/suku-example-basic dev
 ## The CLI
 
 ```bash
+suku create my-app         # scaffold a project (from the global CLI)
+suku create --list         # list the templates
 suku dev                   # dev server; mock on unless .env or config says otherwise
 suku dev --no-mock         # force the real bridge
 suku dev --scenario empty  # start in a scenario
@@ -175,6 +202,7 @@ as dead code — and a test asserts it.
 
 ```bash
 pnpm install
+pnpm dev             # the basic example; also dev:dashboard, dev:multi, …
 pnpm lint
 pnpm typecheck
 pnpm test            # unit and integration

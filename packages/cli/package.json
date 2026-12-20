@@ -1,0 +1,56 @@
+{
+  "name": "@code4mk-dev/suku-cli",
+  "version": "1.0.0",
+  "description": "The suku command: scaffold MCP App projects and run the Suku build system",
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "cli",
+    "scaffold",
+    "react",
+    "suku"
+  ],
+  "license": "MIT",
+  "author": "code4mk",
+  "homepage": "https://github.com/code4mk/mcp-apps-suku#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code4mk/mcp-apps-suku.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/code4mk/mcp-apps-suku/issues",
+  "type": "module",
+  "bin": {
+    "suku": "./bin/suku.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bin",
+    "templates",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "@code4mk-dev/mcp-suku-vite": "workspace:*"
+  }
+}

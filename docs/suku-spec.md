@@ -1719,6 +1719,8 @@ Never assume that ChatGPT, Claude Desktop, or another MCP host implements identi
 ## 15.1 Commands
 
 ```bash
+suku create <dir>             # scaffold a project from a template
+suku create --list            # list the templates
 suku dev                      # dev server; mock on unless .env or config says otherwise
 suku dev --mock               # force the mock transport
 suku dev --no-mock            # force the real bridge
@@ -1732,6 +1734,61 @@ suku mock status              # print the resolved mock settings and where each 
 ```
 
 `--mock` and `--no-mock` sit above `SUKU_MOCK`; see the precedence list in 13.7.
+
+### The `suku` command
+
+`suku` ships in its own package, `@code4mk-dev/suku-cli`, meant to be
+installed globally. It has to be: `suku create` runs before a project
+exists, so it cannot come from a project's own dependencies.
+
+It implements `create` and nothing else. `dev`, `build`, `preview`,
+`entries` and `mock` are resolved from the project's installed
+`@code4mk-dev/mcp-suku-vite` and handed to its `run()`. A global CLI
+carrying its own copy of the build system would decide how every project
+on the machine builds, and upgrading the CLI would quietly change the
+output of a project that pinned a version deliberately. The CLI is a
+launcher; the project owns its build.
+
+A global install is therefore optional. `pnpm dev` inside a project runs
+the project's own copy through the bin that package also provides.
+
+### `suku create`
+
+Scaffolds a project from a template. `--template <name>` chooses one,
+`--name <pkg>` sets the package name when it differs from the directory,
+and `--force` permits a non-empty target.
+
+Templates are **generated from the examples in §19**, by
+`scripts/build-templates.mjs`, and the generated output is committed so
+it ships in the package. They are never edited by hand: the examples are
+built, typed and tested on every commit, and a hand-maintained copy
+would drift from one silently — the first person to notice being
+somebody whose scaffolded project does not compile. CI runs the
+generator with `--check` and fails on any difference.
+
+Templates carry no Python server: a scaffolded project gets one server,
+in the language its `package.json` already commits it to. The Python
+implementation stays in `examples/multi-tool`, where the cross-language
+parity test needs it.
+
+Every template offers the same commands — `dev`, `build`, `preview` —
+even where its example does not. `examples/multi-tool` builds through
+its own script to demonstrate the programmatic API, and had no `dev`
+script at all; a template that scaffolds without one fails the first
+thing anybody types. `build` keeps an example's own flags where it
+already drives the CLI, because `mock-only` omits `--validate` on
+purpose: §15.3 requires a mock build to refuse it.
+
+The generator rewrites what is monorepo-specific and nothing else: the
+`workspace:*` ranges become the published version, the shared
+`tsconfig.base.json` is inlined because a template cannot extend a path
+outside itself, the repository's own tests and their dependencies are
+dropped, and `.gitignore` ships as `gitignore` because npm strips a file
+of that name from a tarball — `suku create` renames it back.
+
+It does not install dependencies or initialise a repository. Both decide
+something that belongs to the user: which package manager, which
+registry, and whether the directory is its own repository at all.
 
 `suku dev` expected behavior:
 
