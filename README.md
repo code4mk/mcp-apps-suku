@@ -4,8 +4,10 @@ A React and TypeScript framework for building [MCP Apps](https://github.com/mode
 
 One project. Multiple independent UIs. One build system. Server-optional development.
 
-> **Status: pre-alpha.** Nothing is published to npm yet. See
-> [`docs/suku-task.md`](docs/suku-task.md) for progress.
+> **Status: early.** Published at 1.0.0 under the `@code4mk-dev` scope.
+> The version means "first complete release", not "proven in
+> production" — this has not yet run inside a shipping MCP host. Read
+> [the limitations](docs/limitations.md) before building on it.
 
 ## What it does
 
@@ -51,7 +53,25 @@ The UI reads the result of the tool call that **opened** it. By the time
 a UI renders, the host has already run the tool — calling it again on
 mount is a redundant round trip, and the most common mistake.
 
-## Install
+## Getting started
+
+**→ [The usage guide](docs/usage.md) is the full walkthrough**, from an
+empty directory to a server a host can load. The short version:
+
+### See it run first
+
+```bash
+git clone https://github.com/code4mk/mcp-apps-suku
+cd mcp-apps-suku
+pnpm install && pnpm build
+
+pnpm --filter @code4mk-dev/suku-example-basic dev
+```
+
+No MCP server, no host — the UI renders from fixtures, with an inspector
+for switching scenarios. Every example below runs the same way.
+
+### Add it to a project
 
 ```bash
 pnpm add @code4mk-dev/mcp-suku-react @code4mk-dev/mcp-suku-core
@@ -59,7 +79,44 @@ pnpm add -D @code4mk-dev/mcp-suku-vite @code4mk-dev/mcp-suku-mock
 ```
 
 Add `@code4mk-dev/mcp-suku-server` if you serve the UI from a TypeScript
-MCP server. The npm scope is `@code4mk-dev`; the repository is
+MCP server. Then four files:
+
+```ts
+// suku.config.ts
+export default defineSukuConfig({ name: "my-app", vite: { plugins: [react()] } });
+```
+
+```tsx
+// src/tools/greeting/index.tsx — the entry. It never names a transport.
+createRoot(container).render(
+  <SukuProvider createRuntime={createRuntime}>
+    <GreetingView />
+  </SukuProvider>,
+);
+```
+
+```ts
+// src/types.ts — declare the tool contract once; everything is typed from it
+declare module "@code4mk-dev/mcp-suku-core" {
+  interface SukuToolMap {
+    greet: { input: { name: string }; result: { message: string } };
+  }
+}
+```
+
+```ts
+// src/mocks/index.ts — what you develop against
+export default defineMocks({
+  invocation: { toolName: "greet", input: { name: "Ada" } },
+  tools: { greet: { structuredContent: { message: "Hello, Ada." } } },
+});
+```
+
+Then `suku dev`. The [usage guide](docs/usage.md) covers the rest:
+hooks, scenarios, serving from TypeScript or Python, and the two asset
+strategies.
+
+The npm scope is `@code4mk-dev`; the repository is
 [code4mk/mcp-apps-suku](https://github.com/code4mk/mcp-apps-suku).
 
 ## Packages
@@ -80,6 +137,7 @@ MCP server. The npm scope is `@code4mk-dev`; the repository is
 | [`multi-tool`](examples/multi-tool) | Four tools, four entries. TypeScript **and** Python servers. |
 | [`shared-ui`](examples/shared-ui) | Three tools, one resource. The acceptance test for `useToolInvocation()`. |
 | [`mock-only`](examples/mock-only) | No server at all. The reference for fixture style. |
+| [`dashboard`](examples/dashboard) | Metrics, tables, filters, and every loading and error state. |
 
 Every example runs from a clean clone:
 
@@ -130,6 +188,7 @@ Python 3.12 and `examples/multi-tool/server-python/requirements.txt`.
 
 ## Documentation
 
+- [**Usage guide**](docs/usage.md) — how to build one, start to finish
 - [Technical specification](docs/suku-spec.md) — the contract
 - [Security review](docs/security-review.md) — the eighteen requirements, audited
 - [Known limitations](docs/limitations.md) — what it does not do, and what is unproven
