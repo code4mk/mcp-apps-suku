@@ -1,5 +1,11 @@
 # @code4mk-dev/mcp-suku-mock
 
+## 2.0.2
+
+### Patch Changes
+
+- @code4mk-dev/mcp-suku-core@2.0.2
+
 ## 2.0.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@code4mk-dev/mcp-suku-core",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Framework-independent runtime and transport seam for MCP Apps.",
   "keywords": [
     "mcp",
