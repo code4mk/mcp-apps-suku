@@ -12,7 +12,7 @@ MCP server can register.
 ## Install
 
 ```bash
-pnpm add -g @code4mk-dev/suku-cli
+npm install -g @code4mk-dev/suku-cli
 ```
 
 ## Create an app

@@ -68,7 +68,7 @@ case; calling a tool from the UI is for refreshes and user actions.
 ## Quick start: create a project
 
 ```bash
-pnpm add -g @code4mk-dev/suku-cli
+npm install -g @code4mk-dev/suku-cli
 
 suku create
 ```

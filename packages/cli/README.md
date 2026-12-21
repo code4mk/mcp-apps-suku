@@ -4,7 +4,7 @@ The `suku` command: scaffold [Suku](https://github.com/code4mk/mcp-apps-suku)
 projects and run the build system.
 
 ```bash
-pnpm add -g @code4mk-dev/suku-cli
+npm install -g @code4mk-dev/suku-cli
 
 suku create          # asks where it goes and which template
 cd my-app
