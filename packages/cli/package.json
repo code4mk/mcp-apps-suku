@@ -1,6 +1,6 @@
 {
   "name": "@code4mk-dev/suku-cli",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "The suku command: scaffold MCP App projects and run the Suku build system",
   "keywords": [
     "mcp",
