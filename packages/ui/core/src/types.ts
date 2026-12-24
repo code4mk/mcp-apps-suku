@@ -100,12 +100,22 @@ export type SukuRuntimeStatus =
  * Assembled from two sources, because the protocol splits them:
  * identity comes from `hostContext.toolInfo`, data from the
  * `toolinput` / `toolresult` notifications.
+ *
+ * Only the data half is guaranteed. `toolInfo` is optional in the
+ * specification, so an invocation may carry a result and no identity.
+ * Narrow on `toolName` before relying on it.
  */
 export interface SukuInvocation {
-  /** Full tool definition, from `hostContext.toolInfo.tool`. */
-  readonly tool: Tool;
-  /** Convenience alias for `tool.name`. */
-  readonly toolName: string;
+  /**
+   * Full tool definition, from `hostContext.toolInfo.tool`.
+   *
+   * Undefined when the host never sent `toolInfo` — it renders the view
+   * and sends the result without naming the call that opened it. The
+   * data is the same either way; only the identity is missing.
+   */
+  readonly tool: Tool | undefined;
+  /** Convenience alias for `tool.name`. Undefined whenever `tool` is. */
+  readonly toolName: string | undefined;
   /** JSON-RPC id of the originating `tools/call`, when the host supplies one. */
   readonly requestId: RequestId | undefined;
   /** Complete arguments, from the `toolinput` notification. */

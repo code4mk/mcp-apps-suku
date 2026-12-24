@@ -15,14 +15,19 @@ import { useSuku } from "./useSuku.js";
  * preview, or a `global` / `thread` entrypoint. That is a normal state,
  * not an error.
  *
- * Narrow on `toolName` when several tools share one UI resource:
+ * `toolName` is `undefined` when the host never sent `toolInfo`, which
+ * the specification permits. The data arrives either way, so a view that
+ * renders one tool's result should read `result` and ignore the name.
+ *
+ * Narrow on `toolName` when several tools share one UI resource, and keep
+ * a `default` for the host that did not name the call:
  *
  * ```tsx
  * const invocation = useToolInvocation();
  * if (!invocation) return <EmptyState />;
  * switch (invocation.toolName) {
- *   case "get_project":    return <ProjectView data={invocation.result} />;
  *   case "delete_project": return <ProjectDeleted input={invocation.input} />;
+ *   default:               return <ProjectView data={invocation.result} />;
  * }
  * ```
  *

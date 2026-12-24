@@ -14,7 +14,7 @@ The SDK supports everything Suku needs. One architectural assumption in the spec
 | Question | Answer |
 | --- | --- |
 | Can the bridge sit behind `SukuTransport`? | **Yes.** `App` is a class with a clean method surface. |
-| How is the invoking tool identified? | **`hostContext.toolInfo.tool`** — not the notification. Spec was wrong. |
+| How is the invoking tool identified? | **`hostContext.toolInfo.tool`** — not the notification. Spec was wrong. And `toolInfo` is optional, so identity is a bonus, never a precondition for the data. |
 | Does the SDK buffer tool notifications? | **No.** This is the main finding. |
 | Does the official React package cover tool data? | **No.** Suku's hook fills a real gap. |
 

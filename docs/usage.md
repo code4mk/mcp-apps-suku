@@ -381,11 +381,17 @@ arguments and the result arrive with the UI:
 ```tsx
 const invocation = useToolInvocation();
 
-invocation.toolName;              // which tool opened this UI
+invocation.toolName;              // which tool opened this UI, when the host says
 invocation.input;                 // the arguments it was called with
 invocation.result;                // what the tool returned
 invocation.cancelled;             // set if the host cancelled the call
 ```
+
+`toolName` and `tool` are `undefined` when the host did not send
+`toolInfo` — the specification makes it optional, and some hosts open the
+view and send the result without ever naming the call. Everything else is
+there as usual, so read `result` rather than the name unless one UI
+really does serve several tools.
 
 So the common mistake is calling the tool again on mount:
 
