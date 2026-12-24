@@ -1,5 +1,13 @@
 # @code4mk-dev/mcp-suku-mock
 
+## 3.0.0
+
+### Patch Changes
+
+- Updated dependencies [2ac3658]
+  - @code4mk-dev/mcp-suku-core@3.0.0
+  - @code4mk-dev/mcp-suku-react@3.0.0
+
 ## 2.0.2
 
 ### Patch Changes

@@ -1,5 +1,7 @@
 # @code4mk-dev/suku-cli
 
+## 3.0.0
+
 ## 2.0.2
 
 ### Patch Changes

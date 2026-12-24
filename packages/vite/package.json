@@ -1,6 +1,6 @@
 {
   "name": "@code4mk-dev/mcp-suku-vite",
-  "version": "2.0.2",
+  "version": "3.0.0",
   "description": "Vite build system, dev server and CLI for MCP Apps.",
   "keywords": [
     "mcp",

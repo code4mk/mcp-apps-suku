@@ -1,5 +1,7 @@
 # @code4mk-dev/mcp-suku-vite
 
+## 3.0.0
+
 ## 2.0.2
 
 ## 2.0.1
