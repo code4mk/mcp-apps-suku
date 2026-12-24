@@ -345,7 +345,10 @@ function Dashboard() {
 ```
 
 Keep the `default`. A tool added on the server and not here should say
-so, not render blank.
+so, not render blank — and it is also where you land when the host sent
+no `toolInfo`, which leaves `toolName` undefined. If one view serves one
+tool, do not switch at all: read `invocation.result` and let the name be
+whatever the host chose to tell you.
 
 ### Every state, every time
 

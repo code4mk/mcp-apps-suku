@@ -47,12 +47,41 @@ describe("BridgeTransport", () => {
     });
   });
 
-  it("returns null when the host supplies no toolInfo", async () => {
+  it("returns null when no tool call opened the view", async () => {
+    // No toolInfo and no notifications: a global or thread entrypoint.
     const app = new FakeApp({ hostContext: { theme: "dark" } });
     const transport = new BridgeTransport({ app });
     await transport.connect();
 
     expect(transport.getInvocation()).toBeNull();
+  });
+
+  /**
+   * The regression guard for hosts that never name the call. `toolInfo`
+   * is optional in the specification; requiring it threw away a result
+   * the host had already delivered, and left every view empty.
+   */
+  it("keeps the result when the host sends no toolInfo", async () => {
+    const app = new FakeApp({ hostContext: { theme: "dark" } });
+    const transport = new BridgeTransport({ app });
+
+    app.onConnected = () => {
+      app.dispatch("toolinput", { arguments: { status: "active" } });
+      app.dispatch("toolresult", {
+        content: [],
+        structuredContent: { projects: [{ id: "p1" }] },
+      });
+    };
+
+    await transport.connect();
+
+    const invocation = transport.getInvocation();
+    expect(invocation).not.toBeNull();
+    expect(invocation?.toolName).toBeUndefined();
+    expect(invocation?.input).toEqual({ status: "active" });
+    expect(invocation?.result?.structuredContent).toEqual({
+      projects: [{ id: "p1" }],
+    });
   });
 
   it("emits invocationchange as data arrives", async () => {
